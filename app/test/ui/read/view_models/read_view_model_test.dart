@@ -148,6 +148,27 @@ void main() {
     expect(user.checkpoint, isNull);
   });
 
+  test('AUD-14: «слышу» only while speech is picked out, not for a good '
+      'level alone', () async {
+    await viewModel.start();
+    sessions.session.emit(
+      const SignalQuality(
+        sessionId: 's',
+        atMs: 10,
+        level: SignalQualityLevel.ok,
+      ),
+    );
+    expect(viewModel.sound, SoundIndicator.silence);
+    sessions.session.emitDiagnostic(
+      const PrototypeSessionDiagnostic(PrototypeDiagnosticKind.segmentOpened),
+    );
+    expect(viewModel.sound, SoundIndicator.hearing);
+    sessions.session.emitDiagnostic(
+      const PrototypeSessionDiagnostic(PrototypeDiagnosticKind.segmentClosed),
+    );
+    expect(viewModel.sound, SoundIndicator.silence);
+  });
+
   test(
     'REVIEW R34 no speech must not pass the learning or exercise check',
     () async {
