@@ -259,5 +259,7 @@
   "skillReviewTitle": "[Нужен перевод]",
   "skillReviewPrompt": "[Нужен перевод]",
   "courseDemoOnly": "[Нужен перевод]",
-  "remindersFailing": "[Нужен перевод]"
+  "remindersFailing": "[Нужен перевод]",
+  "reportNoAddress": "[Нужен перевод]",
+  "reportText": "[Нужен перевод]"
 }

@@ -375,7 +375,7 @@
   "progressHints": "[Нужен перевод] {count}",
   "progressHardSpots": "[Нужен перевод] {count}",
   "progressRepeatNow": "[Нужен перевод]",
-  "reminderText": "Time for your session",
+  "reminderText": "[Нужен перевод]",
   "reminderAdd": "[Нужен перевод]",
   "remindersOff": "[Нужен перевод]",
   "@progressLastCheck": {
@@ -402,10 +402,10 @@
       }
     }
   },
-  "reportExplain": "Describe the problem in a message: choose Telegram, mail or another app.",
-  "reportAttach": "Attach diagnostics",
-  "reportAttachNote": "Only numbers and states: downloads, lessons, how many sessions and check events. No audio, no recognized text, no personal data.",
-  "reportSend": "Send",
+  "reportExplain": "[Нужен перевод]",
+  "reportAttach": "[Нужен перевод]",
+  "reportAttachNote": "[Нужен перевод]",
+  "reportSend": "[Нужен перевод]",
   "@reminderText": {
     "placeholders": {
       "minutes": {
@@ -454,5 +454,7 @@
   "skillReviewTitle": "[Нужен перевод]",
   "skillReviewPrompt": "[Нужен перевод]",
   "courseDemoOnly": "[Нужен перевод]",
-  "remindersFailing": "[Нужен перевод]"
+  "remindersFailing": "[Нужен перевод]",
+  "reportNoAddress": "[Нужен перевод]",
+  "reportText": "[Нужен перевод]"
 }

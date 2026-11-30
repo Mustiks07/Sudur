@@ -876,4 +876,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get remindersFailing =>
       'Время сохранено, но телефон не принял напоминания: пока они не придут. Попробуйте ещё раз позже.';
+
+  @override
+  String get reportNoAddress =>
+      'Адрес поддержки ещё не задан: выберите в списке, кому отправить сообщение.';
+
+  @override
+  String get reportText =>
+      'Проблема в приложении Sudur. Опишите, что случилось:';
 }

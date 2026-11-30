@@ -1521,7 +1521,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderText.
   ///
   /// In en, this message translates to:
-  /// **'Time for your session'**
+  /// **'[Нужен перевод]'**
   String reminderText(int minutes);
 
   /// No description provided for @reminderAdd.
@@ -1539,25 +1539,25 @@ abstract class AppLocalizations {
   /// No description provided for @reportExplain.
   ///
   /// In en, this message translates to:
-  /// **'Describe the problem in a message: choose Telegram, mail or another app.'**
+  /// **'[Нужен перевод]'**
   String get reportExplain;
 
   /// No description provided for @reportAttach.
   ///
   /// In en, this message translates to:
-  /// **'Attach diagnostics'**
+  /// **'[Нужен перевод]'**
   String get reportAttach;
 
   /// No description provided for @reportAttachNote.
   ///
   /// In en, this message translates to:
-  /// **'Only numbers and states: downloads, lessons, how many sessions and check events. No audio, no recognized text, no personal data.'**
+  /// **'[Нужен перевод]'**
   String get reportAttachNote;
 
   /// No description provided for @reportSend.
   ///
   /// In en, this message translates to:
-  /// **'Send'**
+  /// **'[Нужен перевод]'**
   String get reportSend;
 
   /// No description provided for @remindersBlocked.
@@ -1669,6 +1669,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get remindersFailing;
+
+  /// No description provided for @reportNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get reportNoAddress;
+
+  /// No description provided for @reportText.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get reportText;
 }
 
 class _AppLocalizationsDelegate

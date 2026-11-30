@@ -851,4 +851,10 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get remindersFailing => '[Нужен перевод]';
+
+  @override
+  String get reportNoAddress => '[Нужен перевод]';
+
+  @override
+  String get reportText => '[Нужен перевод]';
 }

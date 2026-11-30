@@ -770,7 +770,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderText(int minutes) {
-    return 'Time for your session';
+    return '[Нужен перевод]';
   }
 
   @override
@@ -780,18 +780,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersOff => '[Нужен перевод]';
 
   @override
-  String get reportExplain =>
-      'Describe the problem in a message: choose Telegram, mail or another app.';
+  String get reportExplain => '[Нужен перевод]';
 
   @override
-  String get reportAttach => 'Attach diagnostics';
+  String get reportAttach => '[Нужен перевод]';
 
   @override
-  String get reportAttachNote =>
-      'Only numbers and states: downloads, lessons, how many sessions and check events. No audio, no recognized text, no personal data.';
+  String get reportAttachNote => '[Нужен перевод]';
 
   @override
-  String get reportSend => 'Send';
+  String get reportSend => '[Нужен перевод]';
 
   @override
   String get remindersBlocked => '[Нужен перевод]';
@@ -853,4 +851,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersFailing => '[Нужен перевод]';
+
+  @override
+  String get reportNoAddress => '[Нужен перевод]';
+
+  @override
+  String get reportText => '[Нужен перевод]';
 }
