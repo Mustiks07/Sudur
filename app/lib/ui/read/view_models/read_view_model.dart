@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:session/session.dart';
+import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/config/prototype_real_session.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
@@ -15,6 +16,15 @@ import 'package:sudur/data/services/prototype_session.dart';
 // The class names keep the view model easy to scan.
 // ignore_for_file: unnecessary_type_name_in_constructor
 // ignore_for_file: prefer_initializing_formals
+
+/// Why a reading is paused (13.3: the pause says its reason).
+enum PauseReason {
+  /// The reader pressed pause.
+  user,
+
+  /// The app went to the background: a call, another app, a locked screen.
+  background,
+}
 
 /// States of the reading screen (docs/tz 13.3, 10.6).
 enum ReadState {
@@ -132,11 +142,16 @@ final class ReadViewModel extends ChangeNotifier {
     required PrototypeReadingSessionFactory sessionFactory,
     required DeviceService device,
     DateTime Function()? now,
+    E01Config config = const E01Config(),
   }) : _reading = reading,
        _user = user,
        _sessionFactory = sessionFactory,
        _device = device,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _config = config;
+
+  final E01Config _config;
+  Timer? _checkpointTimer;
 
   final ReadingRepository _reading;
   final AppUserRepository _user;
@@ -148,7 +163,39 @@ final class ReadViewModel extends ChangeNotifier {
   PrototypeReadingSession? _session;
   StreamSubscription<SessionEvent>? _events;
   StreamSubscription<Exception>? _failures;
-  Completer<SessionFinished>? _finished;
+  StreamSubscription<PrototypeSessionDiagnostic>? _diagnostics;
+
+  // «Слышу» means speech is being picked out, not only that the level is
+  // fine: with a good level and no speech segment the dot stays grey
+  // (AUD-14).
+  var _signalOk = true;
+  var _speechOpen = false;
+
+  void _onDiagnostic(PrototypeSessionDiagnostic diagnostic) {
+    switch (diagnostic.kind) {
+      case PrototypeDiagnosticKind.segmentOpened:
+        _speechOpen = true;
+      case PrototypeDiagnosticKind.segmentClosed:
+        _speechOpen = false;
+      case PrototypeDiagnosticKind.recognitionPartial ||
+          PrototypeDiagnosticKind.recognitionFinal:
+        return;
+    }
+    _updateSound();
+    if (!_disposed) notifyListeners();
+  }
+
+  void _updateSound() {
+    _sound = !_signalOk
+        ? SoundIndicator.poor
+        : _speechOpen
+        ? SoundIndicator.hearing
+        : SoundIndicator.silence;
+  }
+
+  // Settles with the final event, or with null when the session failed,
+  // stopped with an error or the screen closed (review F33.7).
+  Completer<SessionFinished?>? _finished;
   Timer? _strictTimer;
   DateTime? _startedAt;
   String? _stepId;
@@ -245,18 +292,51 @@ final class ReadViewModel extends ChangeNotifier {
     );
   }
 
-  /// No confirmed mistakes: «Прочитано чисто» (13.4).
-  bool get clean => !_checks.values.any(
-    (c) => _isMistake(c.kind) && c.state == CheckState.confirmed,
-  );
+  /// «Прочитано чисто» (13.4) only for a reading that was checked: every
+  /// word read (with a hint or a correction at most), none skipped, none
+  /// that could not be checked, the sound good enough, and no confirmed
+  /// mistake. Silence is never clean (review F34.2).
+  bool get clean {
+    final result = _result;
+    if (result == null || !_audioSuitable || result.words.isEmpty) {
+      return false;
+    }
+    final allChecked = result.words.every(
+      (w) => switch (w.outcome) {
+        SessionWordOutcome.read ||
+        SessionWordOutcome.readWithHint ||
+        SessionWordOutcome.corrected => true,
+        _ => false,
+      },
+    );
+    return allChecked &&
+        result.unlocked.isEmpty &&
+        !_checks.values.any(
+          (c) => _isMistake(c.kind) && c.state == CheckState.confirmed,
+        );
+  }
 
   /// Clean and with no hint: a step of learning or an exercise is passed.
   bool get cleanWithoutHints =>
-      clean && !_hints.values.any((n) => n > 0) && _unlocked.isEmpty;
+      clean &&
+      !_hints.values.any((n) => n > 0) &&
+      !(_result?.words.any(
+            (w) => w.outcome == SessionWordOutcome.readWithHint,
+          ) ??
+          true);
+
+  var _audioSuitable = false;
 
   /// Whether the reader's own audio of [eventId] is kept (ЗВ-02).
   bool canListenToSelf(String eventId) =>
-      _session?.reviewSnippet(eventId) != null;
+      _device.playsFromMemory && _session?.reviewSnippet(eventId) != null;
+
+  /// «Послушать себя» cannot play from memory on this phone.
+  bool get listeningUnavailableHere => !_device.playsFromMemory;
+
+  /// Stops playing the reader's own audio, e.g. before an exercise starts
+  /// listening again (ЗВ-09: playback and capture never overlap).
+  Future<void> stopListening() => _device.stopPlaying();
 
   /// «Послушать себя»: plays the kept audio of [eventId] from memory.
   Future<void> listenToSelf(String eventId) async {
@@ -308,13 +388,21 @@ final class ReadViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Hidden words whose first letter was given as a hint: the view shows
+  /// that letter of the canonical word and nothing more.
+  Set<WordKey> get letterHints => Set.unmodifiable(
+    _letterHints.where((w) => _wordStates[w] == MushafWordState.hidden),
+  );
+  final Set<WordKey> _letterHints = {};
+
   /// Visual state of every word of the passage.
   Map<WordKey, MushafWordState> get wordStates {
     final states = Map<WordKey, MushafWordState>.of(_wordStates);
     final current = _current;
-    if (current != null &&
-        (states[current] == MushafWordState.hidden ||
-            states[current] == MushafWordState.normal)) {
+    // The position marks only a word that is already visible: a hidden
+    // word never shows its text because the reader reached it (review
+    // F33.5, ЭЧ-01).
+    if (current != null && states[current] == MushafWordState.normal) {
       states[current] = MushafWordState.current;
     }
     return Map.unmodifiable(states);
@@ -383,7 +471,13 @@ final class ReadViewModel extends ChangeNotifier {
       _fail(_errorOf(error));
       return;
     }
-    await open(from: passage.from, to: passage.to, stepId: _stepId);
+    // The exercise keeps its fixed mode (review F36.2).
+    await open(
+      from: passage.from,
+      to: passage.to,
+      stepId: _stepId,
+      mode: _fixedMode,
+    );
   }
 
   /// Chooses the mode before the start.
@@ -422,6 +516,7 @@ final class ReadViewModel extends ChangeNotifier {
     _session = session;
     _events = session.events.listen(_onEvent);
     _failures = session.failures.listen((e) => _fail(_errorOf(e)));
+    _diagnostics = session.diagnostics.listen(_onDiagnostic);
     try {
       await session.configureInput(const PrototypeMicrophoneInput());
     } on Exception catch (e) {
@@ -447,7 +542,73 @@ final class ReadViewModel extends ChangeNotifier {
     }
     if (_state == ReadState.starting) _state = ReadState.listening;
     _keepScreenOn(on: true);
+    // Every 30 s the reading so far is kept (docs/tz 10.6, НФ-21).
+    _checkpointTimer?.cancel();
+    _checkpointTimer = Timer.periodic(
+      _config.readingCheckpointInterval,
+      (_) => unawaited(_checkpoint()),
+    );
     notifyListeners();
+  }
+
+  /// Why the reading is paused, while it is.
+  PauseReason get pauseReason => _pauseReason;
+  PauseReason _pauseReason = PauseReason.user;
+
+  /// The app went to the background (a call, another app): the reading
+  /// pauses and is kept, and the pause says why (ЗВ-05, ЭЧ-07).
+  Future<void> appInBackground() => pause(reason: PauseReason.background);
+
+  SessionMode get _sessionMode => switch (_mode) {
+    ReadMode.supported => SessionMode.supported,
+    ReadMode.recall => SessionMode.recall,
+    ReadMode.test => SessionMode.test,
+  };
+
+  /// The reading so far as a result: words passed count as their marks
+  /// show, the rest as not read.
+  ReadingResult? _partial() {
+    final passage = _passage;
+    final startedAt = _startedAt;
+    if (passage == null || startedAt == null) return null;
+    return ReadingResult(
+      stepId: _stepId,
+      from: passage.from,
+      to: passage.to,
+      mode: _sessionMode,
+      behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
+      startedAt: startedAt,
+      duration: _now().difference(startedAt),
+      words: [
+        for (final word in passage.words)
+          SessionWordResult(
+            wordKey: word,
+            outcome: _unlocked.contains(word)
+                ? SessionWordOutcome.unverified
+                : switch (_wordStates[word]) {
+                    MushafWordState.correct => SessionWordOutcome.read,
+                    MushafWordState.revealedByHint =>
+                      SessionWordOutcome.readWithHint,
+                    MushafWordState.error => SessionWordOutcome.error,
+                    MushafWordState.corrected => SessionWordOutcome.corrected,
+                    MushafWordState.notHeard => SessionWordOutcome.unverified,
+                    _ => SessionWordOutcome.notRead,
+                  },
+          ),
+      ],
+      hints: _hints,
+      checks: _checks.values.toList(),
+      unlocked: _unlocked,
+    );
+  }
+
+  Future<void> _checkpoint() async {
+    if (_state != ReadState.listening && _state != ReadState.paused) return;
+    final partial = _partial();
+    if (partial == null) return;
+    // A failed checkpoint is not an error of the reading: the next one or
+    // «Закончить» keeps it.
+    await _user.saveReadingCheckpoint(partial);
   }
 
   /// «Открыть настройки» after micDenied (13.3).
@@ -461,11 +622,13 @@ final class ReadViewModel extends ChangeNotifier {
   }
 
   /// Pauses listening.
-  Future<void> pause() async {
+  Future<void> pause({PauseReason reason = PauseReason.user}) async {
     if (_state != ReadState.listening) return;
     if (await _session?.execute(const Pause()) case Ok()) {
       _state = ReadState.paused;
+      _pauseReason = reason;
       notifyListeners();
+      await _checkpoint();
     }
   }
 
@@ -509,21 +672,22 @@ final class ReadViewModel extends ChangeNotifier {
   Future<void> finish() async {
     if (_state != ReadState.listening && _state != ReadState.paused) return;
     _state = ReadState.finishing;
+    _checkpointTimer?.cancel();
     notifyListeners();
-    final finished = _finished ??= Completer<SessionFinished>();
-    await _session?.execute(const Stop());
+    final finished = _finished ??= Completer<SessionFinished?>();
+    final stopped = await _session?.execute(const Stop());
+    if (stopped case Error(:final error)) {
+      _fail(_errorOf(error));
+    }
     final event = await finished.future;
     final passage = _passage;
-    if (passage == null || _disposed) return;
+    if (event == null || passage == null || _disposed) return;
+    _audioSuitable = event.audioWasSuitable;
     final result = ReadingResult(
       stepId: _stepId,
       from: passage.from,
       to: passage.to,
-      mode: switch (_mode) {
-        ReadMode.supported => SessionMode.supported,
-        ReadMode.recall => SessionMode.recall,
-        ReadMode.test => SessionMode.test,
-      },
+      mode: _sessionMode,
       behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
       startedAt: _startedAt ?? _now(),
       duration: _now().difference(_startedAt ?? _now()),
@@ -547,6 +711,7 @@ final class ReadViewModel extends ChangeNotifier {
     }
     _result = result;
     _state = ReadState.finished;
+    await _user.clearReadingCheckpoint();
     notifyListeners();
   }
 
@@ -570,25 +735,36 @@ final class ReadViewModel extends ChangeNotifier {
           _stuckWord = null;
         }
         if (word == _strictWord) _clearStrict();
-      case HintGiven(:final wordKey):
-        _wordStates[wordKey] = MushafWordState.revealedByHint;
+      case HintGiven(:final wordKey, :final kind):
+        // «Первая буква» shows the first letter only; the word stays
+        // hidden (review F33.5, ЭЧ-04).
+        if (kind == HintKind.firstLetter) {
+          _letterHints.add(wordKey);
+        } else {
+          _wordStates[wordKey] = MushafWordState.revealedByHint;
+        }
         if (wordKey == _strictWord) _clearStrict();
       case CheckEvent():
         _checks[event.eventId] = event;
-        if (_mode != ReadMode.test) _markCheck(event.words, event.state);
+        // A repetition or a hesitation is an observation, not a mistake:
+        // the word keeps its colour (AUD-03).
+        if (_mode != ReadMode.test && _isMistake(event.kind)) {
+          _markCheck(event.words, event.state);
+        }
         if (_strict && _isMistake(event.kind)) _onStrictMistake(event);
       case CheckStateChanged(:final eventId, :final to):
         final check = _checks[eventId];
         if (check != null) {
           _checks[eventId] = _withState(check, to);
-          if (_mode != ReadMode.test) _markCheck(check.words, to);
+          if (_mode != ReadMode.test && _isMistake(check.kind)) {
+            _markCheck(check.words, to);
+          }
         }
       case PositionLost():
         _current = null;
       case SignalQuality(:final level):
-        _sound = level == SignalQualityLevel.ok
-            ? SoundIndicator.hearing
-            : SoundIndicator.poor;
+        _signalOk = level == SignalQualityLevel.ok;
+        _updateSound();
       case SessionFinished():
         _current = null;
         for (final word in event.words) {
@@ -596,7 +772,8 @@ final class ReadViewModel extends ChangeNotifier {
               ? MushafWordState.notHeard
               : _stateOfOutcome(word.outcome);
         }
-        (_finished ??= Completer<SessionFinished>()).complete(event);
+        final finished = _finished ??= Completer<SessionFinished?>();
+        if (!finished.isCompleted) finished.complete(event);
     }
     notifyListeners();
   }
@@ -655,6 +832,7 @@ final class ReadViewModel extends ChangeNotifier {
     final passage = _passage;
     if (passage == null) return;
     _wordStates.clear();
+    _letterHints.clear();
     final words = passage.words;
     for (final (i, word) in words.indexed) {
       final visible = _mode == ReadMode.supported || (i == 0 && _showFirstWord);
@@ -666,9 +844,18 @@ final class ReadViewModel extends ChangeNotifier {
 
   void _fail(ReadError reason) {
     _keepScreenOn(on: false);
+    _checkpointTimer?.cancel();
+    _settleFinish();
     _error = reason;
     _state = ReadState.error;
     if (!_disposed) notifyListeners();
+  }
+
+  /// A waiting «Закончить» ends without a result instead of waiting for
+  /// ever.
+  void _settleFinish() {
+    final finished = _finished;
+    if (finished != null && !finished.isCompleted) finished.complete(null);
   }
 
   @override
@@ -676,9 +863,12 @@ final class ReadViewModel extends ChangeNotifier {
     _keepScreenOn(on: false);
     closeReview();
     _disposed = true;
+    _checkpointTimer?.cancel();
+    _settleFinish();
     _strictTimer?.cancel();
     unawaited(_events?.cancel());
     unawaited(_failures?.cancel());
+    unawaited(_diagnostics?.cancel());
     unawaited(_session?.dispose());
     super.dispose();
   }

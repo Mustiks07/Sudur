@@ -840,4 +840,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get measurementMode => 'Режим замеров';
+
+  @override
+  String get todayNothingDue => 'На сегодня повторять нечего.';
+
+  @override
+  String get restoreData => 'Восстановить мои данные';
+
+  @override
+  String get readPausedBackground =>
+      'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
+
+  @override
+  String get reviewListenNotHere =>
+      'На этом телефоне пока недоступно: звук остаётся только в памяти';
+
+  @override
+  String get selfSaveFailed => 'Не удалось сохранить ответ. Выберите ещё раз.';
+
+  @override
+  String get exerciseSaveFailed => 'Не удалось сохранить результат упражнения.';
+
+  @override
+  String get learnSaveFailed =>
+      'Не удалось сохранить, где вы остановились. Пройдите шаг ещё раз.';
+
+  @override
+  String get skillReviewTitle => 'Повторение навыка';
+
+  @override
+  String get skillReviewPrompt =>
+      'Вспомните, чему учил урок, и скажите, как получилось.';
+
+  @override
+  String get courseDemoOnly =>
+      'Это демонстрационные уроки: они показывают, как устроен курс. Учебного содержания в них пока нет, и навыки по ним не считаются освоенными.';
+
+  @override
+  String get remindersFailing =>
+      'Время сохранено, но телефон не принял напоминания: пока они не придут. Попробуйте ещё раз позже.';
+
+  @override
+  String get reportNoAddress =>
+      'Адрес поддержки ещё не задан: выберите в списке, кому отправить сообщение.';
+
+  @override
+  String get reportText =>
+      'Проблема в приложении Sudur. Опишите, что случилось:';
 }

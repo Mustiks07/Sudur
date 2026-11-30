@@ -23,6 +23,13 @@ final class ReportScreen extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.large),
             children: [
               Text(l10n.reportExplain),
+              const SizedBox(height: AppSpacing.small),
+              // Support contacts come later (16.18): the person chooses
+              // whom to send it to.
+              Text(
+                l10n.reportNoAddress,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               SwitchListTile(
                 key: const ValueKey('report-diagnostics'),
                 value: viewModel.withDiagnostics,
@@ -34,7 +41,7 @@ final class ReportScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.medium),
               FilledButton(
                 key: const ValueKey('report-send'),
-                onPressed: viewModel.send,
+                onPressed: () => viewModel.send(l10n.reportText),
                 child: Text(l10n.reportSend),
               ),
             ],

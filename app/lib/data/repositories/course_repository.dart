@@ -18,14 +18,24 @@ final class CourseData {
   CourseData({
     required List<lessons.LessonPackage> packages,
     required Map<String, lessons.LessonState> states,
+    Map<String, lessons.LessonProgress> progress = const {},
   }) : packages = List.unmodifiable(packages),
-       states = Map.unmodifiable(states);
+       states = Map.unmodifiable(states),
+       progress = Map.unmodifiable(progress);
+
+  /// Saved progress of the lessons begun (11.2): where each one goes on.
+  final Map<String, lessons.LessonProgress> progress;
 
   /// Installed stages, in order.
   final List<lessons.LessonPackage> packages;
 
   /// State of every lesson.
   final Map<String, lessons.LessonState> states;
+
+  /// Only the test package is installed: its steps show how lessons work,
+  /// there is no learning content in them yet (review F38.4, TODO_CONTENT).
+  bool get demoOnly =>
+      packages.isNotEmpty && packages.every((p) => p.version.endsWith('-test'));
 
   /// Lessons available in the app (УЧ-08).
   int get lessonCount => packages.fold(0, (n, p) => n + p.lessons.length);
@@ -111,6 +121,7 @@ final class LocalCourseRepository implements CourseRepository {
         CourseData(
           packages: [package],
           states: lessons.lessonStates(package, saved, stageOpen: true),
+          progress: saved,
         ),
       );
     } on Exception catch (error) {

@@ -59,6 +59,10 @@ abstract interface class AttemptRepository {
   /// Inserts one attempt.
   Future<Result<void>> add(AttemptData attempt);
 
+  /// Replaces a stored attempt with the same id, e.g. after «Не согласен»
+  /// took its rating away (docs/tz 3.4, РБ-03).
+  Future<Result<void>> replace(AttemptData attempt);
+
   /// Returns attempts for [unitId] in chronological order.
   Future<Result<List<AttemptData>>> listForUnit(String unitId);
 
@@ -280,6 +284,18 @@ final class DriftAttemptRepository implements AttemptRepository {
   Future<Result<void>> add(AttemptData attempt) => _guard(() async {
         _validateAttempt(attempt);
         await _database.into(_database.attempts).insert(_attemptRow(attempt));
+      });
+
+  @override
+  Future<Result<void>> replace(AttemptData attempt) => _guard(() async {
+        _validateAttempt(attempt);
+        // The whole row, nulls included (a rating taken away stays away).
+        final replaced = await _database
+            .update(_database.attempts)
+            .replace(_attemptRow(attempt));
+        if (!replaced) {
+          throw StateError('No attempt ${attempt.id} to replace.');
+        }
       });
 
   @override

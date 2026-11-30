@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -52,18 +54,33 @@ final class LocalNotificationService implements NotificationService {
       FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
 
-  Future<void> _start() => _ready ??= _plugin
-      .initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
+  // A failed start is not kept: the next call starts again (review F39.3).
+  Future<void> _start() {
+    final started = _ready;
+    if (started != null) return started;
+    final starting = _plugin
+        .initialize(
+          settings: const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            iOS: DarwinInitializationSettings(
+              requestAlertPermission: false,
+              requestBadgePermission: false,
+              requestSoundPermission: false,
+            ),
           ),
-        ),
-      )
-      .then((_) {});
+        )
+        .then((_) {});
+    _ready = starting;
+    unawaited(
+      starting.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_ready, starting)) _ready = null;
+        },
+      ),
+    );
+    return starting;
+  }
 
   @override
   Future<Result<bool>> requestPermission() async {

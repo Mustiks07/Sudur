@@ -19,6 +19,12 @@ enum ExerciseState {
   /// Not clean: back to it tomorrow.
   again,
 
+  /// The result is being written; the end shows only once it is stored.
+  saving,
+
+  /// The result could not be written; «Повторить» writes it again.
+  saveFailed,
+
   /// Could not be prepared.
   error,
 }
@@ -75,12 +81,35 @@ final class ExerciseViewModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    await _repository.finish(
+    _lastClean = clean;
+    await _save();
+  }
+
+  bool? _lastClean;
+
+  /// «Повторить» after [ExerciseState.saveFailed]: the same result again.
+  Future<void> retrySave() async {
+    if (_state != ExerciseState.saveFailed) return;
+    await _save();
+  }
+
+  // The end («закреплено» / «завтра») is shown only after the result is
+  // stored (review F36.4); the same result is written on a retry.
+  Future<void> _save() async {
+    final plan = _plan;
+    final clean = _lastClean;
+    if (plan == null || clean == null) return;
+    _state = ExerciseState.saving;
+    notifyListeners();
+    final saved = await _repository.finish(
       plan: plan,
       closed: clean,
       parentUnitId: _parentUnitId,
     );
-    _state = clean ? ExerciseState.closed : ExerciseState.again;
+    _state = switch (saved) {
+      Ok() => clean ? ExerciseState.closed : ExerciseState.again,
+      Error() => ExerciseState.saveFailed,
+    };
     notifyListeners();
   }
 }

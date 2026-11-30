@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/data/services/device_service.dart';
 import 'package:sudur/data/services/notification_service.dart';
 
@@ -12,9 +15,20 @@ import 'package:sudur/data/services/notification_service.dart';
 /// «Прогресс» (docs/tz 13.12): memory state of every surah in the plan.
 final class ProgressViewModel extends ChangeNotifier {
   /// Creates the view model.
-  ProgressViewModel(this._repository);
+  ProgressViewModel(this._repository, {this._changes}) {
+    _changes?.addListener(_onDataReplaced);
+  }
 
   final AppUserRepository _repository;
+  final UserDataChanges? _changes;
+
+  void _onDataReplaced() => unawaited(load());
+
+  @override
+  void dispose() {
+    _changes?.removeListener(_onDataReplaced);
+    super.dispose();
+  }
 
   /// Surahs in the plan; `null` while loading.
   List<SurahProgress>? get surahs => _surahs;
@@ -71,15 +85,29 @@ final class RemindersViewModel extends ChangeNotifier {
   Future<void> load() async {
     if (await _repository.loadReminders() case Ok(:final value)) {
       _times = value;
-      notifyListeners();
+    }
+    await _readFailing();
+    notifyListeners();
+  }
+
+  /// The times are saved but the phone did not take the reminders: none
+  /// will come until that changes (review F39.3).
+  bool get failing => _failing;
+  var _failing = false;
+
+  Future<void> _readFailing() async {
+    if (await _repository.remindersFailing() case Ok(:final value)) {
+      _failing = value && _times.isNotEmpty;
     }
   }
 
   /// Adds a time; the phone is asked to allow reminders first.
   Future<void> add(int minuteOfDay) async {
-    if (await _notifications.requestPermission() case Ok(:final value)) {
-      _blocked = !value;
-    }
+    // An error asking counts as not allowed: the screen offers settings.
+    _blocked = switch (await _notifications.requestPermission()) {
+      Ok(:final value) => !value,
+      Error() => true,
+    };
     await _save([..._times, minuteOfDay]);
   }
 
@@ -94,6 +122,7 @@ final class RemindersViewModel extends ChangeNotifier {
     if (await _repository.saveReminders(times) case Ok(:final value)) {
       _times = value;
     }
+    await _readFailing();
     notifyListeners();
   }
 }

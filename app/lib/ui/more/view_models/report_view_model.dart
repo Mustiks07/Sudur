@@ -1,6 +1,7 @@
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
+import 'package:sudur/data/services/device_service.dart';
 
 // The class names keep the view model easy to scan.
 // ignore_for_file: unnecessary_type_name_in_constructor
@@ -8,9 +9,10 @@ import 'package:sudur/data/repositories/app_user_repository.dart';
 /// «Сообщить о проблеме» (docs/tz 13.14, Б-02).
 final class ReportViewModel extends ChangeNotifier {
   /// Creates the view model.
-  ReportViewModel(this._repository, {this.failure});
+  ReportViewModel(this._repository, this._device, {this.failure});
 
   final AppUserRepository _repository;
+  final DeviceService _device;
 
   /// Technical reason of the error screen the report was opened from.
   final String? failure;
@@ -29,13 +31,19 @@ final class ReportViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Opens the share sheet with the report.
-  Future<void> send() async {
-    final sent = await _repository.reportProblem(
-      withDiagnostics: _withDiagnostics,
-      failure: failure,
-    );
-    _failed = sent is Error<void>;
+  /// Opens the share sheet with the report: with diagnostics, the file of
+  /// counts; without, only [text] — no file at all (review F40.1).
+  Future<void> send(String text) async {
+    if (_withDiagnostics) {
+      final sent = await _repository.reportProblem(
+        withDiagnostics: true,
+        failure: failure,
+      );
+      _failed = sent is Error<void>;
+    } else {
+      await _device.shareText(text);
+      _failed = false;
+    }
     notifyListeners();
   }
 }

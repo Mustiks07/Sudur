@@ -821,4 +821,43 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get measurementMode => '[Нужен перевод]';
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
+
+  @override
+  String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String get reviewListenNotHere => '[Нужен перевод]';
+
+  @override
+  String get selfSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get exerciseSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get learnSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get skillReviewTitle => '[Нужен перевод]';
+
+  @override
+  String get skillReviewPrompt => '[Нужен перевод]';
+
+  @override
+  String get courseDemoOnly => '[Нужен перевод]';
+
+  @override
+  String get remindersFailing => '[Нужен перевод]';
+
+  @override
+  String get reportNoAddress => '[Нужен перевод]';
+
+  @override
+  String get reportText => '[Нужен перевод]';
 }
