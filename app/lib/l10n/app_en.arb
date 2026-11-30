@@ -156,16 +156,18 @@
   "importData": "[Нужен перевод]",
   "deleteAllData": "[Нужен перевод]",
   "deleteAllDataWarning": "[Нужен перевод]",
-  "back": "Back",
-  "readingDone": "Done",
-  "readingRangeUnavailable": "This passage cannot be opened yet: the prototype has only pages 582–583. Reading the whole Quran comes in the next version.",
-  "stepComingSoon": "This step comes in the next version of the app.",
-  "todaySummary": "Steps done: {count}",
+  "back": "[Нужен перевод]",
+  "readingDone": "[Нужен перевод]",
+  "readingRangeUnavailable": "[Нужен перевод]",
+  "stepComingSoon": "[Нужен перевод]",
+  "todaySummary": "[Нужен перевод] {count}",
   "@todaySummary": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "todayNothingDue": "[Нужен перевод]",
+  "restoreData": "[Нужен перевод]"
 }

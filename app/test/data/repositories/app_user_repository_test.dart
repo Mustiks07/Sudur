@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:contracts/contracts.dart';
@@ -14,6 +15,8 @@ import 'package:sudur/data/services/app_planner_service.dart';
 import 'package:sudur/data/services/app_storage_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_platform_service.dart';
+
+import 'package:sudur/ui/start/view_models/start_view_model.dart';
 
 import '../../test_helpers/fixture_canon.dart';
 
@@ -74,6 +77,101 @@ void main() {
     final list = _value(await storage.units.listForProfile(profile.id));
     return list;
   }
+
+  test('REVIEW R29 erase all removes the internal export copy', () async {
+    final root = await Directory.systemTemp.createTemp('sudur-review-erase-');
+    addTearDown(() => root.delete(recursive: true));
+    final platform = _FakePlatform(root: root.path);
+    final local = StorageAppUserRepository(
+      storage: AppStorageService.fromStorage(storage),
+      files: AppFileService(platform),
+      modelInstaller: PrototypeAssetInstaller(platform),
+      canon: canon,
+      planner: AppPlannerService(clock: clock, random: Random(1)),
+      clock: clock,
+      createId: () =>
+          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
+      config: const E01Config(),
+    );
+    _value(await local.completeOnboarding(draft()));
+    _value(await local.exportUserData());
+    final internalCopy = File('${root.path}/user-data/sudur-user-data.zip');
+    expect(internalCopy.existsSync(), isTrue);
+    _value(await local.eraseAllUserData());
+    expect(_value(await storage.profiles.list()), isEmpty);
+    expect(
+      internalCopy.existsSync(),
+      isFalse,
+      reason: 'Only an external copy explicitly saved by the user may remain.',
+    );
+  });
+
+  test(
+    'REVIEW R29 failed onboarding leaves a resumable visible step',
+    () async {
+      final vm = StartViewModel(repository, const E01Config());
+      addTearDown(vm.dispose);
+      await vm.initialize();
+      await vm.chooseLanguage(AppLanguage.ru);
+      await vm.choosePath(AppLearningPath.restore);
+      await vm.toggleSurah(78);
+      await vm.finishSurahs();
+      await vm.chooseMinutes(10);
+      canon.fail = true;
+      await vm.chooseModel(downloadNow: false);
+      expect(vm.completed, isFalse);
+      final saved = _value(await repository.loadOnboardingDraft());
+      expect(saved.step, isNot(OnboardingStep.completed));
+    },
+  );
+
+  test(
+    'REVIEW R29 no due material must not create a step with no range',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      for (final unit in await units()) {
+        final state = _value(await storage.units.getState(unit.id))!;
+        _value(
+          await storage.units.putState((
+            unitId: state.unitId,
+            queue: UnitQueue.closed,
+            memoryState: state.memoryState,
+            fsrsCard: state.fsrsCard,
+            dueAt: state.dueAt,
+            recentSince: state.recentSince,
+            lastAttemptAt: state.lastAttemptAt,
+            lastMethod: state.lastMethod,
+            updatedAt: state.updatedAt,
+          )),
+        );
+      }
+      final today = _value(await repository.loadToday());
+      expect(
+        today.steps.where(
+          (s) => s.kind == TodayStepKind.passage && s.from == null,
+        ),
+        isEmpty,
+      );
+    },
+  );
+
+  test('a start that failed at the end is finished by «Повторить»', () async {
+    final vm = StartViewModel(repository, const E01Config());
+    addTearDown(vm.dispose);
+    await vm.initialize();
+    await vm.chooseLanguage(AppLanguage.ru);
+    await vm.choosePath(AppLearningPath.restore);
+    await vm.toggleSurah(78);
+    await vm.finishSurahs();
+    await vm.chooseMinutes(10);
+    canon.fail = true;
+    await vm.chooseModel(downloadNow: false);
+    expect(vm.error, isNotNull);
+    canon.fail = false;
+    await vm.retry();
+    expect(vm.completed, isTrue);
+    expect(_value(await repository.loadProfile()), isNotNull);
+  });
 
   test('profile, draft, and daily plan survive repository reloads', () async {
     final start = draft();
@@ -343,10 +441,12 @@ T _value<T>(Result<T> result) => switch (result) {
 };
 
 final class _FakePlatform implements PrototypePlatformService {
-  const new();
+  const new({this.root = '/tmp/sudur-e01-test'});
+
+  final String root;
 
   @override
-  Future<String> applicationDirectory() async => '/tmp/sudur-e01-test';
+  Future<String> applicationDirectory() async => root;
 
   @override
   Future<String?> pickUserDataArchive() async => null;

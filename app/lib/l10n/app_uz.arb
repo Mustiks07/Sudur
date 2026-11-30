@@ -120,5 +120,7 @@
   "readingDone": "[Нужен перевод]",
   "readingRangeUnavailable": "[Нужен перевод]",
   "stepComingSoon": "[Нужен перевод]",
-  "todaySummary": "[Нужен перевод] {count}"
+  "todaySummary": "[Нужен перевод] {count}",
+  "todayNothingDue": "[Нужен перевод]",
+  "restoreData": "[Нужен перевод]"
 }

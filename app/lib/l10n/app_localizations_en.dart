@@ -379,21 +379,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAllDataWarning => '[Нужен перевод]';
 
   @override
-  String get back => 'Back';
+  String get back => '[Нужен перевод]';
 
   @override
-  String get readingDone => 'Done';
+  String get readingDone => '[Нужен перевод]';
 
   @override
-  String get readingRangeUnavailable =>
-      'This passage cannot be opened yet: the prototype has only pages 582–583. Reading the whole Quran comes in the next version.';
+  String get readingRangeUnavailable => '[Нужен перевод]';
 
   @override
-  String get stepComingSoon =>
-      'This step comes in the next version of the app.';
+  String get stepComingSoon => '[Нужен перевод]';
 
   @override
   String todaySummary(int count) {
-    return 'Steps done: $count';
+    return '[Нужен перевод] $count';
   }
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
 }

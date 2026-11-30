@@ -801,32 +801,44 @@ abstract class AppLocalizations {
   /// No description provided for @back.
   ///
   /// In en, this message translates to:
-  /// **'Back'**
+  /// **'[Нужен перевод]'**
   String get back;
 
   /// No description provided for @readingDone.
   ///
   /// In en, this message translates to:
-  /// **'Done'**
+  /// **'[Нужен перевод]'**
   String get readingDone;
 
   /// No description provided for @readingRangeUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This passage cannot be opened yet: the prototype has only pages 582–583. Reading the whole Quran comes in the next version.'**
+  /// **'[Нужен перевод]'**
   String get readingRangeUnavailable;
 
   /// No description provided for @stepComingSoon.
   ///
   /// In en, this message translates to:
-  /// **'This step comes in the next version of the app.'**
+  /// **'[Нужен перевод]'**
   String get stepComingSoon;
 
   /// No description provided for @todaySummary.
   ///
   /// In en, this message translates to:
-  /// **'Steps done: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String todaySummary(int count);
+
+  /// No description provided for @todayNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get todayNothingDue;
+
+  /// No description provided for @restoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get restoreData;
 }
 
 class _AppLocalizationsDelegate

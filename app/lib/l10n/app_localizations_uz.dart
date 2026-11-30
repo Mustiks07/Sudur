@@ -394,4 +394,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String todaySummary(int count) {
     return '[Нужен перевод] $count';
   }
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
 }

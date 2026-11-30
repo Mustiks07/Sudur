@@ -402,4 +402,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String todaySummary(int count) {
     return 'Сделано шагов: $count';
   }
+
+  @override
+  String get todayNothingDue => 'На сегодня повторять нечего.';
+
+  @override
+  String get restoreData => 'Восстановить мои данные';
 }
