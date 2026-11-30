@@ -6,7 +6,6 @@ import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/core/theme/app_tokens.dart';
 import 'package:sudur/ui/core/widgets/load_state_widgets.dart';
 import 'package:sudur/ui/more/view_models/more_view_model.dart';
-import 'package:sudur/ui/start/view_models/start_view_model.dart';
 
 // Dialog callbacks keep the settings screen compact and readable.
 // ignore_for_file: unnecessary_type_name_in_constructor
@@ -298,9 +297,8 @@ class MoreScreen extends StatelessWidget {
                   Navigator.pop(dialogContext);
                   final confirmed = await _confirmDelete(context);
                   if (confirmed && context.mounted) {
+                    // Every screen reloads through UserDataChanges.
                     await viewModel.eraseAll();
-                    if (context.mounted)
-                      await context.read<StartViewModel>().initialize();
                   }
                 },
               ),

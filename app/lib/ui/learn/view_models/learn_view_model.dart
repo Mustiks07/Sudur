@@ -80,9 +80,14 @@ final class LearnViewModel extends ChangeNotifier {
   Future<void> stepFinished({required bool clean}) async {
     final step = current;
     if (step == null || _state != LearnState.step) return;
+    // Every checked step needs it clean: recall, the check, the junction
+    // and both passages in a row (review F37.1).
     final repeat =
         !clean &&
-        (step.kind == LearnStepKind.recall || step.kind == LearnStepKind.test);
+        (step.kind == LearnStepKind.recall ||
+            step.kind == LearnStepKind.test ||
+            step.kind == LearnStepKind.junction ||
+            step.kind == LearnStepKind.combined);
     if (repeat) {
       // After a failed check, recall comes again before the next check.
       if (step.kind == LearnStepKind.test) await _moveTo(_index - 1);
@@ -91,15 +96,25 @@ final class LearnViewModel extends ChangeNotifier {
     await _moveTo(_index + 1);
   }
 
+  /// The last move could not be stored: the step stays where it was.
+  bool get saveFailed => _saveFailed;
+  var _saveFailed = false;
+
+  // The cursor moves only after the progress is stored (review F37.1).
   Future<void> _moveTo(int next) async {
     final plan = _plan;
     if (plan == null) return;
-    _index = next;
-    await _repository.saveLearnProgress(
+    final done = next >= plan.steps.length;
+    final saved = await _repository.saveLearnProgress(
       plan.unitId,
-      next >= plan.steps.length ? 0 : next,
+      done ? 0 : next,
+      kind: done ? null : plan.steps[next].kind,
     );
-    if (next >= plan.steps.length) _state = LearnState.learned;
+    _saveFailed = saved is! Ok<void>;
+    if (!_saveFailed) {
+      _index = next;
+      if (done) _state = LearnState.learned;
+    }
     notifyListeners();
   }
 }

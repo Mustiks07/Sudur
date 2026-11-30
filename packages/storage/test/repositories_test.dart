@@ -13,6 +13,39 @@ void main() {
 
   tearDown(() => storage.close());
 
+  test('replacing an attempt keeps a rating taken away (РБ-03)', () async {
+    unwrap(await storage.profiles.put(profile()));
+    unwrap(await storage.units.putUnit(unit()));
+    unwrap(await storage.sessions.put(session()));
+    unwrap(await storage.attempts.add(attempt()));
+    final a = attempt();
+    unwrap(
+      await storage.attempts.replace(
+        (
+          id: a.id,
+          unitId: a.unitId,
+          sessionId: a.sessionId,
+          mode: a.mode,
+          outcome: AttemptOutcome.disputed,
+          hints: a.hints,
+          errorEventIds: a.errorEventIds,
+          rating: null,
+          method: a.method,
+          durationMs: a.durationMs,
+          words: a.words,
+          modelId: a.modelId,
+          modelVersion: a.modelVersion,
+          rulesVersion: a.rulesVersion,
+          textVersion: a.textVersion,
+          createdAt: a.createdAt,
+        ),
+      ),
+    );
+    final stored = unwrap(await storage.attempts.listForUnit(unitId)).single;
+    expect(stored.rating, isNull);
+    expect(stored.outcome, AttemptOutcome.disputed);
+  });
+
   test('lesson repository round-trips every state from spec 11.2', () async {
     for (final (index, state) in LessonState.values.indexed) {
       unwrap(

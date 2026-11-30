@@ -72,27 +72,46 @@ final class LearnScreen extends StatelessWidget {
                         onPressed: viewModel.skipListening,
                         child: Text(l10n.learnSkipListening),
                       ),
-                    ] else
+                    ] else ...[
+                      if (viewModel.saveFailed)
+                        Text(
+                          l10n.learnSaveFailed,
+                          key: const ValueKey('learn-save-failed'),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
                       FilledButton(
                         key: const ValueKey('learn-start'),
                         onPressed: () async {
-                          final clean = await GoRouter.of(context).push<bool>(
-                            selfCheckLocation(
-                              step.from,
-                              step.to,
-                              path: '/read',
-                              // The passage's own steps count for its unit.
-                              stepId:
-                                  step.from == plan.from && step.to == plan.to
-                                  ? viewModel.stepId
-                                  : null,
-                              mode: _mode(step.kind),
-                            ),
+                          final outcome = await GoRouter.of(context)
+                              .push<ReadOutcome>(
+                                selfCheckLocation(
+                                  step.from,
+                                  step.to,
+                                  path: '/read',
+                                  // The passage's own steps count for its unit.
+                                  stepId:
+                                      step.from == plan.from &&
+                                          step.to == plan.to
+                                      ? viewModel.stepId
+                                      : null,
+                                  mode: _mode(step.kind),
+                                ),
+                              );
+                          // «Назад» leaves the step as it is (F37.1). A
+                          // self-check «Вспомнил» passes a step when there
+                          // is no voice; the attempt is kept as a self-check.
+                          if (outcome == null || !outcome.finished) return;
+                          await viewModel.stepFinished(
+                            clean:
+                                outcome.passed ||
+                                outcome == ReadOutcome.selfRemembered,
                           );
-                          await viewModel.stepFinished(clean: clean ?? false);
                         },
                         child: Text(l10n.readStart),
                       ),
+                    ],
                   ],
                 ),
                 _ => const SizedBox.shrink(),

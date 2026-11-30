@@ -33,6 +33,46 @@ CheckEvent _event(
 );
 
 void main() {
+  test('review F36.3: only a skipped first word of an ayah is a missed start; '
+      'a repetition is read again', () {
+    final canon = fixtureCanon();
+    CheckEvent event(CheckKind kind, WordKey word) => CheckEvent(
+      sessionId: 's',
+      atMs: 0,
+      eventId: 'e',
+      kind: kind,
+      state: CheckState.confirmed,
+      words: [word],
+      expectedText: '',
+      heardText: '',
+      audioStartMs: 0,
+      audioEndMs: 1,
+      versions: const ReadingVersions(
+        modelId: 'm',
+        modelVersion: '1',
+        rulesVersion: 'r',
+        textVersion: 't',
+      ),
+    );
+    const start = WordKey(78, 5, 1);
+    expect(
+      triggerOf(event(CheckKind.omission, start), canon),
+      ExerciseTrigger.missedAyahStart,
+    );
+    expect(
+      triggerOf(event(CheckKind.substitution, start), canon),
+      ExerciseTrigger.omissionOrSubstitution,
+    );
+    expect(
+      triggerOf(event(CheckKind.insertion, start), canon),
+      ExerciseTrigger.omissionOrSubstitution,
+    );
+    expect(
+      triggerOf(event(CheckKind.repetition, start), canon),
+      ExerciseTrigger.unverified,
+    );
+  });
+
   late StorageService storage;
   late LocalExerciseRepository repository;
   late SimulatedClock clock;

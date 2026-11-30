@@ -15,6 +15,7 @@ final class E01Config {
     this.firstPaidStage = 4,
     this.maxRemindersPerDay = 2,
     this.reminderDaysAhead = 14,
+    this.readingCheckpointInterval = const Duration(seconds: 30),
   });
 
   /// Delay before a loading skeleton is shown (spec section 13).
@@ -50,4 +51,8 @@ final class E01Config {
   /// schedules them again. Not in 12.4 yet (question to the owner); 14 days
   /// of two reminders stay under the iOS limit of 64 pending ones.
   final int reminderDaysAhead;
+
+  /// How often a reading in progress is kept (docs/tz 10.6: every 30 s and
+  /// at a pause).
+  final Duration readingCheckpointInterval;
 }

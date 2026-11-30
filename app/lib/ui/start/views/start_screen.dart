@@ -27,7 +27,7 @@ class StartScreen extends StatelessWidget {
         viewModel.draft.step == OnboardingStep.language) {
       return Scaffold(
         body: AppErrorState(
-          onRetry: viewModel.initialize,
+          onRetry: viewModel.retry,
           failure: viewModel.failure,
         ),
       );
@@ -63,6 +63,15 @@ class StartScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (viewModel.error != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const ValueKey('start-retry'),
+                    onPressed: viewModel.retry,
+                    child: Text(l10n.retry),
+                  ),
+                ),
               Expanded(child: _step(context, viewModel, l10n)),
             ],
           ),
@@ -83,6 +92,7 @@ class StartScreen extends StatelessWidget {
         (l10n.languageKazakh, () => viewModel.chooseLanguage(AppLanguage.kk)),
         (l10n.languageUzbek, () => viewModel.chooseLanguage(AppLanguage.uz)),
         (l10n.languageEnglish, () => viewModel.chooseLanguage(AppLanguage.en)),
+        (l10n.restoreData, viewModel.restore),
       ],
     ),
     OnboardingStep.path => _ChoiceStep(

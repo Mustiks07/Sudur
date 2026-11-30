@@ -18,6 +18,9 @@ final class FakeCourseRepository implements CourseRepository {
   /// Progress written, by lesson.
   final Map<String, LessonProgress> progress = {};
 
+  /// Makes [record] fail, like a storage error.
+  bool recordFails = false;
+
   /// Skills of passed lessons.
   final List<String> skills = [];
 
@@ -28,6 +31,7 @@ final class FakeCourseRepository implements CourseRepository {
       CourseData(
         packages: [package],
         states: lessonStates(package, progress, stageOpen: true),
+        progress: Map.of(progress),
       ),
     );
   }
@@ -37,6 +41,9 @@ final class FakeCourseRepository implements CourseRepository {
     List<LessonEvent> events,
     LessonProgress? progress,
   ) async {
+    if (recordFails) {
+      return const Result.error(FormatException('storage failed'));
+    }
     if (progress != null) this.progress[progress.lessonId] = progress;
     for (final event in events.whereType<SkillsLearned>()) {
       skills.addAll(event.skills);

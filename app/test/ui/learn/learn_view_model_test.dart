@@ -23,6 +23,55 @@ LearnPlan _plan({int start = 0}) => LearnPlan(
 );
 
 void main() {
+  test('REVIEW R37 failed junction check must not finish learning', () async {
+    final user = FakeAppUserRepository()
+      ..learn = LearnPlan(
+        startIndex: 0,
+        unitId: 'u1',
+        from: w1,
+        to: w3,
+        steps: const [
+          LearnStep(kind: LearnStepKind.junction, from: w1, to: w3),
+        ],
+      );
+    final vm = LearnViewModel(user);
+    await vm.open('step-1');
+    await vm.stepFinished(clean: false);
+    expect(vm.state, isNot(LearnState.learned));
+  });
+
+  test('review F37.1: a failed save keeps the step where it was', () async {
+    final user = FakeAppUserRepository()
+      ..learn = _plan(start: 2)
+      ..learnSaveFails = true;
+    final vm = LearnViewModel(user);
+    await vm.open('step-1');
+    await vm.stepFinished(clean: true);
+    expect(vm.index, 2);
+    expect(vm.saveFailed, isTrue);
+    user.learnSaveFails = false;
+    await vm.stepFinished(clean: true);
+    expect(vm.index, 3);
+    expect(vm.saveFailed, isFalse);
+  });
+
+  test('review F37.2: a learning that stopped midway goes on in «Заучивание» '
+      'also as a review step', () {
+    const step = TodayStepData(
+      id: 'p1',
+      kind: TodayStepKind.passage,
+      reason: TodayStepReason.recentDue,
+      estimatedSeconds: 60,
+      unitId: 'u1',
+      from: w1,
+      to: w3,
+      requiresVoice: true,
+      selfCheck: true,
+      continuesLearning: true,
+    );
+    expect(locationOfStep(step), startsWith('/learn'));
+  });
+
   test('ЗН-01: listen can be skipped; recall repeats until clean; a failed '
       'check goes back to recall; then the passage is learned', () async {
     final user = FakeAppUserRepository()..learn = _plan();

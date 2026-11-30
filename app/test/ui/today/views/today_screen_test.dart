@@ -137,14 +137,23 @@ void _flowTests() {
     expect(find.text('Сделано шагов: 1'), findsOneWidget);
   });
 
-  test('a lesson step opens the course', () {
+  test('review F38.2: a lesson step opens the next lesson, a skill step '
+      'its review', () {
     const lesson = TodayStepData(
       id: 'lesson:first',
       kind: TodayStepKind.lesson,
       reason: TodayStepReason.courseLesson,
       estimatedSeconds: 60,
     );
-    expect(locationOfStep(lesson), '/course');
+    expect(locationOfStep(lesson), '/lesson-next');
+    const skill = TodayStepData(
+      id: 'skill:1',
+      kind: TodayStepKind.skill,
+      reason: TodayStepReason.skillDue,
+      estimatedSeconds: 60,
+      unitId: 'u-skill',
+    );
+    expect(locationOfStep(skill), '/skill?unit=u-skill');
   });
 }
 
