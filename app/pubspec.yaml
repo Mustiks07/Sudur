@@ -31,6 +31,8 @@ dependencies:
     path: ../packages/quran_text
   session:
     path: ../packages/session
+  # Bundles libsqlite3.so for drift's NativeDatabase on Android and iOS.
+  sqlite3_flutter_libs: 0.5.42
   storage:
     path: ../packages/storage
   wakelock_plus: 1.8.2
