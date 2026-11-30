@@ -59,6 +59,12 @@ jobs:
         run: flutter build apk --debug --target lib/main_dev.dart
         working-directory: app
 
+      - name: Native libraries are in the APK
+        run: >-
+          bash tools/check_apk_libs.sh
+          app/build/app/outputs/flutter-apk/app-debug.apk arm64-v8a
+          libflutter.so libsqlite3.so libsherpa-onnx-c-api.so libonnxruntime.so
+
   prototype-profile-apk:
     name: Prototype profile APK (arm64)
     needs: checks
@@ -82,6 +88,13 @@ jobs:
           --target-platform android-arm64
           --split-per-abi
         working-directory: app
+
+      - name: Native libraries are in the APK
+        run: >-
+          bash tools/check_apk_libs.sh
+          app/build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk arm64-v8a
+          libapp.so libflutter.so libsqlite3.so libsherpa-onnx-c-api.so
+          libonnxruntime.so
 
       - name: Upload prototype APK
         uses: actions/upload-artifact@v4

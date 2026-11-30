@@ -4,7 +4,7 @@ import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
 
 // UI state fields are deliberately public for ListenableBuilder consumers.
-// ignore_for_file: public_member_api_docs, unnecessary_this
+// ignore_for_file: public_member_api_docs
 // ignore_for_file: unnecessary_type_name_in_constructor
 
 /// State and commands for settings, downloads, and user data.
@@ -18,6 +18,10 @@ final class MoreViewModel extends ChangeNotifier {
   List<AppDownloadData> downloads = const [];
   bool loading = false;
   String? error;
+
+  /// What failed last; its technical reason is shown in the development
+  /// build.
+  Object? failure;
   String? notice;
 
   Future<void> initialize() async {
@@ -29,13 +33,13 @@ final class MoreViewModel extends ChangeNotifier {
       case Ok(:final value):
         settings = value;
       case Error(:final error):
-        this.error = error.toString();
+        this.error = (failure = error).toString();
     }
     switch (downloadsResult) {
       case Ok(:final value):
         downloads = value;
       case Error(:final error):
-        this.error = error.toString();
+        this.error = (failure = error).toString();
     }
     loading = false;
     notifyListeners();
@@ -54,7 +58,9 @@ final class MoreViewModel extends ChangeNotifier {
       memorizationRepeats: memorizationRepeats,
     );
     if (result case Ok(:final value)) settings = value;
-    if (result case Error(:final error)) this.error = error.toString();
+    if (result case Error(:final error)) {
+      this.error = (failure = error).toString();
+    }
     notifyListeners();
   }
 
@@ -69,13 +75,17 @@ final class MoreViewModel extends ChangeNotifier {
         );
       }
     }
-    if (result case Error(:final error)) this.error = error.toString();
+    if (result case Error(:final error)) {
+      this.error = (failure = error).toString();
+    }
     notifyListeners();
   }
 
   Future<void> deleteModels() async {
     final result = await _repository.deleteModels();
-    if (result case Error(:final error)) this.error = error.toString();
+    if (result case Error(:final error)) {
+      this.error = (failure = error).toString();
+    }
     await initialize();
   }
 
@@ -84,7 +94,9 @@ final class MoreViewModel extends ChangeNotifier {
   Future<void> importData() async {
     final result = await _repository.importUserData();
     if (result case Ok(value: true)) await initialize();
-    if (result case Error(:final error)) this.error = error.toString();
+    if (result case Error(:final error)) {
+      this.error = (failure = error).toString();
+    }
     notifyListeners();
   }
 
@@ -92,7 +104,9 @@ final class MoreViewModel extends ChangeNotifier {
 
   Future<void> _action(Future<Result<void>> operation) async {
     final result = await operation;
-    if (result case Error(:final error)) this.error = error.toString();
+    if (result case Error(:final error)) {
+      this.error = (failure = error).toString();
+    }
     notifyListeners();
   }
 }

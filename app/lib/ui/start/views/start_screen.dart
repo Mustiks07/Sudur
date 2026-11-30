@@ -25,7 +25,12 @@ class StartScreen extends StatelessWidget {
     }
     if (viewModel.error != null &&
         viewModel.draft.step == OnboardingStep.language) {
-      return Scaffold(body: AppErrorState(onRetry: viewModel.initialize));
+      return Scaffold(
+        body: AppErrorState(
+          onRetry: viewModel.initialize,
+          failure: viewModel.failure,
+        ),
+      );
     }
     return Scaffold(
       appBar: AppBar(
