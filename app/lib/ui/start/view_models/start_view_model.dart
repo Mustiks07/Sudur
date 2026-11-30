@@ -25,6 +25,10 @@ final class StartViewModel extends ChangeNotifier {
   bool downloading = false;
   bool completed = false;
   String? error;
+
+  /// What failed last; its technical reason is shown in the development
+  /// build.
+  Object? failure;
   double downloadProgress = 0;
   String surahQuery = '';
 
@@ -44,14 +48,14 @@ final class StartViewModel extends ChangeNotifier {
     if (profile case Ok(value: final value) when value != null) {
       completed = true;
     } else if (profile case Error(:final error)) {
-      this.error = error.toString();
+      this.error = (failure = error).toString();
     } else {
       final saved = await _repository.loadOnboardingDraft();
       switch (saved) {
         case Ok(:final value):
           draft = value;
         case Error(:final error):
-          this.error = error.toString();
+          this.error = (failure = error).toString();
       }
       // Names only help the search: without them the list shows numbers.
       if (await _repository.loadSurahNames() case Ok(:final value)) {
@@ -134,7 +138,7 @@ final class StartViewModel extends ChangeNotifier {
       );
       downloading = false;
       if (result case Error(:final error)) {
-        this.error = error.toString();
+        this.error = (failure = error).toString();
         notifyListeners();
         return;
       }
@@ -198,7 +202,7 @@ final class StartViewModel extends ChangeNotifier {
       case Ok():
         completed = true;
       case Error(:final error):
-        this.error = error.toString();
+        this.error = (failure = error).toString();
     }
     notifyListeners();
   }
@@ -210,7 +214,7 @@ final class StartViewModel extends ChangeNotifier {
       case Ok():
         draft = value;
       case Error(:final error):
-        this.error = error.toString();
+        this.error = (failure = error).toString();
     }
     notifyListeners();
   }
