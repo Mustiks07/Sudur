@@ -54,11 +54,21 @@ final class FakeReadingRepository implements ReadingRepository {
   bool voice;
   int downloads = 0;
 
+  /// The model counts as installed but its files are damaged: preparing
+  /// with voice fails, the text alone still works.
+  bool brokenVoice = false;
+
   @override
   Future<Result<ReadingPassage>> prepare({
     required WordKey from,
     required WordKey to,
-  }) async => Result.ok(testPassage(voice: voice));
+    bool voice = true,
+  }) async {
+    if (voice && brokenVoice) {
+      return const Result.error(FormatException('normalizer.json broken'));
+    }
+    return Result.ok(testPassage(voice: voice && this.voice));
+  }
 
   @override
   Future<Result<void>> downloadModel({
@@ -127,6 +137,10 @@ SessionFinished finishedEvent() => const SessionFinished(
 
 /// Device without a screen or settings: remembers what was asked.
 final class FakeDevice implements DeviceService {
+  /// Whether this fake phone plays from memory (Android); false like iOS.
+  @override
+  bool playsFromMemory = true;
+
   /// Whether the screen is kept on now.
   bool screenOn = false;
 

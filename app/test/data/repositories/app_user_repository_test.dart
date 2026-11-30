@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:contracts/contracts.dart';
@@ -15,6 +16,8 @@ import 'package:sudur/data/services/app_planner_service.dart';
 import 'package:sudur/data/services/app_storage_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_platform_service.dart';
+
+import 'package:sudur/ui/start/view_models/start_view_model.dart';
 
 import '../../test_helpers/fixture_canon.dart';
 
@@ -75,6 +78,101 @@ void main() {
     final list = _value(await storage.units.listForProfile(profile.id));
     return list;
   }
+
+  test('REVIEW R29 erase all removes the internal export copy', () async {
+    final root = await Directory.systemTemp.createTemp('sudur-review-erase-');
+    addTearDown(() => root.delete(recursive: true));
+    final platform = _FakePlatform(root: root.path);
+    final local = StorageAppUserRepository(
+      storage: AppStorageService.fromStorage(storage),
+      files: AppFileService(platform),
+      modelInstaller: PrototypeAssetInstaller(platform),
+      canon: canon,
+      planner: AppPlannerService(clock: clock, random: Random(1)),
+      clock: clock,
+      createId: () =>
+          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
+      config: const E01Config(),
+    );
+    _value(await local.completeOnboarding(draft()));
+    _value(await local.exportUserData());
+    final internalCopy = File('${root.path}/user-data/sudur-user-data.zip');
+    expect(internalCopy.existsSync(), isTrue);
+    _value(await local.eraseAllUserData());
+    expect(_value(await storage.profiles.list()), isEmpty);
+    expect(
+      internalCopy.existsSync(),
+      isFalse,
+      reason: 'Only an external copy explicitly saved by the user may remain.',
+    );
+  });
+
+  test(
+    'REVIEW R29 failed onboarding leaves a resumable visible step',
+    () async {
+      final vm = StartViewModel(repository, const E01Config());
+      addTearDown(vm.dispose);
+      await vm.initialize();
+      await vm.chooseLanguage(AppLanguage.ru);
+      await vm.choosePath(AppLearningPath.restore);
+      await vm.toggleSurah(78);
+      await vm.finishSurahs();
+      await vm.chooseMinutes(10);
+      canon.fail = true;
+      await vm.chooseModel(downloadNow: false);
+      expect(vm.completed, isFalse);
+      final saved = _value(await repository.loadOnboardingDraft());
+      expect(saved.step, isNot(OnboardingStep.completed));
+    },
+  );
+
+  test(
+    'REVIEW R29 no due material must not create a step with no range',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      for (final unit in await units()) {
+        final state = _value(await storage.units.getState(unit.id))!;
+        _value(
+          await storage.units.putState((
+            unitId: state.unitId,
+            queue: UnitQueue.closed,
+            memoryState: state.memoryState,
+            fsrsCard: state.fsrsCard,
+            dueAt: state.dueAt,
+            recentSince: state.recentSince,
+            lastAttemptAt: state.lastAttemptAt,
+            lastMethod: state.lastMethod,
+            updatedAt: state.updatedAt,
+          )),
+        );
+      }
+      final today = _value(await repository.loadToday());
+      expect(
+        today.steps.where(
+          (s) => s.kind == TodayStepKind.passage && s.from == null,
+        ),
+        isEmpty,
+      );
+    },
+  );
+
+  test('a start that failed at the end is finished by «Повторить»', () async {
+    final vm = StartViewModel(repository, const E01Config());
+    addTearDown(vm.dispose);
+    await vm.initialize();
+    await vm.chooseLanguage(AppLanguage.ru);
+    await vm.choosePath(AppLearningPath.restore);
+    await vm.toggleSurah(78);
+    await vm.finishSurahs();
+    await vm.chooseMinutes(10);
+    canon.fail = true;
+    await vm.chooseModel(downloadNow: false);
+    expect(vm.error, isNotNull);
+    canon.fail = false;
+    await vm.retry();
+    expect(vm.completed, isTrue);
+    expect(_value(await repository.loadProfile()), isNotNull);
+  });
 
   test('profile, draft, and daily plan survive repository reloads', () async {
     final start = draft();
@@ -355,6 +453,318 @@ void main() {
     ),
   );
 
+  test(
+    'REVIEW R33 replaying one result must not duplicate an attempt',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final result = reading(step);
+      _value(await repository.recordReading(result));
+      _value(await repository.recordReading(result));
+      expect(
+        _value(await storage.attempts.listForUnit(step.unitId!)),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'REVIEW R33 a partial hinted passage must not receive a rating',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final original = reading(step);
+      final partial = ReadingResult(
+        stepId: step.id,
+        from: original.from,
+        to: original.to,
+        mode: SessionMode.test,
+        behavior: original.behavior,
+        startedAt: original.startedAt,
+        duration: original.duration,
+        words: [
+          for (final (i, w) in original.words.indexed)
+            SessionWordResult(
+              wordKey: w.wordKey,
+              outcome: i == 0
+                  ? SessionWordOutcome.readWithHint
+                  : SessionWordOutcome.notRead,
+            ),
+        ],
+        hints: const {HintKind.word: 1},
+        checks: const [],
+        unlocked: const {},
+      );
+      _value(await repository.recordReading(partial));
+      expect(
+        _value(await storage.attempts.listForUnit(step.unitId!)).single.rating,
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'REVIEW R33 a reading crossing midnight still belongs to its unit',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final result = reading(step);
+      clock.advance(const Duration(days: 1));
+      _value(await repository.recordReading(result));
+      expect(
+        _value(await storage.attempts.listForUnit(step.unitId!)),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'REVIEW R39 repeat from progress without Today step updates the unit',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final original = reading(step);
+      final repeat = ReadingResult(
+        from: original.from,
+        to: original.to,
+        mode: original.mode,
+        behavior: original.behavior,
+        startedAt: original.startedAt,
+        duration: original.duration,
+        words: original.words,
+        hints: const {},
+        checks: const [],
+        unlocked: const {},
+      );
+      _value(await repository.recordReading(repeat));
+      expect(
+        _value(await storage.attempts.listForUnit(step.unitId!)),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'REVIEW R33 passage transaction rolls back after a late write failure',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final before = _value(await storage.units.getState(step.unitId!));
+      final failAt =
+          nextId + 2; // Session, check event, then attempt identifier.
+      brokenId = (n) => n == failAt ? 'broken' : null;
+      expect(
+        await repository.recordReading(
+          reading(step, checks: [confirmed(step.from!)]),
+        ),
+        isA<Error<RecordedReading>>(),
+      );
+      expect(_value(await storage.attempts.listForUnit(step.unitId!)), isEmpty);
+      final profile = _value(await storage.profiles.list()).single;
+      expect(
+        _value(await storage.sessions.listForProfile(profile.id)),
+        isEmpty,
+      );
+      expect(_value(await storage.units.getState(step.unitId!)), before);
+    },
+  );
+
+  test(
+    'ПЛ-12: a reading of two and a half passages gives two attempts',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final passages = index.passagesOf(78);
+      final first = passages[0];
+      final second = passages[1];
+      final third = passages[2];
+      final half = (third.fromWordIndex + third.toWordIndex) ~/ 2;
+      _value(
+        await repository.recordReading(
+          ReadingResult(
+            from: index.keyOf(first.fromWordIndex),
+            to: index.keyOf(third.toWordIndex),
+            mode: SessionMode.test,
+            behavior: SessionBehavior.gentle,
+            startedAt: clock.now(),
+            duration: const Duration(minutes: 2),
+            words: [
+              for (var i = first.fromWordIndex; i <= third.toWordIndex; i++)
+                SessionWordResult(
+                  wordKey: index.keyOf(i),
+                  outcome: i <= half
+                      ? SessionWordOutcome.read
+                      : SessionWordOutcome.notRead,
+                ),
+            ],
+            hints: const {},
+            checks: const [],
+            unlocked: const {},
+          ),
+        ),
+      );
+      final byRange = {
+        for (final u in await units())
+          if (u.fromWordIndex != null) u.fromWordIndex: u.id,
+      };
+      // Every passage of the range has a unit (created at the start).
+      Future<List<AttemptData>> of(int from) =>
+          storage.attempts.listForUnit(byRange[from]!).then(_value);
+      expect((await of(first.fromWordIndex)).single.rating, isNotNull);
+      expect((await of(second.fromWordIndex)).single.rating, isNotNull);
+      // The third, read to its middle: kept as a fact, not rated.
+      expect((await of(third.fromWordIndex)).single.rating, isNull);
+    },
+  );
+
+  test(
+    'review F33.4: heard text stored by an older version is removed',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final profile = _value(await storage.profiles.list()).single;
+      _value(
+        await storage.sessions.put((
+          id: '00000000-0000-4000-8000-00000000aaaa',
+          profileId: profile.id,
+          fromWordIndex: 1,
+          toWordIndex: 7,
+          mode: StoredReadingMode.test,
+          behavior: ReadingBehavior.gentle,
+          startedAt: 1,
+          endedAt: 2,
+          listeningMs: 1,
+          signalOkRatio: null,
+          summary: null,
+        )),
+      );
+      _value(
+        await storage.checkEvents.put((
+          id: '00000000-0000-4000-8000-00000000bbbb',
+          sessionId: '00000000-0000-4000-8000-00000000aaaa',
+          kind: CheckKind.substitution,
+          state: CheckState.confirmed,
+          wordIndexes: WordIndexes.fromJson(const [1]),
+          expectedText: 'expected-test',
+          heardText: 'heard-old',
+          jumpFromWordIndex: null,
+          jumpToWordIndex: null,
+          audioStartMs: 0,
+          audioEndMs: 1,
+          versions: const ReadingVersions(
+            modelId: 'm',
+            modelVersion: '1',
+            rulesVersion: 'r',
+            textVersion: 't',
+          ),
+          createdAt: 1,
+          updatedAt: 1,
+        )),
+      );
+      _value(await repository.loadToday());
+      final events = _value(
+        await storage.checkEvents.listForSession(
+          '00000000-0000-4000-8000-00000000aaaa',
+        ),
+      );
+      expect(events.single.heardText, isEmpty);
+      expect(events.single.expectedText, 'expected-test');
+    },
+  );
+
+  test('ЭЧ-07: a reading the app was closed in is written at the next start, '
+      'once, without a rating for the unread part', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final full = reading(step);
+    final partial = ReadingResult(
+      from: full.from,
+      to: full.to,
+      mode: full.mode,
+      behavior: full.behavior,
+      startedAt: full.startedAt,
+      duration: full.duration,
+      words: [
+        for (final (i, w) in full.words.indexed)
+          SessionWordResult(
+            wordKey: w.wordKey,
+            outcome: i == 0
+                ? SessionWordOutcome.read
+                : SessionWordOutcome.notRead,
+          ),
+      ],
+      hints: const {},
+      checks: [confirmed(step.from!)],
+      unlocked: const {},
+    );
+    _value(await repository.saveReadingCheckpoint(partial));
+    expect(_value(await repository.recoverInterruptedReading()), isTrue);
+    expect(_value(await repository.recoverInterruptedReading()), isFalse);
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rating, isNull);
+    expect(attempt.outcome, AttemptOutcome.withErrors);
+  });
+
+  test('a damaged reading checkpoint is dropped', () async {
+    _value(await repository.completeOnboarding(draft()));
+    _value(
+      await storage.settings.put((
+        key: 'readingCheckpoint',
+        value: JsonValueData.fromJson(const {'from': 'x'}),
+      )),
+    );
+    expect(_value(await repository.recoverInterruptedReading()), isFalse);
+    expect(_value(await repository.recoverInterruptedReading()), isFalse);
+  });
+
+  test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rating, isNull);
+    expect(attempt.outcome, AttemptOutcome.disputed);
+  });
+
+  test(
+    'REVIEW R33 recognized text must not enter persistent storage',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final saved = _value(
+        await repository.recordReading(
+          reading(step, checks: [confirmed(step.from!)]),
+        ),
+      );
+      final events = _value(
+        await storage.checkEvents.listForSession(saved.sessionId),
+      );
+      expect(
+        events.single.heardText,
+        isEmpty,
+        reason: 'Keep recognized text only in the live review, not SQLite/export/backup.',
+      );
+    },
+  );
+
   test('a clean check of a known passage moves its unit to recent', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps
@@ -376,32 +786,35 @@ void main() {
     );
   });
 
-  test('a confirmed mistake is stored with what was heard', () async {
-    _value(await repository.completeOnboarding(draft()));
-    final step = _value(await repository.loadToday()).steps
-        .firstWhere((s) => s.unitId != null);
+  test(
+    'a confirmed mistake is stored, but not what was heard (review F33.4)',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
 
-    _value(
-      await repository.recordReading(
-        reading(step, checks: [confirmed(step.from!)]),
-      ),
-    );
+      _value(
+        await repository.recordReading(
+          reading(step, checks: [confirmed(step.from!)]),
+        ),
+      );
 
-    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
-        .single;
-    expect(attempt.outcome, AttemptOutcome.withErrors);
-    expect(attempt.errorEventIds.value, hasLength(1));
-    final events = _value(
-      await storage.checkEvents.listForSession(attempt.sessionId),
-    );
-    expect(events.single.heardText, 'heard-test');
-    expect(events.single.wordIndexes.value, [index.indexOf(step.from!)]);
-    expect(
-      _value(await storage.units.getState(step.unitId!))!.queue,
-      UnitQueue.learning,
-      reason: 'a failed recovery check goes back to learning',
-    );
-  });
+      final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+          .single;
+      expect(attempt.outcome, AttemptOutcome.withErrors);
+      expect(attempt.errorEventIds.value, hasLength(1));
+      final events = _value(
+        await storage.checkEvents.listForSession(attempt.sessionId),
+      );
+      expect(events.single.heardText, isEmpty);
+      expect(events.single.wordIndexes.value, [index.indexOf(step.from!)]);
+      expect(
+        _value(await storage.units.getState(step.unitId!))!.queue,
+        UnitQueue.learning,
+        reason: 'a failed recovery check goes back to learning',
+      );
+    },
+  );
 
   test('I disagree: the event is disputed and the unit is due again', () async {
     _value(await repository.completeOnboarding(draft()));
@@ -421,9 +834,28 @@ void main() {
     final event = _value(await storage.checkEvents.get(stored))!;
     // Just written above.
     expect(event.state, CheckState.disputed);
-    expect(event.heardText, 'heard-test');
+    expect(event.heardText, isEmpty); // Not kept on disk (review F33.4).
     final state = _value(await storage.units.getState(step.unitId!))!;
     expect(state.dueAt, clock.now().millisecondsSinceEpoch);
+  });
+
+  test('review F35.1: the same self-check written twice counts once', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final result = SelfCheckResult(
+      from: step.from!,
+      to: step.to!,
+      answer: SelfCheckAnswer.remembered,
+      startedAt: clock.now(),
+      duration: const Duration(seconds: 20),
+    );
+    _value(await repository.recordSelfCheck(result));
+    _value(await repository.recordSelfCheck(result));
+    expect(
+      _value(await storage.attempts.listForUnit(step.unitId!)),
+      hasLength(1),
+    );
   });
 
   for (final (answer, rating) in [
@@ -519,10 +951,12 @@ T _value<T>(Result<T> result) => switch (result) {
 };
 
 final class _FakePlatform implements PrototypePlatformService {
-  const new();
+  const new({this.root = '/tmp/sudur-e01-test'});
+
+  final String root;
 
   @override
-  Future<String> applicationDirectory() async => '/tmp/sudur-e01-test';
+  Future<String> applicationDirectory() async => root;
 
   @override
   Future<String?> pickUserDataArchive() async => null;

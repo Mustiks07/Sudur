@@ -12,6 +12,7 @@ import 'package:sudur/data/repositories/app_user_repository.dart';
 import 'package:sudur/data/repositories/exercise_repository.dart';
 import 'package:sudur/data/repositories/prototype_repository.dart';
 import 'package:sudur/data/repositories/reading_repository.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/data/services/app_canon_service.dart';
 import 'package:sudur/data/services/app_file_service.dart';
 import 'package:sudur/data/services/app_planner_service.dart';
@@ -49,6 +50,7 @@ class AppDependencies extends StatelessWidget {
     final installer = PrototypeAssetInstaller(platform);
     final canon = InstalledCanonService(installer);
     final repository = LocalPrototypeRepository(installer, platform);
+    final dataChanges = UserDataChanges();
     final userRepository = StorageAppUserRepository(
       storage: storage,
       files: files,
@@ -58,6 +60,7 @@ class AppDependencies extends StatelessWidget {
       clock: clock,
       createId: () => _uuid(random),
       config: e01Config,
+      changes: dataChanges,
     );
     return MultiProvider(
       providers: [
@@ -91,16 +94,21 @@ class AppDependencies extends StatelessWidget {
         ChangeNotifierProvider<HomeViewModel>(create: (_) => HomeViewModel()),
         ChangeNotifierProvider<StartViewModel>(
           create: (_) {
-            final viewModel = StartViewModel(userRepository, e01Config);
+            final viewModel = StartViewModel(
+              userRepository,
+              e01Config,
+              changes: dataChanges,
+            );
             unawaited(viewModel.initialize());
             return viewModel;
           },
         ),
         ChangeNotifierProvider<TodayViewModel>(
-          create: (_) => TodayViewModel(userRepository, e01Config),
+          create: (_) =>
+              TodayViewModel(userRepository, e01Config, changes: dataChanges),
         ),
         ChangeNotifierProvider<MoreViewModel>(
-          create: (_) => MoreViewModel(userRepository),
+          create: (_) => MoreViewModel(userRepository, changes: dataChanges),
         ),
         ChangeNotifierProvider<ReadingViewModel>(
           create: (context) {

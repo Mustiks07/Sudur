@@ -12,7 +12,12 @@ import 'package:sudur/ui/core/theme/app_tokens.dart';
 /// transparent colour so nothing moves when they appear.
 final class PassageTextView extends StatelessWidget {
   /// Creates the view.
-  const new({required this.passage, required this.states, super.key});
+  const new({
+    required this.passage,
+    required this.states,
+    this.letterHints = const {},
+    super.key,
+  });
 
   /// The passage.
 
@@ -20,6 +25,9 @@ final class PassageTextView extends StatelessWidget {
 
   /// State of each word; a word without one is drawn normally.
   final Map<WordKey, MushafWordState> states;
+
+  /// Hidden words whose first letter was given as a hint (ЭЧ-04).
+  final Set<WordKey> letterHints;
 
   @override
   Widget build(BuildContext context) {
@@ -44,17 +52,40 @@ final class PassageTextView extends StatelessWidget {
               runSpacing: AppSpacing.small,
               children: [
                 for (final word in ayah.words)
-                  Text(
-                    word.text,
-                    key: ValueKey('read-word-${word.key}'),
-                    textDirection: TextDirection.rtl,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: _colorOf(theme.colorScheme, states[word.key]),
-                      decoration: states[word.key] == MushafWordState.current
-                          ? TextDecoration.underline
-                          : null,
+                  if (letterHints.contains(word.key))
+                    // First letter of the canonical word, the rest still
+                    // transparent: the layout does not move.
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: word.text.characters.first,
+                            style: TextStyle(
+                              color: theme.colorScheme.secondary,
+                            ),
+                          ),
+                          TextSpan(
+                            text: word.text.characters.skip(1).string,
+                            style: const TextStyle(color: Colors.transparent),
+                          ),
+                        ],
+                      ),
+                      key: ValueKey('read-word-${word.key}'),
+                      textDirection: TextDirection.rtl,
+                      style: theme.textTheme.headlineSmall,
+                    )
+                  else
+                    Text(
+                      word.text,
+                      key: ValueKey('read-word-${word.key}'),
+                      textDirection: TextDirection.rtl,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: _colorOf(theme.colorScheme, states[word.key]),
+                        decoration: states[word.key] == MushafWordState.current
+                            ? TextDecoration.underline
+                            : null,
+                      ),
                     ),
-                  ),
                 Text(
                   '(${ayah.ayah})',
                   style: theme.textTheme.bodyMedium,
@@ -137,4 +168,37 @@ final class PassagePagesView extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Over a mushaf page the word cannot be cut: the first letters given as
+/// hints are shown above the page, from the canonical words.
+final class PassageLetterHints extends StatelessWidget {
+  /// Creates the row.
+  const new({required this.passage, required this.words, super.key});
+
+  /// The passage.
+  final ReadingPassage passage;
+
+  /// Words whose first letter is given.
+  final Set<WordKey> words;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey('read-letter-hints'),
+    padding: const EdgeInsets.all(AppSpacing.small),
+    child: Wrap(
+      spacing: AppSpacing.small,
+      children: [
+        for (final ayah in passage.ayahs)
+          for (final word in ayah.words)
+            if (words.contains(word.key))
+              Chip(
+                label: Text(
+                  word.text.characters.first,
+                  textDirection: TextDirection.rtl,
+                ),
+              ),
+      ],
+    ),
+  );
 }

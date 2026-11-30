@@ -103,6 +103,30 @@ final class FakeAppUserRepository implements AppUserRepository {
   /// Readings written through [recordReading], in order.
   final List<ReadingResult> readings = <ReadingResult>[];
 
+  /// The last checkpoint saved, `null` after clearing.
+  ReadingResult? checkpoint;
+
+  @override
+  Future<Result<void>> saveReadingCheckpoint(ReadingResult partial) async {
+    checkpoint = partial;
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> clearReadingCheckpoint() async {
+    checkpoint = null;
+    return const Result.ok(null);
+  }
+
+  /// Times the interrupted reading was asked to be recovered.
+  int recoveries = 0;
+
+  @override
+  Future<Result<bool>> recoverInterruptedReading() async {
+    recoveries++;
+    return const Result.ok(false);
+  }
+
   @override
   Future<Result<RecordedReading>> recordReading(ReadingResult result) async {
     readings.add(result);
@@ -123,9 +147,15 @@ final class FakeAppUserRepository implements AppUserRepository {
 
   @override
   Future<Result<void>> recordSelfCheck(SelfCheckResult result) async {
+    if (selfCheckFails) {
+      return const Result.error(FormatException('storage failed'));
+    }
     selfChecks.add(result);
     return const Result.ok(null);
   }
+
+  /// Makes [recordSelfCheck] fail, like a storage error.
+  bool selfCheckFails = false;
 
   /// Events disputed through [disputeCheck], with their unit.
   final List<(String, String?)> disputed = [];

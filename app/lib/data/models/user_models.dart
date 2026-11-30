@@ -308,6 +308,9 @@ enum TodayCondition {
   normal,
   returning,
   completed,
+
+  /// No passage is due and none is waiting to be learned (review F29.2).
+  nothingDue,
   freeLimitReached,
   modelMissing,
 }

@@ -1,7 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:app_settings/app_settings.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -14,6 +13,11 @@ abstract interface class DeviceService {
 
   /// Opens the system settings of the app («Открыть настройки», 13.3).
   Future<void> openAppSettings();
+
+  /// Whether [play] really plays from memory on this phone. Where the
+  /// player would write the audio to a file first, «Послушать себя» is off
+  /// (review F34.1, ЗВ-02/07).
+  bool get playsFromMemory;
 
   /// Plays [audio] from memory, never from a file («Послушать себя»).
   Future<void> play(ReviewAudio audio);
@@ -37,12 +41,19 @@ final class PluginDeviceService implements DeviceService {
   @override
   Future<void> openAppSettings() => AppSettings.openAppSettings();
 
+  // audioplayers 6.8.1 plays bytes from memory on Android only; on iOS,
+  // macOS and Linux it writes them to a temporary file first.
+  @override
+  bool get playsFromMemory =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   // Created on first «Послушать себя», not at start-up.
   AudioPlayer? _audioPlayer;
   AudioPlayer get _player => _audioPlayer ??= AudioPlayer();
 
   @override
   Future<void> play(ReviewAudio audio) async {
+    if (!playsFromMemory) return;
     await _player.stop();
     await _player.play(BytesSource(wavBytes(audio), mimeType: 'audio/wav'));
   }
