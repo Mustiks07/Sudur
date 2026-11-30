@@ -279,79 +279,79 @@ abstract class AppLocalizations {
   /// No description provided for @prototypeStrict.
   ///
   /// In en, this message translates to:
-  /// **'Strict mode'**
+  /// **'[Нужен перевод]'**
   String get prototypeStrict;
 
   /// No description provided for @checkOmission.
   ///
   /// In en, this message translates to:
-  /// **'Omission'**
+  /// **'[Нужен перевод]'**
   String get checkOmission;
 
   /// No description provided for @checkSubstitution.
   ///
   /// In en, this message translates to:
-  /// **'Substitution'**
+  /// **'[Нужен перевод]'**
   String get checkSubstitution;
 
   /// No description provided for @checkInsertion.
   ///
   /// In en, this message translates to:
-  /// **'Extra word'**
+  /// **'[Нужен перевод]'**
   String get checkInsertion;
 
   /// No description provided for @checkJump.
   ///
   /// In en, this message translates to:
-  /// **'Jump'**
+  /// **'[Нужен перевод]'**
   String get checkJump;
 
   /// No description provided for @checkRepetition.
   ///
   /// In en, this message translates to:
-  /// **'Repetition'**
+  /// **'[Нужен перевод]'**
   String get checkRepetition;
 
   /// No description provided for @checkHesitation.
   ///
   /// In en, this message translates to:
-  /// **'Hesitation'**
+  /// **'[Нужен перевод]'**
   String get checkHesitation;
 
   /// No description provided for @checkPreliminary.
   ///
   /// In en, this message translates to:
-  /// **'preliminary'**
+  /// **'[Нужен перевод]'**
   String get checkPreliminary;
 
   /// No description provided for @checkConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'confirmed'**
+  /// **'[Нужен перевод]'**
   String get checkConfirmed;
 
   /// No description provided for @checkCorrected.
   ///
   /// In en, this message translates to:
-  /// **'corrected'**
+  /// **'[Нужен перевод]'**
   String get checkCorrected;
 
   /// No description provided for @checkUnverified.
   ///
   /// In en, this message translates to:
-  /// **'could not check'**
+  /// **'[Нужен перевод]'**
   String get checkUnverified;
 
   /// No description provided for @checkDisputed.
   ///
   /// In en, this message translates to:
-  /// **'disputed'**
+  /// **'[Нужен перевод]'**
   String get checkDisputed;
 
   /// No description provided for @prototypeCheckTexts.
   ///
   /// In en, this message translates to:
-  /// **'expected: {expected} · heard: {heard}'**
+  /// **'[Нужен перевод] {expected} {heard}'**
   String prototypeCheckTexts(String expected, String heard);
 }
 

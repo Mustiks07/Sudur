@@ -108,43 +108,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get prototypeStrict => 'Strict mode';
+  String get prototypeStrict => '[Нужен перевод]';
 
   @override
-  String get checkOmission => 'Omission';
+  String get checkOmission => '[Нужен перевод]';
 
   @override
-  String get checkSubstitution => 'Substitution';
+  String get checkSubstitution => '[Нужен перевод]';
 
   @override
-  String get checkInsertion => 'Extra word';
+  String get checkInsertion => '[Нужен перевод]';
 
   @override
-  String get checkJump => 'Jump';
+  String get checkJump => '[Нужен перевод]';
 
   @override
-  String get checkRepetition => 'Repetition';
+  String get checkRepetition => '[Нужен перевод]';
 
   @override
-  String get checkHesitation => 'Hesitation';
+  String get checkHesitation => '[Нужен перевод]';
 
   @override
-  String get checkPreliminary => 'preliminary';
+  String get checkPreliminary => '[Нужен перевод]';
 
   @override
-  String get checkConfirmed => 'confirmed';
+  String get checkConfirmed => '[Нужен перевод]';
 
   @override
-  String get checkCorrected => 'corrected';
+  String get checkCorrected => '[Нужен перевод]';
 
   @override
-  String get checkUnverified => 'could not check';
+  String get checkUnverified => '[Нужен перевод]';
 
   @override
-  String get checkDisputed => 'disputed';
+  String get checkDisputed => '[Нужен перевод]';
 
   @override
   String prototypeCheckTexts(String expected, String heard) {
-    return 'expected: $expected · heard: $heard';
+    return '[Нужен перевод] $expected $heard';
   }
 }

@@ -71,8 +71,11 @@ void main() {
       ChangeNotifierProvider<ReadingViewModel>.value(
         value: viewModel,
         child: const MaterialApp(
-          locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          locale: Locale('ru'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: ReadingScreen(),
         ),
@@ -102,8 +105,8 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const ValueKey('prototype-checks')), findsOneWidget);
-    expect(find.textContaining('Substitution · 78:1:1 · confirmed'), findsOne);
-    expect(find.textContaining('heard: heard-test'), findsOneWidget);
+    expect(find.textContaining('Замена · 78:1:1 · подтверждено'), findsOne);
+    expect(find.textContaining('услышано: heard-test'), findsOneWidget);
     expect(
       tester
           .widget<Switch>(find.byKey(const ValueKey('prototype-strict')))
