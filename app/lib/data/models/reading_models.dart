@@ -324,3 +324,29 @@ final class SelfCheckResult {
   /// How long it took.
   final Duration duration;
 }
+
+/// How the reading or self-check screen ended, for the screen that opened
+/// it (review F36.2): only a reading checked by voice and clean passes an
+/// exercise or a learning step; a self-check is never promoted to that.
+enum ReadOutcome {
+  /// Left with «Назад» or without a result: the step does not move on.
+  left,
+
+  /// Read with voice, checked and clean (no hint for learning steps).
+  voiceClean,
+
+  /// Read with voice, not clean or not fully checked.
+  voiceNotClean,
+
+  /// Self-check: «Вспомнил».
+  selfRemembered,
+
+  /// Self-check: «С трудом» or «Не вспомнил».
+  selfNotRemembered;
+
+  /// The step of «Сегодня» was done (anything but leaving).
+  bool get finished => this != left;
+
+  /// A clean reading checked by voice.
+  bool get passed => this == voiceClean;
+}

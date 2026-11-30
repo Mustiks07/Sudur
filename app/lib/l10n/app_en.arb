@@ -284,17 +284,17 @@
       }
     }
   },
-  "exerciseTitle": "Exercise",
-  "exerciseProgress": "Step {step} of {total}",
-  "exerciseClosed": "The place is fixed",
-  "exerciseAgain": "We will come back to it tomorrow",
-  "exerciseUnverifiedPairs": "Similar places were found automatically and not checked by a specialist",
-  "exerciseHardPassage": "Hard place",
-  "exerciseTransition": "Transition between ayahs",
-  "exerciseStartInMiddle": "Start from the middle",
-  "exerciseFadingHelp": "Fewer hints",
-  "exerciseSimilar": "Similar ayahs",
-  "exerciseReread": "Read again",
+  "exerciseTitle": "[Нужен перевод]",
+  "exerciseProgress": "[Нужен перевод] {step} {total}",
+  "exerciseClosed": "[Нужен перевод]",
+  "exerciseAgain": "[Нужен перевод]",
+  "exerciseUnverifiedPairs": "[Нужен перевод]",
+  "exerciseHardPassage": "[Нужен перевод]",
+  "exerciseTransition": "[Нужен перевод]",
+  "exerciseStartInMiddle": "[Нужен перевод]",
+  "exerciseFadingHelp": "[Нужен перевод]",
+  "exerciseSimilar": "[Нужен перевод]",
+  "exerciseReread": "[Нужен перевод]",
   "@exerciseProgress": {
     "placeholders": {
       "step": {
@@ -337,5 +337,6 @@
   "restoreData": "[Нужен перевод]",
   "readPausedBackground": "[Нужен перевод]",
   "reviewListenNotHere": "[Нужен перевод]",
-  "selfSaveFailed": "[Нужен перевод]"
+  "selfSaveFailed": "[Нужен перевод]",
+  "exerciseSaveFailed": "[Нужен перевод]"
 }

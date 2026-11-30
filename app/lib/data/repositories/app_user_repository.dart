@@ -621,6 +621,16 @@ final class StorageAppUserRepository implements AppUserRepository {
             now: now,
           );
         }
+        // Every confirmed mistake makes its hard spot at once, also when
+        // the reader does not open the exercise (review F36.1, 11.1).
+        for (final check in result.checks) {
+          if (check.state != CheckState.confirmed ||
+              !_isMistake(check.kind) ||
+              check.words.isEmpty) {
+            continue;
+          }
+          await _ensureHardSpot(storage, canon, profile.id, check.words, now);
+        }
         return RecordedReading(
           sessionId: sessionId,
           eventIds: {
@@ -641,11 +651,15 @@ final class StorageAppUserRepository implements AppUserRepository {
     String profileId,
     int from,
     int to,
-  ) async =>
-      _unwrap(await storage.units.listForProfile(profileId))
-          .where((u) => u.fromWordIndex == from && u.toWordIndex == to)
-          .firstOrNull
-          ?.id;
+  ) async => _unwrap(await storage.units.listForProfile(profileId))
+      .where(
+        (u) =>
+            u.kind == UnitKind.passage &&
+            u.fromWordIndex == from &&
+            u.toWordIndex == to,
+      )
+      .firstOrNull
+      ?.id;
 
   @override
   Future<Result<void>> disputeCheck(String eventId, {String? unitId}) => _guard(
@@ -903,6 +917,80 @@ final class StorageAppUserRepository implements AppUserRepository {
       }
     }
     await _putSetting(storage, _heardTextClearedKey, true);
+  }
+
+  /// The hard spot of a mistake on [words]: the words and
+  /// `exerciseContextWords` around them inside their ayahs — the same
+  /// place the exercise trains (УП-01). Created once, under the passage
+  /// that holds it, due tomorrow; an existing one is left as it is.
+  Future<void> _ensureHardSpot(
+    StorageService storage,
+    CanonIndex canon,
+    String profileId,
+    List<WordKey> words,
+    DateTime now,
+  ) async {
+    final indexes = [for (final w in words) canon.indexOf(w)]..sort();
+    final first = indexes.first;
+    final last = indexes.last;
+    final context = _planner.exerciseContextWords;
+    final from = _maxInt(first - context, canon.ayahOf(first).firstWordIndex);
+    final to = _minInt(last + context, canon.ayahOf(last).lastWordIndex);
+    final units = _unwrap(await storage.units.listForProfile(profileId));
+    if (units.any(
+      (u) =>
+          u.kind == UnitKind.hardSpot &&
+          u.fromWordIndex == from &&
+          u.toWordIndex == to,
+    )) {
+      return;
+    }
+    final parent = units
+        .where(
+          (u) =>
+              u.kind == UnitKind.passage &&
+              (u.fromWordIndex ?? 0) <= first &&
+              (u.toWordIndex ?? -1) >= last,
+        )
+        .firstOrNull;
+    final id = _createId();
+    final tomorrow = now.add(const Duration(days: 1));
+    _unwrap(
+      await storage.units.putUnit((
+        id: id,
+        profileId: profileId,
+        kind: UnitKind.hardSpot,
+        fromWordIndex: from,
+        toWordIndex: to,
+        skillId: null,
+        surah: canon.keyOf(first).surah,
+        origin: UnitOrigin.error,
+        parentUnitId: parent?.id,
+        createdAt: now.millisecondsSinceEpoch,
+      )),
+    );
+    _unwrap(
+      await storage.units.putState((
+        unitId: id,
+        queue: UnitQueue.learning,
+        memoryState: JsonObjectData.fromJson(
+          const PlanMemoryState(hardSpotStage: HardSpotStage.open).toJson(),
+        ),
+        fsrsCard: JsonObjectData.fromJson(
+          encodeFsrsCard(
+            FsrsCardSnapshot.initial(
+              cardId: await _nextCardId(storage),
+              now: now,
+            ),
+          ),
+        ),
+        dueAt: tomorrow.millisecondsSinceEpoch,
+        recentSince: null,
+        lastAttemptAt: null,
+        lastMethod: null,
+        updatedAt: now.millisecondsSinceEpoch,
+      )),
+    );
   }
 
   /// One attempt of [unit] in a reading. A unit not read to its end, or
@@ -1953,3 +2041,6 @@ int _minutesFor(List<TodayStepData> steps) {
   );
   return (seconds / Duration.secondsPerMinute).round();
 }
+
+int _maxInt(int a, int b) => a > b ? a : b;
+int _minInt(int a, int b) => a < b ? a : b;

@@ -594,40 +594,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selfForgot => '[Нужен перевод]';
 
   @override
-  String get exerciseTitle => 'Exercise';
+  String get exerciseTitle => '[Нужен перевод]';
 
   @override
   String exerciseProgress(int step, int total) {
-    return 'Step $step of $total';
+    return '[Нужен перевод] $step $total';
   }
 
   @override
-  String get exerciseClosed => 'The place is fixed';
+  String get exerciseClosed => '[Нужен перевод]';
 
   @override
-  String get exerciseAgain => 'We will come back to it tomorrow';
+  String get exerciseAgain => '[Нужен перевод]';
 
   @override
-  String get exerciseUnverifiedPairs =>
-      'Similar places were found automatically and not checked by a specialist';
+  String get exerciseUnverifiedPairs => '[Нужен перевод]';
 
   @override
-  String get exerciseHardPassage => 'Hard place';
+  String get exerciseHardPassage => '[Нужен перевод]';
 
   @override
-  String get exerciseTransition => 'Transition between ayahs';
+  String get exerciseTransition => '[Нужен перевод]';
 
   @override
-  String get exerciseStartInMiddle => 'Start from the middle';
+  String get exerciseStartInMiddle => '[Нужен перевод]';
 
   @override
-  String get exerciseFadingHelp => 'Fewer hints';
+  String get exerciseFadingHelp => '[Нужен перевод]';
 
   @override
-  String get exerciseSimilar => 'Similar ayahs';
+  String get exerciseSimilar => '[Нужен перевод]';
 
   @override
-  String get exerciseReread => 'Read again';
+  String get exerciseReread => '[Нужен перевод]';
 
   @override
   String get readOpenSettings => '[Нужен перевод]';
@@ -662,4 +661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selfSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get exerciseSaveFailed => '[Нужен перевод]';
 }

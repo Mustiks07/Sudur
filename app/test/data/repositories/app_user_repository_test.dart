@@ -765,6 +765,24 @@ void main() {
     },
   );
 
+  test(
+    'REVIEW R36 a confirmed error creates a hard spot before exercise',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      _value(
+        await repository.recordReading(
+          reading(step, checks: [confirmed(step.from!)]),
+        ),
+      );
+      expect(
+        (await units()).where((u) => u.kind == UnitKind.hardSpot),
+        isNotEmpty,
+      );
+    },
+  );
+
   test('a clean check of a known passage moves its unit to recent', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps

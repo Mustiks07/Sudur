@@ -212,6 +212,17 @@ void main() {
   });
 
   test(
+    'REVIEW R36 downloading a model must preserve an exercise fixed mode',
+    () async {
+      reading.voice = false;
+      await viewModel.open(from: w1, to: w3, mode: ReadMode.test);
+      await viewModel.downloadModel();
+      expect(viewModel.exercise, isTrue);
+      expect(viewModel.mode, ReadMode.test);
+    },
+  );
+
+  test(
     'recall hides all but the first word; support shows all (ЭЧ-01, 13)',
     () {
       expect(viewModel.state, ReadState.ready);

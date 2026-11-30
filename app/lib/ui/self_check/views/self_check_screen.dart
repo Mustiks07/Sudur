@@ -28,7 +28,11 @@ final class _SelfCheckScreenState extends State<SelfCheckScreen> {
   void _onChange() {
     if (_viewModel.step == SelfCheckStep.done && !_closed && mounted) {
       _closed = true;
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(
+        _viewModel.answer == SelfCheckAnswer.remembered
+            ? ReadOutcome.selfRemembered
+            : ReadOutcome.selfNotRemembered,
+      );
     }
   }
 

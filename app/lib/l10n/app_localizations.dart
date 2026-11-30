@@ -1203,67 +1203,67 @@ abstract class AppLocalizations {
   /// No description provided for @exerciseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Exercise'**
+  /// **'[Нужен перевод]'**
   String get exerciseTitle;
 
   /// No description provided for @exerciseProgress.
   ///
   /// In en, this message translates to:
-  /// **'Step {step} of {total}'**
+  /// **'[Нужен перевод] {step} {total}'**
   String exerciseProgress(int step, int total);
 
   /// No description provided for @exerciseClosed.
   ///
   /// In en, this message translates to:
-  /// **'The place is fixed'**
+  /// **'[Нужен перевод]'**
   String get exerciseClosed;
 
   /// No description provided for @exerciseAgain.
   ///
   /// In en, this message translates to:
-  /// **'We will come back to it tomorrow'**
+  /// **'[Нужен перевод]'**
   String get exerciseAgain;
 
   /// No description provided for @exerciseUnverifiedPairs.
   ///
   /// In en, this message translates to:
-  /// **'Similar places were found automatically and not checked by a specialist'**
+  /// **'[Нужен перевод]'**
   String get exerciseUnverifiedPairs;
 
   /// No description provided for @exerciseHardPassage.
   ///
   /// In en, this message translates to:
-  /// **'Hard place'**
+  /// **'[Нужен перевод]'**
   String get exerciseHardPassage;
 
   /// No description provided for @exerciseTransition.
   ///
   /// In en, this message translates to:
-  /// **'Transition between ayahs'**
+  /// **'[Нужен перевод]'**
   String get exerciseTransition;
 
   /// No description provided for @exerciseStartInMiddle.
   ///
   /// In en, this message translates to:
-  /// **'Start from the middle'**
+  /// **'[Нужен перевод]'**
   String get exerciseStartInMiddle;
 
   /// No description provided for @exerciseFadingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Fewer hints'**
+  /// **'[Нужен перевод]'**
   String get exerciseFadingHelp;
 
   /// No description provided for @exerciseSimilar.
   ///
   /// In en, this message translates to:
-  /// **'Similar ayahs'**
+  /// **'[Нужен перевод]'**
   String get exerciseSimilar;
 
   /// No description provided for @exerciseReread.
   ///
   /// In en, this message translates to:
-  /// **'Read again'**
+  /// **'[Нужен перевод]'**
   String get exerciseReread;
 
   /// No description provided for @readOpenSettings.
@@ -1321,6 +1321,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get selfSaveFailed;
+
+  /// No description provided for @exerciseSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get exerciseSaveFailed;
 }
 
 class _AppLocalizationsDelegate

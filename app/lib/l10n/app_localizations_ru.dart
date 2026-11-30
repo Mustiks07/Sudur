@@ -676,4 +676,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get selfSaveFailed => 'Не удалось сохранить ответ. Выберите ещё раз.';
+
+  @override
+  String get exerciseSaveFailed => 'Не удалось сохранить результат упражнения.';
 }

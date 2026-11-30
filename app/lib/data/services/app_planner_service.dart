@@ -41,6 +41,10 @@ final class AppPlannerService {
     return _engine.applyAttempt(started, attempt);
   }
 
+  /// Words around a mistake that make its hard spot (УП-01, 12.4
+  /// `exerciseContextWords`).
+  int get exerciseContextWords => _params.exerciseContextWords;
+
   /// Builds a plan using the pure-Dart package and specification parameters.
   TodayPlan build(TodayPlanRequest request) => TodayPlanner(
     params: _params,

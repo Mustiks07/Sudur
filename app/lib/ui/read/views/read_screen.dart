@@ -4,6 +4,7 @@ import 'package:contracts/contracts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/routing/app_router.dart';
 import 'package:sudur/ui/core/theme/app_tokens.dart';
@@ -49,7 +50,7 @@ final class _ReadScreenState extends State<ReadScreen> {
         !_closed &&
         mounted) {
       _closed = true;
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop(ReadOutcome.left);
     }
   }
 
@@ -59,7 +60,7 @@ final class _ReadScreenState extends State<ReadScreen> {
     await _viewModel.finish();
     if (!_closed && mounted) {
       _closed = true;
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop(ReadOutcome.left);
     }
   }
 
@@ -177,15 +178,17 @@ final class _ErrorBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    void leave() => Navigator.of(context).pop(false);
+    void leave() => Navigator.of(context).pop(ReadOutcome.left);
     // СП-03: self-check is always possible; its answer ends this screen.
     Future<void> selfCheck() async {
       final passage = viewModel.passage;
       if (passage == null) return leave();
-      final done = await GoRouter.of(context).push<bool>(
+      final done = await GoRouter.of(context).push<ReadOutcome>(
         selfCheckLocation(passage.from, passage.to, stepId: viewModel.stepId),
       );
-      if (context.mounted) Navigator.of(context).pop(done ?? false);
+      if (context.mounted) {
+        Navigator.of(context).pop(done ?? ReadOutcome.left);
+      }
     }
 
     final (text, actions) = switch (viewModel.error) {
@@ -601,10 +604,15 @@ final class _ReviewBody extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.medium),
           child: FilledButton(
             key: const ValueKey('review-next'),
-            // A step of an exercise returns whether it was clean (УП-07).
+            // The screen that opened the reading decides what counts
+            // (УП-07): only a clean voice reading passes.
             onPressed: () {
               viewModel.closeReview();
-              Navigator.of(context).pop(!viewModel.exercise || viewModel.clean);
+              Navigator.of(context).pop(
+                viewModel.clean
+                    ? ReadOutcome.voiceClean
+                    : ReadOutcome.voiceNotClean,
+              );
             },
             child: Text(l10n.reviewNext),
           ),

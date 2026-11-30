@@ -201,5 +201,6 @@
   "restoreData": "[Нужен перевод]",
   "readPausedBackground": "[Нужен перевод]",
   "reviewListenNotHere": "[Нужен перевод]",
-  "selfSaveFailed": "[Нужен перевод]"
+  "selfSaveFailed": "[Нужен перевод]",
+  "exerciseSaveFailed": "[Нужен перевод]"
 }

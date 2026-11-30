@@ -40,7 +40,7 @@ void main() {
         home: Builder(
           builder: (context) => FilledButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<bool>(
+              MaterialPageRoute<Object?>(
                 builder: (_) => ChangeNotifierProvider.value(
                   value: viewModel,
                   child: const ReadScreen(),

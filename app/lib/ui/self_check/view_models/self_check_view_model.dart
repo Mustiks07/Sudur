@@ -55,6 +55,10 @@ final class SelfCheckViewModel extends ChangeNotifier {
   ReadingPassage? get passage => _passage;
   ReadingPassage? _passage;
 
+  /// The answer written, once [SelfCheckStep.done].
+  SelfCheckAnswer? get answer => _answer;
+  SelfCheckAnswer? _answer;
+
   /// The last answer could not be written; it may be given again.
   bool get failed => _failed;
   var _failed = false;
@@ -109,6 +113,7 @@ final class SelfCheckViewModel extends ChangeNotifier {
     // A failed write may be tried again: the same answer of the same
     // self-check is written once (the repository knows it by its start).
     _failed = written is! Ok<void>;
+    if (!_failed) _answer = answer;
     _step = _failed ? SelfCheckStep.rate : SelfCheckStep.done;
     notifyListeners();
   }

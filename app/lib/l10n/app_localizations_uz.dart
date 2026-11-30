@@ -661,4 +661,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get selfSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get exerciseSaveFailed => '[Нужен перевод]';
 }

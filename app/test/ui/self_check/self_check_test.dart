@@ -73,6 +73,7 @@ void main() {
 
   testWidgets('the screen hides the text until «Готово»', (tester) async {
     final user = FakeAppUserRepository();
+    Object? popped;
     final viewModel = SelfCheckViewModel(
       reading: FakeReadingRepository(),
       user: user,
@@ -88,14 +89,15 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => FilledButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<bool>(
-                builder: (_) => ChangeNotifierProvider.value(
-                  value: viewModel,
-                  child: const SelfCheckScreen(),
+            onPressed: () async =>
+                popped = await Navigator.of(context).push<Object?>(
+                  MaterialPageRoute<Object?>(
+                    builder: (_) => ChangeNotifierProvider.value(
+                      value: viewModel,
+                      child: const SelfCheckScreen(),
+                    ),
+                  ),
                 ),
-              ),
-            ),
             child: const Text('open'),
           ),
         ),
@@ -116,6 +118,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(user.selfChecks.single.answer, SelfCheckAnswer.forgotten);
     expect(find.byType(SelfCheckScreen), findsNothing);
+    // Review F36.2: a finished self-check is never a passed voice check.
+    expect(popped, ReadOutcome.selfNotRemembered);
+    expect((popped! as ReadOutcome).passed, isFalse);
   });
 
   test('a step marked self-check opens the self-check', () {

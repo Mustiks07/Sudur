@@ -38,8 +38,11 @@ final class _FakeExercises implements ExerciseRepository {
     String? parentUnitId,
   }) async {
     finished.add(closed);
+    if (fail) return const Result.error(FormatException('storage failed'));
     return const Result.ok(null);
   }
+
+  bool fail = false;
 }
 
 void main() {
@@ -68,4 +71,20 @@ void main() {
     expect(viewModel.state, ExerciseState.again);
     expect(repository.finished, [false]);
   });
+
+  test(
+    'review F36.4: a failed write shows no result and can be retried',
+    () async {
+      final repository = _FakeExercises()..fail = true;
+      final viewModel = ExerciseViewModel(repository);
+      await viewModel.open(check('c', w2));
+      await viewModel.stepFinished(clean: true);
+      await viewModel.stepFinished(clean: false);
+      expect(viewModel.state, ExerciseState.saveFailed);
+      repository.fail = false;
+      await viewModel.retrySave();
+      expect(viewModel.state, ExerciseState.again);
+      expect(repository.finished, [false, false]);
+    },
+  );
 }

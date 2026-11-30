@@ -471,7 +471,13 @@ final class ReadViewModel extends ChangeNotifier {
       _fail(_errorOf(error));
       return;
     }
-    await open(from: passage.from, to: passage.to, stepId: _stepId);
+    // The exercise keeps its fixed mode (review F36.2).
+    await open(
+      from: passage.from,
+      to: passage.to,
+      stepId: _stepId,
+      mode: _fixedMode,
+    );
   }
 
   /// Chooses the mode before the start.
