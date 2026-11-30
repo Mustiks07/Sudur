@@ -13,6 +13,7 @@ import 'package:sudur/data/models/canon_index.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/plan_state_codec.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/data/services/app_canon_service.dart';
 import 'package:sudur/data/services/app_file_service.dart';
 import 'package:sudur/data/services/app_planner_service.dart';
@@ -103,6 +104,7 @@ final class StorageAppUserRepository implements AppUserRepository {
     required Clock clock,
     required AppIdFactory createId,
     required E01Config config,
+    UserDataChanges? changes,
   }) : _storageService = storage,
        _files = files,
        _modelInstaller = modelInstaller,
@@ -110,7 +112,8 @@ final class StorageAppUserRepository implements AppUserRepository {
        _planner = planner,
        _clock = clock,
        _createId = createId,
-       _config = config;
+       _config = config,
+       _changes = changes;
 
   static const _draftKey = 'onboardingDraft';
   static const _languageKey = 'appLanguage';
@@ -123,6 +126,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   static const _courseEntrySkill = 'course-entry';
 
   final AppStorageService _storageService;
+  final UserDataChanges? _changes;
   final AppFileService _files;
   final PrototypeAssetInstaller _modelInstaller;
   final AppCanonService _canon;
@@ -755,20 +759,15 @@ final class StorageAppUserRepository implements AppUserRepository {
     var steps = built.steps
         .map((step) => _todayStep(step, storedUnits, canon))
         .toList(growable: false);
-    if (steps.isEmpty) {
+    // Nothing due is an honest empty day, never a passage without a range
+    // (review F29.2); the course always has its next lesson.
+    if (steps.isEmpty && profile.path == AppLearningPath.learnReading) {
       steps = <TodayStepData>[
         TodayStepData(
-          id: profile.path == AppLearningPath.learnReading
-              ? 'lesson:first-course-lesson'
-              : 'start:first-passage',
-          kind: profile.path == AppLearningPath.learnReading
-              ? TodayStepKind.lesson
-              : TodayStepKind.passage,
-          reason: profile.path == AppLearningPath.learnReading
-              ? TodayStepReason.courseLesson
-              : TodayStepReason.newMaterial,
+          id: 'lesson:first-course-lesson',
+          kind: TodayStepKind.lesson,
+          reason: TodayStepReason.courseLesson,
           estimatedSeconds: profile.dailyMinutes * Duration.secondsPerMinute,
-          requiresVoice: profile.path != AppLearningPath.learnReading,
         ),
       ];
     }
@@ -779,7 +778,9 @@ final class StorageAppUserRepository implements AppUserRepository {
       extraReview: built.extraReview
           .map((step) => _todayStep(step, storedUnits, canon))
           .toList(growable: false),
-      condition: built.isDiagnostic
+      condition: steps.isEmpty
+          ? TodayCondition.nothingDue
+          : built.isDiagnostic
           ? TodayCondition.returning
           : sessions.isEmpty
           ? TodayCondition.firstDay
@@ -1182,6 +1183,7 @@ final class StorageAppUserRepository implements AppUserRepository {
     if (bytes == null) return false;
     final storage = await _storageService.storage;
     _unwrap(await storage.importData(bytes));
+    _changes?.replaced();
     return true;
   });
 
@@ -1189,6 +1191,8 @@ final class StorageAppUserRepository implements AppUserRepository {
   Future<Result<void>> eraseAllUserData() => _guard(() async {
     final storage = await _storageService.storage;
     _unwrap(await storage.eraseAll(_files));
+    await _files.deleteInternalCopies();
+    _changes?.replaced();
   });
 
   Future<AppUserProfile> _requiredProfile(StorageService storage) async {

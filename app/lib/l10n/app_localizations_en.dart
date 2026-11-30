@@ -485,4 +485,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readOpenSettings => 'Open settings';
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
 }

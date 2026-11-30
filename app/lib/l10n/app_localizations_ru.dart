@@ -491,4 +491,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get readOpenSettings => 'Открыть настройки';
+
+  @override
+  String get todayNothingDue => 'На сегодня повторять нечего.';
+
+  @override
+  String get restoreData => 'Восстановить мои данные';
 }

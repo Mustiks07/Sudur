@@ -995,6 +995,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get readOpenSettings;
+
+  /// No description provided for @todayNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get todayNothingDue;
+
+  /// No description provided for @restoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get restoreData;
 }
 
 class _AppLocalizationsDelegate

@@ -208,5 +208,7 @@
       }
     }
   },
-  "readOpenSettings": "Open settings"
+  "readOpenSettings": "Open settings",
+  "todayNothingDue": "[Нужен перевод]",
+  "restoreData": "[Нужен перевод]"
 }

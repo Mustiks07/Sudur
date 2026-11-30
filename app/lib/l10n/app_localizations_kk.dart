@@ -480,4 +480,10 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get readOpenSettings => '[Нужен перевод]';
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 
 // UI state fields are deliberately public for ListenableBuilder consumers.
 // ignore_for_file: public_member_api_docs, simplify_variable_pattern
@@ -13,7 +14,32 @@ import 'package:sudur/data/repositories/app_user_repository.dart';
 /// State and commands for the resumable first-run flow.
 final class StartViewModel extends ChangeNotifier {
   /// Creates the ViewModel.
-  StartViewModel(this._repository, this._config);
+  StartViewModel(this._repository, this._config, {this._changes}) {
+    _changes?.addListener(_onDataReplaced);
+  }
+
+  final UserDataChanges? _changes;
+
+  // Imported data has a profile; erased data starts from the beginning.
+  void _onDataReplaced() => unawaited(initialize());
+
+  /// «Восстановить мои данные» before the start: a saved archive replaces
+  /// the empty start, without going through it first (review F29.4).
+  Future<void> restore() async {
+    error = null;
+    final result = await _repository.importUserData();
+    switch (result) {
+      case Ok(value: true):
+        // The data changed: [_onDataReplaced] loads it, or this does
+        // without a change notifier.
+        if (_changes == null) await initialize();
+      case Ok():
+        break;
+      case Error(:final error):
+        this.error = (failure = error).toString();
+        notifyListeners();
+    }
+  }
 
   final AppUserRepository _repository;
   final E01Config _config;
@@ -195,16 +221,40 @@ final class StartViewModel extends ChangeNotifier {
   ];
 
   Future<void> _advance(OnboardingDraft value, {bool finish = false}) async {
-    await _save(value);
-    if (!finish || error != null) return;
+    if (!finish) {
+      await _save(value);
+      return;
+    }
+    // The last choice is kept on the step the user still sees: «completed»
+    // is written by the repository together with the profile, so a failure
+    // here leaves a start that can be finished later (review F29.1).
+    await _save(value.copyWith(step: draft.step));
+    if (error != null) return;
+    _pendingFinish = value;
     final result = await _repository.completeOnboarding(value);
     switch (result) {
       case Ok():
+        _pendingFinish = null;
         completed = true;
       case Error(:final error):
         this.error = (failure = error).toString();
     }
     notifyListeners();
+  }
+
+  OnboardingDraft? _pendingFinish;
+
+  /// «Повторить» on the error screen: finishes the start again when that
+  /// failed, otherwise loads again.
+  Future<void> retry() async {
+    final pending = _pendingFinish;
+    if (pending == null || completed) {
+      await initialize();
+      return;
+    }
+    error = null;
+    notifyListeners();
+    await _advance(pending, finish: true);
   }
 
   Future<void> _save(OnboardingDraft value) async {
@@ -221,6 +271,7 @@ final class StartViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _changes?.removeListener(_onDataReplaced);
     _skeletonTimer?.cancel();
     super.dispose();
   }
