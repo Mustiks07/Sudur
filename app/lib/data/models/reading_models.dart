@@ -172,6 +172,114 @@ final class ReadingResult {
   /// Words opened with «Открыть без штрафа» (ЭЧ-12): not a hint, not an
   /// error; they count as “could not check”.
   final Set<WordKey> unlocked;
+
+  /// A checkpoint of an unfinished reading (docs/tz 10.6, НФ-21): only
+  /// structure, never what was heard and never audio.
+  Map<String, Object?> toCheckpointJson() => {
+    'stepId': stepId,
+    'from': _key(from),
+    'to': _key(to),
+    'mode': mode.name,
+    'behavior': behavior.name,
+    'startedAt': startedAt.toUtc().millisecondsSinceEpoch,
+    'durationMs': duration.inMilliseconds,
+    'words': [
+      for (final w in words) [_key(w.wordKey), w.outcome.name],
+    ],
+    'hints': {for (final e in hints.entries) e.key.name: e.value},
+    'checks': [
+      for (final c in checks)
+        {
+          'eventId': c.eventId,
+          'atMs': c.atMs,
+          'kind': c.kind.name,
+          'state': c.state.name,
+          'words': [for (final w in c.words) _key(w)],
+          'jumpTo': c.jumpTo == null ? null : _key(c.jumpTo!),
+          'audioStartMs': c.audioStartMs,
+          'audioEndMs': c.audioEndMs,
+          'versions': [
+            c.versions.modelId,
+            c.versions.modelVersion,
+            c.versions.rulesVersion,
+            c.versions.textVersion,
+          ],
+        },
+    ],
+    'unlocked': [for (final w in unlocked) _key(w)],
+  };
+
+  /// Reads [toCheckpointJson]; throws [FormatException] on anything else.
+  /// The `!` and casts below may fail on a damaged checkpoint: every such
+  /// failure becomes that [FormatException].
+  static ReadingResult fromCheckpointJson(Map<String, Object?> json) {
+    try {
+      final checks = json['checks']! as List<Object?>;
+      return ReadingResult(
+        stepId: json['stepId'] as String?,
+        from: _parseKey(json['from']),
+        to: _parseKey(json['to']),
+        mode: SessionMode.values.byName(json['mode']! as String),
+        behavior: SessionBehavior.values.byName(json['behavior']! as String),
+        startedAt: DateTime.fromMillisecondsSinceEpoch(
+          json['startedAt']! as int,
+          isUtc: true,
+        ),
+        duration: Duration(milliseconds: json['durationMs']! as int),
+        words: [
+          for (final pair
+              in (json['words']! as List<Object?>).cast<List<Object?>>())
+            SessionWordResult(
+              wordKey: _parseKey(pair[0]),
+              outcome: SessionWordOutcome.values.byName(pair[1]! as String),
+            ),
+        ],
+        hints: {
+          for (final e in (json['hints']! as Map<String, Object?>).entries)
+            HintKind.values.byName(e.key): e.value! as int,
+        },
+        checks: [
+          for (final raw in checks) _check(raw! as Map<String, Object?>),
+        ],
+        unlocked: {
+          for (final w in json['unlocked']! as List<Object?>) _parseKey(w),
+        },
+      );
+    } on Object catch (e) {
+      throw FormatException('Reading checkpoint: $e');
+    }
+  }
+
+  static CheckEvent _check(Map<String, Object?> c) {
+    final versions = c['versions']! as List<Object?>;
+    return CheckEvent(
+      sessionId: 'checkpoint',
+      atMs: c['atMs']! as int,
+      eventId: c['eventId']! as String,
+      kind: CheckKind.values.byName(c['kind']! as String),
+      state: CheckState.values.byName(c['state']! as String),
+      words: [for (final w in c['words']! as List<Object?>) _parseKey(w)],
+      expectedText: '',
+      // Never kept on disk (review F33.4).
+      heardText: '',
+      jumpTo: c['jumpTo'] == null ? null : _parseKey(c['jumpTo']),
+      audioStartMs: c['audioStartMs']! as int,
+      audioEndMs: c['audioEndMs']! as int,
+      versions: ReadingVersions(
+        modelId: versions[0]! as String,
+        modelVersion: versions[1]! as String,
+        rulesVersion: versions[2]! as String,
+        textVersion: versions[3]! as String,
+      ),
+    );
+  }
+
+  static String _key(WordKey key) => '${key.surah}:${key.ayah}:${key.word}';
+
+  static WordKey _parseKey(Object? raw) {
+    final parts = (raw! as String).split(':').map(int.parse).toList();
+    return WordKey(parts[0], parts[1], parts[2]);
+  }
 }
 
 /// Answer of a self-check (docs/tz 13.7, СП-01).
@@ -278,4 +386,30 @@ final class LearnPlan {
 
   /// Where an unfinished learning continues (ЗН-04).
   final int startIndex;
+}
+
+/// How the reading or self-check screen ended, for the screen that opened
+/// it (review F36.2): only a reading checked by voice and clean passes an
+/// exercise or a learning step; a self-check is never promoted to that.
+enum ReadOutcome {
+  /// Left with «Назад» or without a result: the step does not move on.
+  left,
+
+  /// Read with voice, checked and clean (no hint for learning steps).
+  voiceClean,
+
+  /// Read with voice, not clean or not fully checked.
+  voiceNotClean,
+
+  /// Self-check: «Вспомнил».
+  selfRemembered,
+
+  /// Self-check: «С трудом» or «Не вспомнил».
+  selfNotRemembered;
+
+  /// The step of «Сегодня» was done (anything but leaving).
+  bool get finished => this != left;
+
+  /// A clean reading checked by voice.
+  bool get passed => this == voiceClean;
 }

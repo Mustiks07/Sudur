@@ -11,6 +11,7 @@ final class E01Config {
     this.firstSurah = 1,
     this.firstShortSurah = 114,
     this.lastShortSurah = 78,
+    this.readingCheckpointInterval = const Duration(seconds: 30),
   });
 
   /// Delay before a loading skeleton is shown (spec section 13).
@@ -32,4 +33,8 @@ final class E01Config {
 
   /// Last surah of the short surahs from the end (СТ-09: 114 → 78).
   final int lastShortSurah;
+
+  /// How often a reading in progress is kept (docs/tz 10.6: every 30 s and
+  /// at a pause).
+  final Duration readingCheckpointInterval;
 }

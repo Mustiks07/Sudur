@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/routing/app_router.dart';
@@ -100,8 +101,13 @@ class TodayScreen extends StatelessWidget {
   ) async {
     final step = await starting;
     if (step == null || !context.mounted) return;
-    final finished = await context.push<bool>(locationOfStep(step));
-    await viewModel.returnedFrom(step.id, finished: finished ?? false);
+    final result = await context.push<Object?>(locationOfStep(step));
+    final finished = switch (result) {
+      final ReadOutcome outcome => outcome.finished,
+      final bool done => done,
+      _ => false,
+    };
+    await viewModel.returnedFrom(step.id, finished: finished);
   }
 
   Future<void> _confirmSkip(
@@ -136,6 +142,7 @@ class TodayScreen extends StatelessWidget {
         TodayCondition.normal => l10n.todayNormal,
         TodayCondition.returning => l10n.todayReturning,
         TodayCondition.completed => l10n.todayCompleted,
+        TodayCondition.nothingDue => l10n.todayNothingDue,
         TodayCondition.freeLimitReached => l10n.todayFreeLimit,
         TodayCondition.modelMissing => l10n.todayModelMissing,
       };

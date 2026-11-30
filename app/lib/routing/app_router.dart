@@ -4,6 +4,7 @@ import 'package:contracts/contracts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/config/app_config.dart';
+import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
 import 'package:sudur/data/repositories/exercise_repository.dart';
@@ -54,6 +55,7 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
               user: context.read<AppUserRepository>(),
               sessionFactory: context.read<PrototypeReadingSessionFactory>(),
               device: context.read<DeviceService>(),
+              config: context.read<E01Config>(),
             );
             unawaited(
               viewModel.open(
@@ -142,10 +144,12 @@ String locationOfStep(TodayStepData step) {
   final from = step.from;
   final to = step.to;
   if (from == null || to == null) return '/soon';
-  // New material is learned step by step (13.6, ЗН-01).
-  if (!step.selfCheck &&
-      step.unitId != null &&
-      (step.reason == TodayStepReason.newMaterial ||
+  // New material is learned step by step (13.6, ЗН-01), and a learning
+  // that stopped midway goes on there (ЗН-04, review F37.2). Without voice
+  // the learning offers self-check step by step instead of skipping it.
+  if (step.unitId != null &&
+      (step.continuesLearning ||
+          step.reason == TodayStepReason.newMaterial ||
           step.reason == TodayStepReason.yesterdayNew)) {
     return Uri(path: '/learn', queryParameters: {'step': step.id}).toString();
   }
