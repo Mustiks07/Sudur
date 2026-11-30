@@ -31,6 +31,79 @@ void main() {
 
   tearDown(() => viewModel.dispose());
 
+  test('REVIEW R33 finishing settles when the session worker fails', () async {
+    await viewModel.start();
+    var settled = false;
+    final finishing = viewModel.finish().then((_) => settled = true);
+    sessions.session.emitFailure(Exception('worker-exited'));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(viewModel.state, ReadState.error);
+    expect(
+      settled,
+      isTrue,
+      reason: 'The Stop waiter must be cancelled on failure.',
+    );
+    await finishing;
+  });
+
+  test(
+    'REVIEW R33 position tracking must not reveal a word in test mode',
+    () async {
+      viewModel.setMode(ReadMode.test);
+      await viewModel.start();
+      sessions.session.emit(at(w2));
+      expect(viewModel.wordStates[w2], MushafWordState.hidden);
+    },
+  );
+
+  test('REVIEW R33 first-letter hint must not reveal the whole word', () async {
+    await viewModel.start();
+    sessions.session.emit(
+      const HintGiven(
+        sessionId: 's',
+        atMs: 10,
+        kind: HintKind.firstLetter,
+        wordKey: w2,
+      ),
+    );
+    expect(
+      viewModel.wordStates[w2],
+      isNot(MushafWordState.revealedByHint),
+      reason: 'The view paints the entire canonical word for this state.',
+    );
+  });
+
+  test('a first-letter hint is listed until the word opens', () async {
+    await viewModel.start();
+    sessions.session.emit(
+      const HintGiven(
+        sessionId: 's',
+        atMs: 10,
+        kind: HintKind.firstLetter,
+        wordKey: w2,
+      ),
+    );
+    expect(viewModel.letterHints, {w2});
+    sessions.session.emit(
+      const WordRevealed(
+        sessionId: 's',
+        atMs: 20,
+        word: w2,
+        reason: RevealReason.heard,
+      ),
+    );
+    expect(viewModel.letterHints, isEmpty);
+  });
+
+  test('a Stop that fails ends «Закончить» with the error', () async {
+    await viewModel.start();
+    sessions.session.stopResult = const Result<void>.error(
+      FormatException('stop failed'),
+    );
+    await viewModel.finish().timeout(const Duration(seconds: 1));
+    expect(viewModel.state, ReadState.error);
+  });
+
   test(
     'recall hides all but the first word; support shows all (ЭЧ-01, 13)',
     () {

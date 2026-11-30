@@ -108,6 +108,9 @@ final class ManualPrototypeSession implements PrototypeReadingSession {
   final List<SessionCommand> commands = <SessionCommand>[];
   Completer<Result<void>>? startResult;
 
+  /// What `Stop` answers; ok unless a test makes it fail.
+  Result<void> stopResult = const Result<void>.ok(null);
+
   @override
   Stream<SessionEvent> get events => _events.stream;
 
@@ -142,6 +145,7 @@ final class ManualPrototypeSession implements PrototypeReadingSession {
         resumes += 1;
       case Stop():
         stops += 1;
+        return stopResult;
       case RequestHint():
         hints += 1;
       case DisputeEvent():
