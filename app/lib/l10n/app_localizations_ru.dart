@@ -784,4 +784,15 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get learnSaveFailed =>
       'Не удалось сохранить, где вы остановились. Пройдите шаг ещё раз.';
+
+  @override
+  String get skillReviewTitle => 'Повторение навыка';
+
+  @override
+  String get skillReviewPrompt =>
+      'Вспомните, чему учил урок, и скажите, как получилось.';
+
+  @override
+  String get courseDemoOnly =>
+      'Это демонстрационные уроки: они показывают, как устроен курс. Учебного содержания в них пока нет, и навыки по ним не считаются освоенными.';
 }

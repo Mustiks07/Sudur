@@ -171,6 +171,19 @@ final class FakeAppUserRepository implements AppUserRepository {
   /// Makes [saveLearnProgress] fail, like a storage error.
   bool learnSaveFails = false;
 
+  /// Skill reviews written, as (unit, answer).
+  final List<(String, SelfCheckAnswer)> skillReviews = [];
+
+  @override
+  Future<Result<void>> recordSkillReview(
+    String unitId,
+    SelfCheckAnswer answer, {
+    required DateTime startedAt,
+  }) async {
+    skillReviews.add((unitId, answer));
+    return const Result.ok(null);
+  }
+
   /// Self-checks written through [recordSelfCheck], in order.
   final List<SelfCheckResult> selfChecks = <SelfCheckResult>[];
 

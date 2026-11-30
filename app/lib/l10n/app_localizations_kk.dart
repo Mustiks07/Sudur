@@ -765,4 +765,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get learnSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get skillReviewTitle => '[Нужен перевод]';
+
+  @override
+  String get skillReviewPrompt => '[Нужен перевод]';
+
+  @override
+  String get courseDemoOnly => '[Нужен перевод]';
 }

@@ -15,7 +15,9 @@ import 'package:sudur/data/repositories/reading_repository.dart';
 import 'package:sudur/data/services/device_service.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 import 'package:sudur/ui/course/view_models/course_view_models.dart';
+import 'package:sudur/ui/course/view_models/skill_review_view_model.dart';
 import 'package:sudur/ui/course/views/course_screens.dart';
+import 'package:sudur/ui/course/views/skill_review_screen.dart';
 import 'package:sudur/ui/exercise/view_models/exercise_view_model.dart';
 import 'package:sudur/ui/exercise/views/exercise_screen.dart';
 import 'package:sudur/ui/learn/view_models/learn_view_model.dart';
@@ -162,6 +164,39 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
         );
       },
     ),
+    // A lesson step of «Сегодня» opens the next lesson of the course and
+    // returns `true` once it is passed (review F38.2).
+    GoRoute(
+      path: '/lesson-next',
+      builder: (context, state) => ChangeNotifierProvider<LessonViewModel>(
+        create: (context) {
+          final viewModel = LessonViewModel(
+            context.read<CourseRepository>(),
+            context.read<LessonEngine>(),
+          );
+          final course = context.read<CourseViewModel>();
+          unawaited(() async {
+            if (course.data == null) await course.load();
+            await viewModel.startNext(course.data);
+          }());
+          return viewModel;
+        },
+        child: const LessonScreen(),
+      ),
+    ),
+    // A skill step of «Сегодня»: its review rates the skill in the plan.
+    GoRoute(
+      path: '/skill',
+      builder: (context, state) {
+        final unitId = state.uri.queryParameters['unit'];
+        if (unitId == null) return const StepComingSoonScreen();
+        return ChangeNotifierProvider<SkillReviewViewModel>(
+          create: (context) =>
+              SkillReviewViewModel(context.read<AppUserRepository>(), unitId),
+          child: const SkillReviewScreen(),
+        );
+      },
+    ),
     GoRoute(
       path: '/tajweed',
       builder: (context, state) => const TajweedScreen(),
@@ -178,8 +213,12 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
 String locationOfStep(TodayStepData step) {
   final from = step.from;
   final to = step.to;
-  if (step.kind == TodayStepKind.lesson || step.kind == TodayStepKind.skill) {
-    return '/course';
+  if (step.kind == TodayStepKind.lesson) return '/lesson-next';
+  if (step.kind == TodayStepKind.skill) {
+    final unitId = step.unitId;
+    return unitId == null
+        ? '/course'
+        : Uri(path: '/skill', queryParameters: {'unit': unitId}).toString();
   }
   if (from == null || to == null) return '/soon';
   // New material is learned step by step (13.6, ЗН-01), and a learning

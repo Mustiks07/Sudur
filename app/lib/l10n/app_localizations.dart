@@ -1323,115 +1323,115 @@ abstract class AppLocalizations {
   /// No description provided for @courseAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Lessons available: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String courseAvailable(int count);
 
   /// No description provided for @courseStage.
   ///
   /// In en, this message translates to:
-  /// **'Stage {stage}'**
+  /// **'[Нужен перевод] {stage}'**
   String courseStage(int stage);
 
   /// No description provided for @courseSoon.
   ///
   /// In en, this message translates to:
-  /// **'Lessons of this stage are being prepared'**
+  /// **'[Нужен перевод]'**
   String get courseSoon;
 
   /// No description provided for @coursePaid.
   ///
   /// In en, this message translates to:
-  /// **'With subscription'**
+  /// **'[Нужен перевод]'**
   String get coursePaid;
 
   /// No description provided for @courseTajweed.
   ///
   /// In en, this message translates to:
-  /// **'Tajweed reference'**
+  /// **'[Нужен перевод]'**
   String get courseTajweed;
 
   /// No description provided for @tajweedSoon.
   ///
   /// In en, this message translates to:
-  /// **'The reference comes with the course content'**
+  /// **'[Нужен перевод]'**
   String get tajweedSoon;
 
   /// No description provided for @lessonRight.
   ///
   /// In en, this message translates to:
-  /// **'Right'**
+  /// **'[Нужен перевод]'**
   String get lessonRight;
 
   /// No description provided for @lessonWrong.
   ///
   /// In en, this message translates to:
-  /// **'Not right — see the right answer in the explanation'**
+  /// **'[Нужен перевод]'**
   String get lessonWrong;
 
   /// No description provided for @lessonGotIt.
   ///
   /// In en, this message translates to:
-  /// **'Got it'**
+  /// **'[Нужен перевод]'**
   String get lessonGotIt;
 
   /// No description provided for @lessonNotQuite.
   ///
   /// In en, this message translates to:
-  /// **'Not quite'**
+  /// **'[Нужен перевод]'**
   String get lessonNotQuite;
 
   /// No description provided for @lessonRepeatCompare.
   ///
   /// In en, this message translates to:
-  /// **'Repeat and compare'**
+  /// **'[Нужен перевод]'**
   String get lessonRepeatCompare;
 
   /// No description provided for @lessonAudioSoon.
   ///
   /// In en, this message translates to:
-  /// **'The sample sound comes with the course content'**
+  /// **'[Нужен перевод]'**
   String get lessonAudioSoon;
 
   /// No description provided for @lessonPassed.
   ///
   /// In en, this message translates to:
-  /// **'Lesson passed'**
+  /// **'[Нужен перевод]'**
   String get lessonPassed;
 
   /// No description provided for @lessonFailed.
   ///
   /// In en, this message translates to:
-  /// **'Let\'s repeat the hard parts'**
+  /// **'[Нужен перевод]'**
   String get lessonFailed;
 
   /// No description provided for @lessonRepeat.
   ///
   /// In en, this message translates to:
-  /// **'Repeat'**
+  /// **'[Нужен перевод]'**
   String get lessonRepeat;
 
   /// No description provided for @lessonQuizScore.
   ///
   /// In en, this message translates to:
-  /// **'Mini-check: {percent}%'**
+  /// **'[Нужен перевод] {percent}'**
   String lessonQuizScore(int percent);
 
   /// No description provided for @lessonOption.
   ///
   /// In en, this message translates to:
-  /// **'Option {number}'**
+  /// **'[Нужен перевод] {number}'**
   String lessonOption(int number);
 
   /// No description provided for @lessonBuild.
   ///
   /// In en, this message translates to:
-  /// **'Tap in order'**
+  /// **'[Нужен перевод]'**
   String get lessonBuild;
 
   /// No description provided for @lessonFindRule.
   ///
   /// In en, this message translates to:
-  /// **'Mark the words with the rule'**
+  /// **'[Нужен перевод]'**
   String get lessonFindRule;
 
   /// No description provided for @listenRepeats.
@@ -1513,6 +1513,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get learnSaveFailed;
+
+  /// No description provided for @skillReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get skillReviewTitle;
+
+  /// No description provided for @skillReviewPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get skillReviewPrompt;
+
+  /// No description provided for @courseDemoOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get courseDemoOnly;
 }
 
 class _AppLocalizationsDelegate

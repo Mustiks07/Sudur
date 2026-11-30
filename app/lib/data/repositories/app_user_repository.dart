@@ -72,6 +72,14 @@ abstract interface class AppUserRepository {
   /// “self-check” and the new unit state; never rated above «хорошо».
   Future<Result<void>> recordSelfCheck(SelfCheckResult result);
 
+  /// A skill of the course reviewed (УЧ-05, 3.4): the person's answer
+  /// rates the skill unit [unitId] in the plan, never above «хорошо».
+  Future<Result<void>> recordSkillReview(
+    String unitId,
+    SelfCheckAnswer answer, {
+    required DateTime startedAt,
+  });
+
   /// «Не согласен» (РБ-03): the stored event [eventId] becomes disputed and
   /// [unitId], if given, needs a new check (it is due now).
   Future<Result<void>> disputeCheck(String eventId, {String? unitId});
@@ -1378,6 +1386,121 @@ final class StorageAppUserRepository implements AppUserRepository {
     }
     return null;
   }
+
+  @override
+  Future<Result<void>> recordSkillReview(
+    String unitId,
+    SelfCheckAnswer answer, {
+    required DateTime startedAt,
+  }) => _guard(() async {
+    final storage = await _storageService.storage;
+    final profile = await _requiredProfile(storage);
+    final now = _clock.now().toUtc();
+    final unit = _unwrap(await storage.units.listForProfile(profile.id))
+        .where((u) => u.id == unitId && u.kind == UnitKind.skill)
+        .firstOrNull;
+    if (unit == null) throw StateError('No skill unit $unitId.');
+    final (outcome, planned) = switch (answer) {
+      SelfCheckAnswer.remembered => (
+        AttemptOutcome.clean,
+        AttemptResult.remembered,
+      ),
+      SelfCheckAnswer.withDifficulty => (
+        AttemptOutcome.withHints,
+        AttemptResult.rememberedWithDifficulty,
+      ),
+      SelfCheckAnswer.forgotten => (
+        AttemptOutcome.withErrors,
+        AttemptResult.forgotten,
+      ),
+    };
+    final written = await storage.transaction(() async {
+      final startedAtMs = startedAt.toUtc().millisecondsSinceEpoch;
+      // The same answer delivered twice counts once.
+      final attempts = _unwrap(await storage.attempts.listForUnit(unitId));
+      final sessions = _unwrap(
+        await storage.sessions.listForProfile(profile.id),
+      );
+      final seen = {for (final a in attempts) a.sessionId};
+      if (sessions.any(
+        (s) => seen.contains(s.id) && s.startedAt == startedAtMs,
+      )) {
+        return;
+      }
+      final sessionId = _createId();
+      _unwrap(
+        await storage.sessions.put((
+          id: sessionId,
+          profileId: profile.id,
+          // A skill has no words: the first word of the Quran, not read.
+          fromWordIndex: 1,
+          toWordIndex: 1,
+          mode: StoredReadingMode.self,
+          behavior: ReadingBehavior.gentle,
+          startedAt: startedAtMs,
+          endedAt: now.millisecondsSinceEpoch,
+          listeningMs: 0,
+          signalOkRatio: null,
+          summary: SessionSummary.fromJson({'skillReview': answer.name}),
+        )),
+      );
+      final state = _unwrap(await storage.units.getState(unitId));
+      final before = await _plannerUnit(storage, null, unit, state, attempts);
+      final after = _planner.applyReading(
+        before,
+        Attempt(
+          unitId: unitId,
+          at: now,
+          mode: AttemptMode.selfReport,
+          result: planned,
+          hints: 0,
+          verification: VerificationMethod.selfCheck,
+          duration: now.difference(startedAt.toUtc()),
+          wordCount: 1,
+        ),
+      );
+      final rating = after.history.last.assessment.rating;
+      _unwrap(
+        await storage.attempts.recordPassage(
+          PassageWrite(
+            attempt: (
+              id: _createId(),
+              unitId: unitId,
+              sessionId: sessionId,
+              mode: StoredReadingMode.self,
+              outcome: outcome,
+              hints: HintCounts.fromJson(const <String, int>{}),
+              errorEventIds: ErrorEventIds.fromJson(const <String>[]),
+              rating: rating == null ? null : _storedRating(rating),
+              method: CheckMethod.self,
+              durationMs: now.difference(startedAt.toUtc()).inMilliseconds,
+              words: 1,
+              modelId: 'skill-review',
+              modelVersion: 'none',
+              rulesVersion: 'tz-3.4',
+              textVersion: 'course',
+              createdAt: now.millisecondsSinceEpoch,
+            ),
+            checkEvents: const [],
+            unitState: (
+              unitId: unitId,
+              queue: _storedQueue(after),
+              memoryState: JsonObjectData.fromJson(
+                PlanMemoryState.of(after).toJson(),
+              ),
+              fsrsCard: JsonObjectData.fromJson(encodeFsrsCard(after.card)),
+              dueAt: after.due.toUtc().millisecondsSinceEpoch,
+              recentSince: after.recentStartedAt?.millisecondsSinceEpoch,
+              lastAttemptAt: now.millisecondsSinceEpoch,
+              lastMethod: CheckMethod.self,
+              updatedAt: now.millisecondsSinceEpoch,
+            ),
+          ),
+        ),
+      );
+    });
+    _unwrap(written);
+  });
 
   /// The stored state of a unit as it was: an incomplete reading does not
   /// move its schedule.

@@ -657,70 +657,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String courseAvailable(int count) {
-    return 'Lessons available: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String courseStage(int stage) {
-    return 'Stage $stage';
+    return '[Нужен перевод] $stage';
   }
 
   @override
-  String get courseSoon => 'Lessons of this stage are being prepared';
+  String get courseSoon => '[Нужен перевод]';
 
   @override
-  String get coursePaid => 'With subscription';
+  String get coursePaid => '[Нужен перевод]';
 
   @override
-  String get courseTajweed => 'Tajweed reference';
+  String get courseTajweed => '[Нужен перевод]';
 
   @override
-  String get tajweedSoon => 'The reference comes with the course content';
+  String get tajweedSoon => '[Нужен перевод]';
 
   @override
-  String get lessonRight => 'Right';
+  String get lessonRight => '[Нужен перевод]';
 
   @override
-  String get lessonWrong =>
-      'Not right — see the right answer in the explanation';
+  String get lessonWrong => '[Нужен перевод]';
 
   @override
-  String get lessonGotIt => 'Got it';
+  String get lessonGotIt => '[Нужен перевод]';
 
   @override
-  String get lessonNotQuite => 'Not quite';
+  String get lessonNotQuite => '[Нужен перевод]';
 
   @override
-  String get lessonRepeatCompare => 'Repeat and compare';
+  String get lessonRepeatCompare => '[Нужен перевод]';
 
   @override
-  String get lessonAudioSoon =>
-      'The sample sound comes with the course content';
+  String get lessonAudioSoon => '[Нужен перевод]';
 
   @override
-  String get lessonPassed => 'Lesson passed';
+  String get lessonPassed => '[Нужен перевод]';
 
   @override
-  String get lessonFailed => 'Let\'s repeat the hard parts';
+  String get lessonFailed => '[Нужен перевод]';
 
   @override
-  String get lessonRepeat => 'Repeat';
+  String get lessonRepeat => '[Нужен перевод]';
 
   @override
   String lessonQuizScore(int percent) {
-    return 'Mini-check: $percent%';
+    return '[Нужен перевод] $percent';
   }
 
   @override
   String lessonOption(int number) {
-    return 'Option $number';
+    return '[Нужен перевод] $number';
   }
 
   @override
-  String get lessonBuild => 'Tap in order';
+  String get lessonBuild => '[Нужен перевод]';
 
   @override
-  String get lessonFindRule => 'Mark the words with the rule';
+  String get lessonFindRule => '[Нужен перевод]';
 
   @override
   String get listenRepeats => '[Нужен перевод]';
@@ -767,4 +765,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get skillReviewTitle => '[Нужен перевод]';
+
+  @override
+  String get skillReviewPrompt => '[Нужен перевод]';
+
+  @override
+  String get courseDemoOnly => '[Нужен перевод]';
 }

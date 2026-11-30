@@ -233,5 +233,8 @@
   "reviewListenNotHere": "[Нужен перевод]",
   "selfSaveFailed": "[Нужен перевод]",
   "exerciseSaveFailed": "[Нужен перевод]",
-  "learnSaveFailed": "[Нужен перевод]"
+  "learnSaveFailed": "[Нужен перевод]",
+  "skillReviewTitle": "[Нужен перевод]",
+  "skillReviewPrompt": "[Нужен перевод]",
+  "courseDemoOnly": "[Нужен перевод]"
 }

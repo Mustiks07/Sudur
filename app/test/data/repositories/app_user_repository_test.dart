@@ -783,6 +783,40 @@ void main() {
     },
   );
 
+  test('review F38.2: a skill review rates the skill unit once', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final profile = _value(await storage.profiles.list()).single;
+    const skillId = '00000000-0000-4000-8000-00000000cccc';
+    _value(
+      await storage.units.putUnit((
+        id: skillId,
+        profileId: profile.id,
+        kind: UnitKind.skill,
+        fromWordIndex: null,
+        toWordIndex: null,
+        skillId: 'letters-1',
+        surah: null,
+        origin: UnitOrigin.lesson,
+        parentUnitId: null,
+        createdAt: clock.now().millisecondsSinceEpoch,
+      )),
+    );
+    final started = clock.now();
+    for (var i = 0; i < 2; i++) {
+      _value(
+        await repository.recordSkillReview(
+          skillId,
+          SelfCheckAnswer.remembered,
+          startedAt: started,
+        ),
+      );
+    }
+    final attempt = _value(await storage.attempts.listForUnit(skillId)).single;
+    expect(attempt.rating, AttemptRating.good);
+    expect(attempt.method, CheckMethod.self);
+    expect(_value(await storage.units.getState(skillId)), isNotNull);
+  });
+
   test('a clean check of a known passage moves its unit to recent', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps
