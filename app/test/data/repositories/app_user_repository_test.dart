@@ -1187,6 +1187,32 @@ void main() {
     expect(_value(await repository.loadReminders()), [300, 600]);
   });
 
+  test('review F39.3: reminders the phone refused are reported, then '
+      'cleared once it takes them', () async {
+    final notifications = _RecordingNotifications()..refuse = true;
+    const platform = _FakePlatform();
+    final withReminders = StorageAppUserRepository(
+      storage: AppStorageService.fromStorage(storage),
+      files: const AppFileService(platform),
+      modelInstaller: PrototypeAssetInstaller(platform),
+      canon: canon,
+      planner: AppPlannerService(clock: clock, random: Random(1)),
+      clock: clock,
+      createId: () =>
+          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
+      config: const E01Config(),
+      notifications: notifications,
+      reminderText: (language, minutes) =>
+          ReminderText(body: '$minutes', channel: 'c'),
+    );
+    _value(await withReminders.completeOnboarding(draft()));
+    _value(await withReminders.saveReminders(const [600]));
+    expect(_value(await withReminders.remindersFailing()), isTrue);
+    notifications.refuse = false;
+    _value(await withReminders.saveReminders(const [600]));
+    expect(_value(await withReminders.remindersFailing()), isFalse);
+  });
+
   test('11.8: reminders are scheduled for the next days in the interface '
       'language, and none today once today is done', () async {
     final notifications = _RecordingNotifications();
@@ -1301,8 +1327,12 @@ final class _RecordingNotifications implements NotificationService {
   @override
   Future<Result<bool>> requestPermission() async => const Result.ok(true);
 
+  /// Makes the phone refuse the reminders.
+  bool refuse = false;
+
   @override
   Future<Result<void>> scheduleAt(List<DateTime> at, ReminderText text) async {
+    if (refuse) return const Result.error(FormatException('refused'));
     this.at = at;
     this.text = text;
     return const Result.ok(null);

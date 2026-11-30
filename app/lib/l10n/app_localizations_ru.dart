@@ -858,4 +858,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get courseDemoOnly =>
       'Это демонстрационные уроки: они показывают, как устроен курс. Учебного содержания в них пока нет, и навыки по ним не считаются освоенными.';
+
+  @override
+  String get remindersFailing =>
+      'Время сохранено, но телефон не принял напоминания: пока они не придут. Попробуйте ещё раз позже.';
 }

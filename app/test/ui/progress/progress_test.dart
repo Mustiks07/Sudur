@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/reading_models.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/data/services/notification_service.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/progress/view_models/progress_view_model.dart';
@@ -37,6 +38,33 @@ PassageProgress _passage(String id, MemoryStatus status) => PassageProgress(
 );
 
 void main() {
+  test('review F39.1: imported or erased data reloads the map', () async {
+    final repository = FakeAppUserRepository();
+    final changes = UserDataChanges();
+    final viewModel = ProgressViewModel(repository, changes: changes);
+    await viewModel.load();
+    expect(viewModel.surahs, isEmpty);
+    repository.progress = [SurahProgress(surah: 78, passages: const [])];
+    changes.replaced();
+    await pumpEventQueue();
+    expect(viewModel.surahs?.single.surah, 78);
+    viewModel.dispose();
+  });
+
+  test('review F39.3: refused reminders are shown, and a refused question '
+      'counts as not allowed', () async {
+    final repository = FakeAppUserRepository()..failing = true;
+    final viewModel = RemindersViewModel(
+      repository,
+      _Notifications()..allowed = false,
+      FakeDevice(),
+      const E01Config(),
+    );
+    await viewModel.add(600);
+    expect(viewModel.failing, isTrue);
+    expect(viewModel.blocked, isTrue);
+  });
+
   test('11.8: at most two reminders, in order', () {
     expect(remindersOfDay([900, 60, 600, 60], maxPerDay: 2), [60, 600]);
   });

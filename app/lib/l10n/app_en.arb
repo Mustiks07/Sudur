@@ -361,21 +361,21 @@
       }
     }
   },
-  "memoryNotStarted": "Not started",
-  "memoryIntroduced": "Introduced",
-  "memoryWithHelp": "With help",
-  "memoryIndependent": "On my own",
-  "memoryConfirmed": "Confirmed later",
-  "memoryStale": "Not checked for long",
-  "memoryHardSpot": "Has a hard spot",
-  "progressLastCheck": "Checked {date}: {method}",
-  "methodVoice": "by voice",
-  "methodSelf": "self-check",
-  "methodListener": "listener",
-  "progressHints": "Hints: {count}",
-  "progressHardSpots": "Hard spots: {count}",
-  "progressRepeatNow": "Repeat now",
-  "reminderText": "Time for your session, about {minutes} minutes",
+  "memoryNotStarted": "[Нужен перевод]",
+  "memoryIntroduced": "[Нужен перевод]",
+  "memoryWithHelp": "[Нужен перевод]",
+  "memoryIndependent": "[Нужен перевод]",
+  "memoryConfirmed": "[Нужен перевод]",
+  "memoryStale": "[Нужен перевод]",
+  "memoryHardSpot": "[Нужен перевод]",
+  "progressLastCheck": "[Нужен перевод] {date} {method}",
+  "methodVoice": "[Нужен перевод]",
+  "methodSelf": "[Нужен перевод]",
+  "methodListener": "[Нужен перевод]",
+  "progressHints": "[Нужен перевод] {count}",
+  "progressHardSpots": "[Нужен перевод] {count}",
+  "progressRepeatNow": "[Нужен перевод]",
+  "reminderText": "[Нужен перевод] {minutes}",
   "@reminderText": {
     "placeholders": {
       "minutes": {
@@ -383,9 +383,9 @@
       }
     }
   },
-  "reminderAdd": "Add a time",
-  "remindersOff": "Reminders are off",
-  "remindersBlocked": "The phone does not allow reminders. You can turn them on in the settings.",
+  "reminderAdd": "[Нужен перевод]",
+  "remindersOff": "[Нужен перевод]",
+  "remindersBlocked": "[Нужен перевод]",
   "@progressLastCheck": {
     "placeholders": {
       "date": {
@@ -449,5 +449,6 @@
   "learnSaveFailed": "[Нужен перевод]",
   "skillReviewTitle": "[Нужен перевод]",
   "skillReviewPrompt": "[Нужен перевод]",
-  "courseDemoOnly": "[Нужен перевод]"
+  "courseDemoOnly": "[Нужен перевод]",
+  "remindersFailing": "[Нужен перевод]"
 }

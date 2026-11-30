@@ -721,67 +721,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonFindRule => '[Нужен перевод]';
 
   @override
-  String get memoryNotStarted => 'Not started';
+  String get memoryNotStarted => '[Нужен перевод]';
 
   @override
-  String get memoryIntroduced => 'Introduced';
+  String get memoryIntroduced => '[Нужен перевод]';
 
   @override
-  String get memoryWithHelp => 'With help';
+  String get memoryWithHelp => '[Нужен перевод]';
 
   @override
-  String get memoryIndependent => 'On my own';
+  String get memoryIndependent => '[Нужен перевод]';
 
   @override
-  String get memoryConfirmed => 'Confirmed later';
+  String get memoryConfirmed => '[Нужен перевод]';
 
   @override
-  String get memoryStale => 'Not checked for long';
+  String get memoryStale => '[Нужен перевод]';
 
   @override
-  String get memoryHardSpot => 'Has a hard spot';
+  String get memoryHardSpot => '[Нужен перевод]';
 
   @override
   String progressLastCheck(String date, String method) {
-    return 'Checked $date: $method';
+    return '[Нужен перевод] $date $method';
   }
 
   @override
-  String get methodVoice => 'by voice';
+  String get methodVoice => '[Нужен перевод]';
 
   @override
-  String get methodSelf => 'self-check';
+  String get methodSelf => '[Нужен перевод]';
 
   @override
-  String get methodListener => 'listener';
+  String get methodListener => '[Нужен перевод]';
 
   @override
   String progressHints(int count) {
-    return 'Hints: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String progressHardSpots(int count) {
-    return 'Hard spots: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
-  String get progressRepeatNow => 'Repeat now';
+  String get progressRepeatNow => '[Нужен перевод]';
 
   @override
   String reminderText(int minutes) {
-    return 'Time for your session, about $minutes minutes';
+    return '[Нужен перевод] $minutes';
   }
 
   @override
-  String get reminderAdd => 'Add a time';
+  String get reminderAdd => '[Нужен перевод]';
 
   @override
-  String get remindersOff => 'Reminders are off';
+  String get remindersOff => '[Нужен перевод]';
 
   @override
-  String get remindersBlocked =>
-      'The phone does not allow reminders. You can turn them on in the settings.';
+  String get remindersBlocked => '[Нужен перевод]';
 
   @override
   String get listenRepeats => '[Нужен перевод]';
@@ -837,4 +836,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseDemoOnly => '[Нужен перевод]';
+
+  @override
+  String get remindersFailing => '[Нужен перевод]';
 }

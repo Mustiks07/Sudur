@@ -836,4 +836,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get courseDemoOnly => '[Нужен перевод]';
+
+  @override
+  String get remindersFailing => '[Нужен перевод]';
 }

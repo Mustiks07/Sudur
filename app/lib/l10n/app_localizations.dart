@@ -1437,109 +1437,109 @@ abstract class AppLocalizations {
   /// No description provided for @memoryNotStarted.
   ///
   /// In en, this message translates to:
-  /// **'Not started'**
+  /// **'[Нужен перевод]'**
   String get memoryNotStarted;
 
   /// No description provided for @memoryIntroduced.
   ///
   /// In en, this message translates to:
-  /// **'Introduced'**
+  /// **'[Нужен перевод]'**
   String get memoryIntroduced;
 
   /// No description provided for @memoryWithHelp.
   ///
   /// In en, this message translates to:
-  /// **'With help'**
+  /// **'[Нужен перевод]'**
   String get memoryWithHelp;
 
   /// No description provided for @memoryIndependent.
   ///
   /// In en, this message translates to:
-  /// **'On my own'**
+  /// **'[Нужен перевод]'**
   String get memoryIndependent;
 
   /// No description provided for @memoryConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Confirmed later'**
+  /// **'[Нужен перевод]'**
   String get memoryConfirmed;
 
   /// No description provided for @memoryStale.
   ///
   /// In en, this message translates to:
-  /// **'Not checked for long'**
+  /// **'[Нужен перевод]'**
   String get memoryStale;
 
   /// No description provided for @memoryHardSpot.
   ///
   /// In en, this message translates to:
-  /// **'Has a hard spot'**
+  /// **'[Нужен перевод]'**
   String get memoryHardSpot;
 
   /// No description provided for @progressLastCheck.
   ///
   /// In en, this message translates to:
-  /// **'Checked {date}: {method}'**
+  /// **'[Нужен перевод] {date} {method}'**
   String progressLastCheck(String date, String method);
 
   /// No description provided for @methodVoice.
   ///
   /// In en, this message translates to:
-  /// **'by voice'**
+  /// **'[Нужен перевод]'**
   String get methodVoice;
 
   /// No description provided for @methodSelf.
   ///
   /// In en, this message translates to:
-  /// **'self-check'**
+  /// **'[Нужен перевод]'**
   String get methodSelf;
 
   /// No description provided for @methodListener.
   ///
   /// In en, this message translates to:
-  /// **'listener'**
+  /// **'[Нужен перевод]'**
   String get methodListener;
 
   /// No description provided for @progressHints.
   ///
   /// In en, this message translates to:
-  /// **'Hints: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String progressHints(int count);
 
   /// No description provided for @progressHardSpots.
   ///
   /// In en, this message translates to:
-  /// **'Hard spots: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String progressHardSpots(int count);
 
   /// No description provided for @progressRepeatNow.
   ///
   /// In en, this message translates to:
-  /// **'Repeat now'**
+  /// **'[Нужен перевод]'**
   String get progressRepeatNow;
 
   /// No description provided for @reminderText.
   ///
   /// In en, this message translates to:
-  /// **'Time for your session, about {minutes} minutes'**
+  /// **'[Нужен перевод] {minutes}'**
   String reminderText(int minutes);
 
   /// No description provided for @reminderAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add a time'**
+  /// **'[Нужен перевод]'**
   String get reminderAdd;
 
   /// No description provided for @remindersOff.
   ///
   /// In en, this message translates to:
-  /// **'Reminders are off'**
+  /// **'[Нужен перевод]'**
   String get remindersOff;
 
   /// No description provided for @remindersBlocked.
   ///
   /// In en, this message translates to:
-  /// **'The phone does not allow reminders. You can turn them on in the settings.'**
+  /// **'[Нужен перевод]'**
   String get remindersBlocked;
 
   /// No description provided for @listenRepeats.
@@ -1639,6 +1639,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get courseDemoOnly;
+
+  /// No description provided for @remindersFailing.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get remindersFailing;
 }
 
 class _AppLocalizationsDelegate

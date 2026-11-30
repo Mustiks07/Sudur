@@ -135,7 +135,8 @@ class AppDependencies extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<ProgressViewModel>(
-          create: (_) => ProgressViewModel(userRepository),
+          create: (_) =>
+              ProgressViewModel(userRepository, changes: dataChanges),
         ),
         ChangeNotifierProvider<RemindersViewModel>(
           create: (_) {

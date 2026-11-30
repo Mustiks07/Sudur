@@ -146,6 +146,12 @@ final class FakeAppUserRepository implements AppUserRepository {
   /// Reminder times.
   List<int> reminders = const [];
 
+  /// What [remindersFailing] answers.
+  bool failing = false;
+
+  @override
+  Future<Result<bool>> remindersFailing() async => Result.ok(failing);
+
   @override
   Future<Result<List<int>>> loadReminders() async => Result.ok(reminders);
 

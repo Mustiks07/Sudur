@@ -63,6 +63,10 @@ abstract interface class AppUserRepository {
   /// Stores reminder times (at most `maxRemindersPerDay`).
   Future<Result<List<int>>> saveReminders(List<int> minutesOfDay);
 
+  /// Whether the phone refused the last scheduling of the reminders: the
+  /// times are kept, but no reminder will come (review F39.3).
+  Future<Result<bool>> remindersFailing();
+
   /// Memory state of every surah in the plan (13.12, КП-01…04).
   Future<Result<List<SurahProgress>>> loadProgress();
 
@@ -172,6 +176,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
   static const _readingCheckpointKey = 'readingCheckpoint';
+  static const _remindersFailingKey = 'remindersFailing';
   static const _languageKey = 'appLanguage';
   static const _selectedSurahsKey = 'selectedSurahs';
   static const _startPointKey = 'startPoint';
@@ -1306,6 +1311,12 @@ final class StorageAppUserRepository implements AppUserRepository {
         return times;
       });
 
+  @override
+  Future<Result<bool>> remindersFailing() => _guard(() async {
+    final storage = await _storageService.storage;
+    return await _settingBool(storage, _remindersFailingKey);
+  });
+
   /// Schedules the reminders of the next days again (11.8): the stored
   /// times, none today when today's session is done, in the interface
   /// language; none without a profile.
@@ -1335,8 +1346,9 @@ final class StorageAppUserRepository implements AppUserRepository {
       );
     }
     // A reminder the phone refuses must not fail the plan or the settings;
-    // the next sync tries again.
-    await _notifications.scheduleAt(moments, text);
+    // the next sync tries again, and «Напоминания» says it (review F39.3).
+    final scheduled = await _notifications.scheduleAt(moments, text);
+    await _putSetting(storage, _remindersFailingKey, scheduled is! Ok<void>);
   }
 
   @override

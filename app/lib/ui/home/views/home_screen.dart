@@ -24,6 +24,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// Index of «Прогресс» among the destinations.
+  static const _progressTab = 3;
+
   @override
   void initState() {
     super.initState();
@@ -63,7 +66,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: viewModel.selectedIndex,
-            onDestinationSelected: viewModel.selectDestination,
+            onDestinationSelected: (index) {
+              viewModel.selectDestination(index);
+              // «Прогресс» is read again each time it opens: readings
+              // elsewhere change it (review F39.1).
+              if (index == _progressTab) {
+                unawaited(context.read<ProgressViewModel>().load());
+              }
+            },
             destinations: [
               for (final destination in destinations)
                 NavigationDestination(
