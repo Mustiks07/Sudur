@@ -49,7 +49,7 @@
 
 | Задача | Агент | Ветка | Статус |
 |---|---|---|---|
-| [D01 — отрывки по умолчанию и похожие места](D01-derived-content.md) | Opus | `opus/d01-derived-content` | PR №23, правки у Opus (склейка через границу сур) |
+| [D01 — отрывки по умолчанию и похожие места](D01-derived-content.md) | Opus | `opus/d01-derived-content` | Слита (PR №23) |
 | [O11 — пакет параметров config](O11-config.md) | Opus | `opus/o11-config` | PR №24, правки у Opus (отказ хранилища) |
 | [C09 — оценка качества в CI](C09-eval-ci.md) | Opus | `opus/c09-eval-ci` | Слита (PR №25) |
 | [E01 — экраны «Старт», «Сегодня», «Ещё»](E01-start-today-more.md) | GPT-A | `gpt-a/e01-start-today-more` | PR №29, правки — **Opus** (единицы плана, запуск шага, адаптер планировщика, «Назад», merge после №26) |
