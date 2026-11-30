@@ -173,7 +173,10 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
     GoRoute(
       path: '/report',
       builder: (context, state) => ChangeNotifierProvider<ReportViewModel>(
-        create: (context) => ReportViewModel(context.read<AppUserRepository>()),
+        create: (context) => ReportViewModel(
+          context.read<AppUserRepository>(),
+          failure: state.extra is String ? state.extra! as String : null,
+        ),
         child: const ReportScreen(),
       ),
     ),

@@ -10,6 +10,7 @@ import 'package:planner/planner.dart';
 import 'package:storage/storage.dart';
 import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/canon_index.dart';
+import 'package:sudur/data/models/failure_reason.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/plan_state_codec.dart';
@@ -60,7 +61,10 @@ abstract interface class AppUserRepository {
   /// counts and states only — no audio, no recognized or expected text, no
   /// profile id or other personal data. Without [withDiagnostics] the
   /// file holds only the app part.
-  Future<Result<void>> reportProblem({required bool withDiagnostics});
+  Future<Result<void>> reportProblem({
+    required bool withDiagnostics,
+    String? failure,
+  });
 
   /// Reminder times, minutes after midnight (11.8); empty when off.
   Future<Result<List<int>>> loadReminders();
@@ -642,23 +646,42 @@ final class StorageAppUserRepository implements AppUserRepository {
       });
 
   @override
-  Future<Result<void>> reportProblem({required bool withDiagnostics}) =>
-      _guard(() async {
-        await _files.shareDiagnostics(
-          const JsonEncoder.withIndent('  ')
-              .convert(await _diagnostics(withDiagnostics: withDiagnostics)),
-        );
-      });
+  Future<Result<void>> reportProblem({
+    required bool withDiagnostics,
+    String? failure,
+  }) => _guard(() async {
+    await _files.shareDiagnostics(
+      const JsonEncoder.withIndent('  ').convert(
+        await _diagnostics(withDiagnostics: withDiagnostics, failure: failure),
+      ),
+    );
+  });
 
   Future<Map<String, Object?>> _diagnostics({
     required bool withDiagnostics,
+    String? failure,
   }) async {
     final base = <String, Object?>{
       'format': 1,
       'kind': 'sudur-diagnostics',
       'createdAt': _clock.now().toUtc().toIso8601String(),
+      'os': Platform.operatingSystem,
+      // The technical reason of the error screen the report came from.
+      'failure': ?failure,
     };
     if (!withDiagnostics) return base;
+    try {
+      return {...base, ...await _storageDiagnostics()};
+      // Any failure, also a native library error: the database may be what
+      // failed, and the report still goes out with the reason why its counts
+      // are missing.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (error) {
+      return {...base, 'storageError': technicalReason(error)};
+    }
+  }
+
+  Future<Map<String, Object?>> _storageDiagnostics() async {
     final storage = await _storageService.storage;
     final profiles = _unwrap(await storage.profiles.list());
     final units = profiles.isEmpty
@@ -690,7 +713,6 @@ final class StorageAppUserRepository implements AppUserRepository {
       );
     }
     return {
-      ...base,
       'units': queues,
       'sessions': sessions.length,
       'checkEvents': checks,

@@ -8,9 +8,12 @@ import 'package:sudur/data/repositories/app_user_repository.dart';
 /// «Сообщить о проблеме» (docs/tz 13.14, Б-02).
 final class ReportViewModel extends ChangeNotifier {
   /// Creates the view model.
-  ReportViewModel(this._repository);
+  ReportViewModel(this._repository, {this.failure});
 
   final AppUserRepository _repository;
+
+  /// Technical reason of the error screen the report was opened from.
+  final String? failure;
 
   /// Whether the diagnostics file is attached.
   bool get withDiagnostics => _withDiagnostics;
@@ -30,6 +33,7 @@ final class ReportViewModel extends ChangeNotifier {
   Future<void> send() async {
     final sent = await _repository.reportProblem(
       withDiagnostics: _withDiagnostics,
+      failure: failure,
     );
     _failed = sent is Error<void>;
     notifyListeners();
