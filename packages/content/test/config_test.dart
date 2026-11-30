@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -113,6 +114,31 @@ void main() {
 
   Map<String, Object?> copy() =>
       jsonDecode(jsonEncode(fixture)) as Map<String, Object?>;
+
+  test('REVIEW R24 invalid UTF-8 store falls back rather than throwing',
+      () async {
+    final directory =
+        await Directory.systemTemp.createTemp('sudur-config-review-');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/config.json');
+    await file.writeAsBytes([0xff, 0xfe]);
+    final state =
+        await ConfigLoader(keys: trust, store: FileConfigStore(file.path))
+            .current();
+    expect(state.source, ConfigSource.builtIn);
+    expect(state.storeError ?? state.refused, isNotNull);
+  });
+
+  test('REVIEW R24 concurrent accepts must not roll back a newer config',
+      () async {
+    final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
+    final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
+    final store = _ReviewRacingStore(older);
+    final loader = ConfigLoader(keys: trust, store: store);
+    await Future.wait([loader.accept(older), loader.accept(newer)]);
+    final current = await loader.current();
+    expect(current.verified?.issuedAt, DateTime.utc(2026, 11, 21));
+  });
 
   group('built-in values match docs/tz 12.4', () {
     test('every parameter of the spec tables, with its value', () {
@@ -287,12 +313,25 @@ void main() {
     });
 
     test('a failed write leaves the stored copy whole', () async {
-      final store = FileConfigStore(path());
+      final store = FileConfigStore(path(), tempSuffix: () => 'tmp');
       ok(await store.write('first'));
       // The temporary file cannot be created: a folder stands in its way.
       Directory('${path()}.tmp').createSync();
       expect(await store.write('second'), isA<Error<void>>());
       expect(ok(await store.read()), 'first');
+    });
+
+    test('two writes at once use their own temporary files', () async {
+      final store = FileConfigStore(path());
+      await Future.wait([store.write('a'), store.write('b')]);
+      expect(['a', 'b'], contains(ok(await store.read())));
+      expect(
+        Directory(path())
+            .parent
+            .listSync()
+            .where((f) => f.path.endsWith('.tmp')),
+        isEmpty,
+      );
     });
 
     test('an unreadable store is an error result, not an exception', () async {
@@ -454,6 +493,31 @@ final class MemoryConfigStore implements ConfigStore {
       return const Result.error(FileSystemException('disk is full'));
     }
     stored = source;
+    return const Result.ok(null);
+  }
+}
+
+final class _ReviewRacingStore implements ConfigStore {
+  _ReviewRacingStore(this.older);
+  final String older;
+  String? value;
+  int reads = 0;
+  final bothRead = Completer<void>();
+  final newerWritten = Completer<void>();
+  @override
+  Future<Result<String?>> read() async {
+    final snapshot = value;
+    reads++;
+    if (reads == 2) bothRead.complete();
+    if (reads <= 2) await bothRead.future;
+    return Result.ok(snapshot);
+  }
+
+  @override
+  Future<Result<void>> write(String source) async {
+    if (source == older) await newerWritten.future;
+    value = source;
+    if (source != older) newerWritten.complete();
     return const Result.ok(null);
   }
 }

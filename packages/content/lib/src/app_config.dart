@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:content/src/config_schema.dart';
@@ -340,6 +341,11 @@ final class ConfigLoader {
   final TrustedKeys _keys;
   final ConfigStore _store;
 
+  /// Checks of the files being accepted right now, so that of two accepts
+  /// running together only the newer file is written: an older file never
+  /// replaces a newer one, whatever order the writes would finish in.
+  final Set<Future<VerifiedConfig?>> _checking = {};
+
   /// At start: the stored copy, checked again, or the built-in values —
   /// also when the store cannot be read.
   Future<ConfigState> current() async {
@@ -373,14 +379,53 @@ final class ConfigLoader {
   /// stored, the parameters in use (the previous verified copy, or the
   /// built-in values) stay and [ConfigState.storeError] says why.
   Future<ConfigState> accept(String source) async {
+    final checked = Completer<VerifiedConfig?>();
+    final others = {..._checking};
+    _checking.add(checked.future);
+    try {
+      return await _accept(source, checked, others);
+    } finally {
+      if (!checked.isCompleted) checked.complete(null);
+      _checking.remove(checked.future);
+    }
+  }
+
+  Future<ConfigState> _accept(
+    String source,
+    Completer<VerifiedConfig?> checked,
+    Set<Future<VerifiedConfig?>> earlier,
+  ) async {
     final now = await current();
     final result = await verifyConfig(
       source,
       _keys,
       notBefore: now.verified?.issuedAt,
     );
+    checked.complete(
+      switch (result) {
+        Ok(:final value) => value,
+        Error() => null,
+      },
+    );
     switch (result) {
       case Ok(:final value):
+        // Accepts that started meanwhile, too: their checks never wait on
+        // a write, so waiting for them cannot block.
+        final running = {...earlier, ..._checking}..remove(checked.future);
+        for (final other in await Future.wait(running)) {
+          if (other != null && other.issuedAt.isAfter(value.issuedAt)) {
+            return ConfigState(
+              now.config,
+              now.source,
+              verified: now.verified,
+              refused: ConfigException(
+                ManifestProblem.outdated,
+                'issued ${value.issuedAt}, a newer file is being accepted',
+              ),
+              storeError: now.storeError,
+            );
+          }
+        }
         switch (await _guard(() => _store.write(source))) {
           case Ok():
             return ConfigState(
@@ -419,15 +464,20 @@ final class ConfigLoader {
   }
 }
 
-/// [ConfigStore] in a file. A write goes to `<path>.tmp` first and then
-/// replaces the file with one rename, so the stored copy is always either
-/// the old or the new file, never half of one.
+/// [ConfigStore] in a file. A write goes to its own temporary file next to
+/// it first and then replaces the file with one rename, so the stored copy
+/// is always either the old or the new file, never half of one, also with
+/// two writes at once. One [ConfigLoader] per file decides which file is
+/// newer; the app has one.
 final class FileConfigStore implements ConfigStore {
-  /// Creates the store at [path].
-  const FileConfigStore(this.path);
+  /// Creates the store at [path]; [tempSuffix] names each temporary file.
+  const FileConfigStore(this.path, {this.tempSuffix = _uniqueTempSuffix});
 
   /// The stored file.
   final String path;
+
+  /// Suffix of the temporary file of one write, unique per write.
+  final String Function() tempSuffix;
 
   @override
   Future<Result<String?>> read() async {
@@ -445,7 +495,7 @@ final class FileConfigStore implements ConfigStore {
 
   @override
   Future<Result<void>> write(String source) async {
-    final temp = File('$path.tmp');
+    final temp = File('$path.${tempSuffix()}');
     try {
       await temp.parent.create(recursive: true);
       await temp.writeAsString(source, flush: true);
@@ -463,6 +513,11 @@ final class FileConfigStore implements ConfigStore {
       return Result.error(e);
     }
   }
+}
+
+String _uniqueTempSuffix() {
+  final time = DateTime.now().microsecondsSinceEpoch;
+  return '$time-${identityHashCode(Object())}.tmp';
 }
 
 ConfigException _asConfigError(Exception e) => switch (e) {
