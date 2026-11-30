@@ -795,529 +795,529 @@ abstract class AppLocalizations {
   /// No description provided for @back.
   ///
   /// In en, this message translates to:
-  /// **'Back'**
+  /// **'[Нужен перевод]'**
   String get back;
 
   /// No description provided for @readingDone.
   ///
   /// In en, this message translates to:
-  /// **'Done'**
+  /// **'[Нужен перевод]'**
   String get readingDone;
 
   /// No description provided for @readingRangeUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This passage cannot be opened yet: the prototype has only pages 582–583. Reading the whole Quran comes in the next version.'**
+  /// **'[Нужен перевод]'**
   String get readingRangeUnavailable;
 
   /// No description provided for @stepComingSoon.
   ///
   /// In en, this message translates to:
-  /// **'This step comes in the next version of the app.'**
+  /// **'[Нужен перевод]'**
   String get stepComingSoon;
 
   /// No description provided for @todaySummary.
   ///
   /// In en, this message translates to:
-  /// **'Steps done: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String todaySummary(int count);
 
   /// No description provided for @readPreparing.
   ///
   /// In en, this message translates to:
-  /// **'Preparing…'**
+  /// **'[Нужен перевод]'**
   String get readPreparing;
 
   /// No description provided for @readReady.
   ///
   /// In en, this message translates to:
-  /// **'Start reading'**
+  /// **'[Нужен перевод]'**
   String get readReady;
 
   /// No description provided for @readModeSupported.
   ///
   /// In en, this message translates to:
-  /// **'With support'**
+  /// **'[Нужен перевод]'**
   String get readModeSupported;
 
   /// No description provided for @readModeRecall.
   ///
   /// In en, this message translates to:
-  /// **'Try to recall'**
+  /// **'[Нужен перевод]'**
   String get readModeRecall;
 
   /// No description provided for @readModeTest.
   ///
   /// In en, this message translates to:
-  /// **'Test myself'**
+  /// **'[Нужен перевод]'**
   String get readModeTest;
 
   /// No description provided for @readStart.
   ///
   /// In en, this message translates to:
-  /// **'Start'**
+  /// **'[Нужен перевод]'**
   String get readStart;
 
   /// No description provided for @readHint.
   ///
   /// In en, this message translates to:
-  /// **'Hint'**
+  /// **'[Нужен перевод]'**
   String get readHint;
 
   /// No description provided for @readPause.
   ///
   /// In en, this message translates to:
-  /// **'Pause'**
+  /// **'[Нужен перевод]'**
   String get readPause;
 
   /// No description provided for @readResume.
   ///
   /// In en, this message translates to:
-  /// **'Continue'**
+  /// **'[Нужен перевод]'**
   String get readResume;
 
   /// No description provided for @readFinish.
   ///
   /// In en, this message translates to:
-  /// **'Finish'**
+  /// **'[Нужен перевод]'**
   String get readFinish;
 
   /// No description provided for @readPaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused'**
+  /// **'[Нужен перевод]'**
   String get readPaused;
 
   /// No description provided for @readMicDenied.
   ///
   /// In en, this message translates to:
-  /// **'Microphone access is needed'**
+  /// **'[Нужен перевод]'**
   String get readMicDenied;
 
   /// No description provided for @readWithoutMic.
   ///
   /// In en, this message translates to:
-  /// **'Without microphone'**
+  /// **'[Нужен перевод]'**
   String get readWithoutMic;
 
   /// No description provided for @readModelMissing.
   ///
   /// In en, this message translates to:
-  /// **'The model is not downloaded'**
+  /// **'[Нужен перевод]'**
   String get readModelMissing;
 
   /// No description provided for @readDownload.
   ///
   /// In en, this message translates to:
-  /// **'Download'**
+  /// **'[Нужен перевод]'**
   String get readDownload;
 
   /// No description provided for @readWithoutVoice.
   ///
   /// In en, this message translates to:
-  /// **'Without voice'**
+  /// **'[Нужен перевод]'**
   String get readWithoutVoice;
 
   /// No description provided for @readDeviceTooSlow.
   ///
   /// In en, this message translates to:
-  /// **'The phone cannot check in time. Let\'s continue without checking'**
+  /// **'[Нужен перевод]'**
   String get readDeviceTooSlow;
 
   /// No description provided for @readFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not prepare reading'**
+  /// **'[Нужен перевод]'**
   String get readFailed;
 
   /// No description provided for @readUnlock.
   ///
   /// In en, this message translates to:
-  /// **'Open without penalty'**
+  /// **'[Нужен перевод]'**
   String get readUnlock;
 
   /// No description provided for @readStrictAgain.
   ///
   /// In en, this message translates to:
-  /// **'Read this word again'**
+  /// **'[Нужен перевод]'**
   String get readStrictAgain;
 
   /// No description provided for @readOfferHint.
   ///
   /// In en, this message translates to:
-  /// **'Show a hint?'**
+  /// **'[Нужен перевод]'**
   String get readOfferHint;
 
   /// No description provided for @readChecksNotice.
   ///
   /// In en, this message translates to:
-  /// **'Words are checked. Vowel marks and tajweed are not checked yet'**
+  /// **'[Нужен перевод]'**
   String get readChecksNotice;
 
   /// No description provided for @readTitle.
   ///
   /// In en, this message translates to:
-  /// **'Surah {surah}, ayahs {from}–{to}'**
+  /// **'[Нужен перевод] {surah} {from} {to}'**
   String readTitle(int surah, int from, int to);
 
   /// No description provided for @readShowFirstWord.
   ///
   /// In en, this message translates to:
-  /// **'First word visible'**
+  /// **'[Нужен перевод]'**
   String get readShowFirstWord;
 
   /// No description provided for @readStrict.
   ///
   /// In en, this message translates to:
-  /// **'Strict mode'**
+  /// **'[Нужен перевод]'**
   String get readStrict;
 
   /// No description provided for @readTextView.
   ///
   /// In en, this message translates to:
-  /// **'Temporary text view: there is no page layout for this place yet'**
+  /// **'[Нужен перевод]'**
   String get readTextView;
 
   /// No description provided for @readSaving.
   ///
   /// In en, this message translates to:
-  /// **'Saving the result…'**
+  /// **'[Нужен перевод]'**
   String get readSaving;
 
   /// No description provided for @reviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Review'**
+  /// **'[Нужен перевод]'**
   String get reviewTitle;
 
   /// No description provided for @reviewClean.
   ///
   /// In en, this message translates to:
-  /// **'Read cleanly'**
+  /// **'[Нужен перевод]'**
   String get reviewClean;
 
   /// No description provided for @reviewIndependent.
   ///
   /// In en, this message translates to:
-  /// **'On your own: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewIndependent(int count);
 
   /// No description provided for @reviewWithHints.
   ///
   /// In en, this message translates to:
-  /// **'With hints: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewWithHints(int count);
 
   /// No description provided for @reviewErrors.
   ///
   /// In en, this message translates to:
-  /// **'Mistakes: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewErrors(int count);
 
   /// No description provided for @reviewUnverified.
   ///
   /// In en, this message translates to:
-  /// **'Could not check: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewUnverified(int count);
 
   /// No description provided for @reviewFilterAll.
   ///
   /// In en, this message translates to:
-  /// **'All'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterAll;
 
   /// No description provided for @reviewFilterErrors.
   ///
   /// In en, this message translates to:
-  /// **'Mistakes'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterErrors;
 
   /// No description provided for @reviewFilterCorrections.
   ///
   /// In en, this message translates to:
-  /// **'Corrections'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterCorrections;
 
   /// No description provided for @reviewFilterUnverified.
   ///
   /// In en, this message translates to:
-  /// **'Not heard'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterUnverified;
 
   /// No description provided for @reviewKindOmission.
   ///
   /// In en, this message translates to:
-  /// **'word skipped'**
+  /// **'[Нужен перевод]'**
   String get reviewKindOmission;
 
   /// No description provided for @reviewKindSubstitution.
   ///
   /// In en, this message translates to:
-  /// **'another word'**
+  /// **'[Нужен перевод]'**
   String get reviewKindSubstitution;
 
   /// No description provided for @reviewKindInsertion.
   ///
   /// In en, this message translates to:
-  /// **'extra word'**
+  /// **'[Нужен перевод]'**
   String get reviewKindInsertion;
 
   /// No description provided for @reviewKindJump.
   ///
   /// In en, this message translates to:
-  /// **'moved to a similar ayah'**
+  /// **'[Нужен перевод]'**
   String get reviewKindJump;
 
   /// No description provided for @reviewKindRepetition.
   ///
   /// In en, this message translates to:
-  /// **'repetition'**
+  /// **'[Нужен перевод]'**
   String get reviewKindRepetition;
 
   /// No description provided for @reviewKindHesitation.
   ///
   /// In en, this message translates to:
-  /// **'hesitation'**
+  /// **'[Нужен перевод]'**
   String get reviewKindHesitation;
 
   /// No description provided for @reviewStatePreliminary.
   ///
   /// In en, this message translates to:
-  /// **'preliminary'**
+  /// **'[Нужен перевод]'**
   String get reviewStatePreliminary;
 
   /// No description provided for @reviewStateConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'confirmed'**
+  /// **'[Нужен перевод]'**
   String get reviewStateConfirmed;
 
   /// No description provided for @reviewStateCorrected.
   ///
   /// In en, this message translates to:
-  /// **'corrected'**
+  /// **'[Нужен перевод]'**
   String get reviewStateCorrected;
 
   /// No description provided for @reviewStateUnverified.
   ///
   /// In en, this message translates to:
-  /// **'could not check'**
+  /// **'[Нужен перевод]'**
   String get reviewStateUnverified;
 
   /// No description provided for @reviewStateDisputed.
   ///
   /// In en, this message translates to:
-  /// **'disputed'**
+  /// **'[Нужен перевод]'**
   String get reviewStateDisputed;
 
   /// No description provided for @reviewListenSelf.
   ///
   /// In en, this message translates to:
-  /// **'Listen to myself'**
+  /// **'[Нужен перевод]'**
   String get reviewListenSelf;
 
   /// No description provided for @reviewListenReciter.
   ///
   /// In en, this message translates to:
-  /// **'Listen to the reciter'**
+  /// **'[Нужен перевод]'**
   String get reviewListenReciter;
 
   /// No description provided for @reviewDispute.
   ///
   /// In en, this message translates to:
-  /// **'I disagree'**
+  /// **'[Нужен перевод]'**
   String get reviewDispute;
 
   /// No description provided for @reviewPractice.
   ///
   /// In en, this message translates to:
-  /// **'Practise this place'**
+  /// **'[Нужен перевод]'**
   String get reviewPractice;
 
   /// No description provided for @reviewNext.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
+  /// **'[Нужен перевод]'**
   String get reviewNext;
 
   /// No description provided for @reviewAudioSoon.
   ///
   /// In en, this message translates to:
-  /// **'Your recording and the reciter come in the next version'**
+  /// **'[Нужен перевод]'**
   String get reviewAudioSoon;
 
   /// No description provided for @reviewNoEvents.
   ///
   /// In en, this message translates to:
-  /// **'No events'**
+  /// **'[Нужен перевод]'**
   String get reviewNoEvents;
 
   /// No description provided for @selfTitle.
   ///
   /// In en, this message translates to:
-  /// **'Self-check'**
+  /// **'[Нужен перевод]'**
   String get selfTitle;
 
   /// No description provided for @selfPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Read surah {surah}, ayahs {from}–{to} to yourself'**
+  /// **'[Нужен перевод] {surah} {from} {to}'**
   String selfPrompt(int surah, int from, int to);
 
   /// No description provided for @selfDone.
   ///
   /// In en, this message translates to:
-  /// **'Done'**
+  /// **'[Нужен перевод]'**
   String get selfDone;
 
   /// No description provided for @selfHowWasIt.
   ///
   /// In en, this message translates to:
-  /// **'How did it go?'**
+  /// **'[Нужен перевод]'**
   String get selfHowWasIt;
 
   /// No description provided for @selfRemembered.
   ///
   /// In en, this message translates to:
-  /// **'Remembered'**
+  /// **'[Нужен перевод]'**
   String get selfRemembered;
 
   /// No description provided for @selfDifficulty.
   ///
   /// In en, this message translates to:
-  /// **'With difficulty'**
+  /// **'[Нужен перевод]'**
   String get selfDifficulty;
 
   /// No description provided for @selfForgot.
   ///
   /// In en, this message translates to:
-  /// **'Did not remember'**
+  /// **'[Нужен перевод]'**
   String get selfForgot;
 
   /// No description provided for @exerciseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Exercise'**
+  /// **'[Нужен перевод]'**
   String get exerciseTitle;
 
   /// No description provided for @exerciseProgress.
   ///
   /// In en, this message translates to:
-  /// **'Step {step} of {total}'**
+  /// **'[Нужен перевод] {step} {total}'**
   String exerciseProgress(int step, int total);
 
   /// No description provided for @exerciseClosed.
   ///
   /// In en, this message translates to:
-  /// **'The place is fixed'**
+  /// **'[Нужен перевод]'**
   String get exerciseClosed;
 
   /// No description provided for @exerciseAgain.
   ///
   /// In en, this message translates to:
-  /// **'We will come back to it tomorrow'**
+  /// **'[Нужен перевод]'**
   String get exerciseAgain;
 
   /// No description provided for @exerciseUnverifiedPairs.
   ///
   /// In en, this message translates to:
-  /// **'Similar places were found automatically and not checked by a specialist'**
+  /// **'[Нужен перевод]'**
   String get exerciseUnverifiedPairs;
 
   /// No description provided for @exerciseHardPassage.
   ///
   /// In en, this message translates to:
-  /// **'Hard place'**
+  /// **'[Нужен перевод]'**
   String get exerciseHardPassage;
 
   /// No description provided for @exerciseTransition.
   ///
   /// In en, this message translates to:
-  /// **'Transition between ayahs'**
+  /// **'[Нужен перевод]'**
   String get exerciseTransition;
 
   /// No description provided for @exerciseStartInMiddle.
   ///
   /// In en, this message translates to:
-  /// **'Start from the middle'**
+  /// **'[Нужен перевод]'**
   String get exerciseStartInMiddle;
 
   /// No description provided for @exerciseFadingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Fewer hints'**
+  /// **'[Нужен перевод]'**
   String get exerciseFadingHelp;
 
   /// No description provided for @exerciseSimilar.
   ///
   /// In en, this message translates to:
-  /// **'Similar ayahs'**
+  /// **'[Нужен перевод]'**
   String get exerciseSimilar;
 
   /// No description provided for @exerciseReread.
   ///
   /// In en, this message translates to:
-  /// **'Read again'**
+  /// **'[Нужен перевод]'**
   String get exerciseReread;
 
   /// No description provided for @learnTitle.
   ///
   /// In en, this message translates to:
-  /// **'Learning'**
+  /// **'[Нужен перевод]'**
   String get learnTitle;
 
   /// No description provided for @learnListen.
   ///
   /// In en, this message translates to:
-  /// **'Listen to the reciter'**
+  /// **'[Нужен перевод]'**
   String get learnListen;
 
   /// No description provided for @learnListenUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'There are no reciter recordings in the app yet — their rights are not obtained yet'**
+  /// **'[Нужен перевод]'**
   String get learnListenUnavailable;
 
   /// No description provided for @learnSkipListening.
   ///
   /// In en, this message translates to:
-  /// **'Skip listening'**
+  /// **'[Нужен перевод]'**
   String get learnSkipListening;
 
   /// No description provided for @learnSupported.
   ///
   /// In en, this message translates to:
-  /// **'Read with the text'**
+  /// **'[Нужен перевод]'**
   String get learnSupported;
 
   /// No description provided for @learnRecall.
   ///
   /// In en, this message translates to:
-  /// **'Try to recall'**
+  /// **'[Нужен перевод]'**
   String get learnRecall;
 
   /// No description provided for @learnTest.
   ///
   /// In en, this message translates to:
-  /// **'Check yourself'**
+  /// **'[Нужен перевод]'**
   String get learnTest;
 
   /// No description provided for @learnJunction.
   ///
   /// In en, this message translates to:
-  /// **'Junction with the previous passage'**
+  /// **'[Нужен перевод]'**
   String get learnJunction;
 
   /// No description provided for @learnCombined.
   ///
   /// In en, this message translates to:
-  /// **'Both passages in a row'**
+  /// **'[Нужен перевод]'**
   String get learnCombined;
 
   /// No description provided for @learnLearned.
   ///
   /// In en, this message translates to:
-  /// **'Passage learned. We will repeat it tomorrow'**
+  /// **'[Нужен перевод]'**
   String get learnLearned;
 
   /// No description provided for @courseAvailable.
@@ -1449,19 +1449,19 @@ abstract class AppLocalizations {
   /// No description provided for @readOpenSettings.
   ///
   /// In en, this message translates to:
-  /// **'Open settings'**
+  /// **'[Нужен перевод]'**
   String get readOpenSettings;
 
   /// No description provided for @reviewShare.
   ///
   /// In en, this message translates to:
-  /// **'Share the result'**
+  /// **'[Нужен перевод]'**
   String get reviewShare;
 
   /// No description provided for @reviewShareText.
   ///
   /// In en, this message translates to:
-  /// **'Surah {surah}, ayahs {from}–{to}: on my own {independent}, with hints {hints}, mistakes {errors}, could not check {unverified}.'**
+  /// **'[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}'**
   String reviewShareText(
     int surah,
     int from,
@@ -1471,6 +1471,48 @@ abstract class AppLocalizations {
     int errors,
     int unverified,
   );
+
+  /// No description provided for @todayNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get todayNothingDue;
+
+  /// No description provided for @restoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get restoreData;
+
+  /// No description provided for @readPausedBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readPausedBackground;
+
+  /// No description provided for @reviewListenNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get reviewListenNotHere;
+
+  /// No description provided for @selfSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get selfSaveFailed;
+
+  /// No description provided for @exerciseSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get exerciseSaveFailed;
+
+  /// No description provided for @learnSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get learnSaveFailed;
 }
 
 class _AppLocalizationsDelegate

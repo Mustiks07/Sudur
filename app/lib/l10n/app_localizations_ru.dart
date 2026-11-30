@@ -760,4 +760,28 @@ class AppLocalizationsRu extends AppLocalizations {
   ) {
     return 'Сура $surah, аяты $from–$to: самостоятельно $independent, с подсказками $hints, ошибок $errors, не удалось проверить $unverified.';
   }
+
+  @override
+  String get todayNothingDue => 'На сегодня повторять нечего.';
+
+  @override
+  String get restoreData => 'Восстановить мои данные';
+
+  @override
+  String get readPausedBackground =>
+      'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
+
+  @override
+  String get reviewListenNotHere =>
+      'На этом телефоне пока недоступно: звук остаётся только в памяти';
+
+  @override
+  String get selfSaveFailed => 'Не удалось сохранить ответ. Выберите ещё раз.';
+
+  @override
+  String get exerciseSaveFailed => 'Не удалось сохранить результат упражнения.';
+
+  @override
+  String get learnSaveFailed =>
+      'Не удалось сохранить, где вы остановились. Пройдите шаг ещё раз.';
 }

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planner/planner.dart';
 import 'package:provider/provider.dart';
+import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/routing/app_router.dart';
 import 'package:sudur/ui/core/theme/app_tokens.dart';
@@ -27,8 +28,21 @@ final class ExerciseScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.large),
               child: switch (viewModel.state) {
-                ExerciseState.preparing => const CircularProgressIndicator(),
+                ExerciseState.preparing ||
+                ExerciseState.saving => const CircularProgressIndicator(),
                 ExerciseState.error => Text(l10n.readFailed),
+                ExerciseState.saveFailed => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.exerciseSaveFailed),
+                    const SizedBox(height: AppSpacing.medium),
+                    FilledButton(
+                      key: const ValueKey('exercise-retry-save'),
+                      onPressed: viewModel.retrySave,
+                      child: Text(l10n.retry),
+                    ),
+                  ],
+                ),
                 ExerciseState.closed || ExerciseState.again => Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -75,15 +89,18 @@ final class ExerciseScreen extends StatelessWidget {
                     FilledButton(
                       key: const ValueKey('exercise-step'),
                       onPressed: () async {
-                        final clean = await GoRouter.of(context).push<bool>(
-                          selfCheckLocation(
-                            step.from,
-                            step.to,
-                            path: '/read',
-                            mode: step.mode.name,
-                          ),
-                        );
-                        await viewModel.stepFinished(clean: clean ?? false);
+                        final outcome = await GoRouter.of(context)
+                            .push<ReadOutcome>(
+                              selfCheckLocation(
+                                step.from,
+                                step.to,
+                                path: '/read',
+                                mode: step.mode.name,
+                              ),
+                            );
+                        // «Назад» leaves the step as it is (review F36.2).
+                        if (outcome == null || !outcome.finished) return;
+                        await viewModel.stepFinished(clean: outcome.passed);
                       },
                       child: Text(l10n.readStart),
                     ),

@@ -61,14 +61,19 @@ ExerciseTrigger triggerOf(CheckEvent check, CanonIndex canon) {
   if (check.state == CheckState.unverified) return ExerciseTrigger.unverified;
   return switch (check.kind) {
     CheckKind.jump => ExerciseTrigger.jumpToSimilar,
-    CheckKind.hesitation ||
-    CheckKind.repetition => ExerciseTrigger.frequentHints,
-    CheckKind.omission || CheckKind.substitution || CheckKind.insertion =>
-      check.words.isNotEmpty &&
-              check.words.first.word == 1 &&
-              check.words.first.ayah > 1
-          ? ExerciseTrigger.missedAyahStart
-          : ExerciseTrigger.omissionOrSubstitution,
+    // A repetition or a hesitation is an observation, not a need for hints
+    // (AUD-03): the place is read again.
+    CheckKind.hesitation || CheckKind.repetition => ExerciseTrigger.unverified,
+    // Only a skipped first word of an ayah is a missed start (УП-02); a
+    // wrong or extra word there is a mistake of the place (review F36.3).
+    CheckKind.omission
+        when check.words.isNotEmpty &&
+            check.words.first.word == 1 &&
+            check.words.first.ayah > 1 =>
+      ExerciseTrigger.missedAyahStart,
+    CheckKind.omission ||
+    CheckKind.substitution ||
+    CheckKind.insertion => ExerciseTrigger.omissionOrSubstitution,
   };
 }
 

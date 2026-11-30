@@ -13,6 +13,7 @@ final class E01Config {
     this.lastShortSurah = 78,
     this.courseStages = 10,
     this.firstPaidStage = 4,
+    this.readingCheckpointInterval = const Duration(seconds: 30),
   });
 
   /// Delay before a loading skeleton is shown (spec section 13).
@@ -40,4 +41,8 @@ final class E01Config {
 
   /// First paid stage (13.9: «этап 4 и дальше»).
   final int firstPaidStage;
+
+  /// How often a reading in progress is kept (docs/tz 10.6: every 30 s and
+  /// at a pause).
+  final Duration readingCheckpointInterval;
 }
