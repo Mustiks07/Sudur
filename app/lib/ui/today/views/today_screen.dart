@@ -136,6 +136,7 @@ class TodayScreen extends StatelessWidget {
         TodayCondition.normal => l10n.todayNormal,
         TodayCondition.returning => l10n.todayReturning,
         TodayCondition.completed => l10n.todayCompleted,
+        TodayCondition.nothingDue => l10n.todayNothingDue,
         TodayCondition.freeLimitReached => l10n.todayFreeLimit,
         TodayCondition.modelMissing => l10n.todayModelMissing,
       };

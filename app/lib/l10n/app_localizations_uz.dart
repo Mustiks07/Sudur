@@ -588,4 +588,13 @@ class AppLocalizationsUz extends AppLocalizations {
   ) {
     return '[Нужен перевод] $surah $from $to $independent $hints $errors $unverified';
   }
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
+
+  @override
+  String get readPausedBackground => '[Нужен перевод]';
 }

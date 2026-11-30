@@ -600,4 +600,14 @@ class AppLocalizationsRu extends AppLocalizations {
   ) {
     return 'Сура $surah, аяты $from–$to: самостоятельно $independent, с подсказками $hints, ошибок $errors, не удалось проверить $unverified.';
   }
+
+  @override
+  String get todayNothingDue => 'На сегодня повторять нечего.';
+
+  @override
+  String get restoreData => 'Восстановить мои данные';
+
+  @override
+  String get readPausedBackground =>
+      'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
 }

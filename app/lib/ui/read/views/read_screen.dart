@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,49 @@ final class ReadScreen extends StatefulWidget {
 
 final class _ReadScreenState extends State<ReadScreen> {
   late final ReadViewModel _viewModel = context.read<ReadViewModel>();
+  late final AppLifecycleListener _lifecycle;
+  var _closed = false;
+  var _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel.addListener(_onChange);
+    // A call, another app or a locked screen pauses the reading and keeps
+    // it (ЗВ-05, ЭЧ-07).
+    _lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(_viewModel.appInBackground()),
+    );
+  }
+
+  void _onChange() {
+    // Leaving with «Назад» keeps the partial reading but does not finish
+    // the step; otherwise «Разбор» follows the written result.
+    if (_viewModel.state == ReadState.finished &&
+        _leaving &&
+        !_closed &&
+        mounted) {
+      _closed = true;
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  /// «Назад» while reading: the partial reading is written first (ЭЧ-07).
+  Future<void> _leave() async {
+    _leaving = true;
+    await _viewModel.finish();
+    if (!_closed && mounted) {
+      _closed = true;
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _viewModel.removeListener(_onChange);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,38 +78,47 @@ final class _ReadScreenState extends State<ReadScreen> {
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
         final passage = viewModel.passage;
-        return Scaffold(
-          appBar: AppBar(
-            title: passage == null
-                ? null
-                : Text(
-                    l10n.readTitle(
-                      passage.from.surah,
-                      passage.from.ayah,
-                      passage.to.ayah,
+        final reading =
+            viewModel.state == ReadState.listening ||
+            viewModel.state == ReadState.paused;
+        return PopScope(
+          canPop: !reading,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) unawaited(_leave());
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: passage == null
+                  ? null
+                  : Text(
+                      l10n.readTitle(
+                        passage.from.surah,
+                        passage.from.ayah,
+                        passage.to.ayah,
+                      ),
                     ),
-                  ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.medium),
-                child: _SoundDot(viewModel.sound),
-              ),
-            ],
-          ),
-          body: SafeArea(
-            child: switch (viewModel.state) {
-              ReadState.preparing => _Message(
-                text: l10n.readPreparing,
-                busy: true,
-              ),
-              ReadState.error => _ErrorBody(viewModel: viewModel),
-              ReadState.finishing => _Message(
-                text: l10n.readSaving,
-                busy: true,
-              ),
-              ReadState.finished => _ReviewBody(viewModel: viewModel),
-              _ => _ReadingBody(viewModel: viewModel),
-            },
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: _SoundDot(viewModel.sound),
+                ),
+              ],
+            ),
+            body: SafeArea(
+              child: switch (viewModel.state) {
+                ReadState.preparing => _Message(
+                  text: l10n.readPreparing,
+                  busy: true,
+                ),
+                ReadState.error => _ErrorBody(viewModel: viewModel),
+                ReadState.finishing => _Message(
+                  text: l10n.readSaving,
+                  busy: true,
+                ),
+                ReadState.finished => _ReviewBody(viewModel: viewModel),
+                _ => _ReadingBody(viewModel: viewModel),
+              },
+            ),
           ),
         );
       },
@@ -202,9 +256,15 @@ final class _ReadingBody extends StatelessWidget {
         Column(
           children: [
             if (ready) _Options(viewModel: viewModel),
+            if (passage.pages != null && viewModel.letterHints.isNotEmpty)
+              _LetterHints(passage: passage, words: viewModel.letterHints),
             Expanded(
               child: passage.pages == null
-                  ? _TextView(passage: passage, states: viewModel.wordStates)
+                  ? _TextView(
+                      passage: passage,
+                      states: viewModel.wordStates,
+                      letterHints: viewModel.letterHints,
+                    )
                   : _PagesView(passage: passage, states: viewModel.wordStates),
             ),
             _Banners(viewModel: viewModel),
@@ -220,7 +280,11 @@ final class _ReadingBody extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      l10n.readPaused,
+                      switch (viewModel.pauseReason) {
+                        PauseReason.user => l10n.readPaused,
+                        PauseReason.background => l10n.readPausedBackground,
+                      },
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(color: Colors.white),
                     ),
@@ -323,10 +387,15 @@ final class _Toggle extends StatelessWidget {
 /// layout (ADR 0002): words in reading order, hidden ones drawn with a
 /// transparent colour so nothing moves when they appear.
 final class _TextView extends StatelessWidget {
-  const new({required this.passage, required this.states});
+  const new({
+    required this.passage,
+    required this.states,
+    required this.letterHints,
+  });
 
   final ReadingPassage passage;
   final Map<WordKey, MushafWordState> states;
+  final Set<WordKey> letterHints;
 
   @override
   Widget build(BuildContext context) {
@@ -351,17 +420,40 @@ final class _TextView extends StatelessWidget {
               runSpacing: AppSpacing.small,
               children: [
                 for (final word in ayah.words)
-                  Text(
-                    word.text,
-                    key: ValueKey('read-word-${word.key}'),
-                    textDirection: TextDirection.rtl,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: _colorOf(theme.colorScheme, states[word.key]),
-                      decoration: states[word.key] == MushafWordState.current
-                          ? TextDecoration.underline
-                          : null,
+                  if (letterHints.contains(word.key))
+                    // First letter of the canonical word, the rest still
+                    // transparent: the layout does not move.
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: word.text.characters.first,
+                            style: TextStyle(
+                              color: theme.colorScheme.secondary,
+                            ),
+                          ),
+                          TextSpan(
+                            text: word.text.characters.skip(1).string,
+                            style: const TextStyle(color: Colors.transparent),
+                          ),
+                        ],
+                      ),
+                      key: ValueKey('read-word-${word.key}'),
+                      textDirection: TextDirection.rtl,
+                      style: theme.textTheme.headlineSmall,
+                    )
+                  else
+                    Text(
+                      word.text,
+                      key: ValueKey('read-word-${word.key}'),
+                      textDirection: TextDirection.rtl,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: _colorOf(theme.colorScheme, states[word.key]),
+                        decoration: states[word.key] == MushafWordState.current
+                            ? TextDecoration.underline
+                            : null,
+                      ),
                     ),
-                  ),
                 Text(
                   '(${ayah.ayah})',
                   style: theme.textTheme.bodyMedium,
@@ -387,6 +479,35 @@ final class _TextView extends StatelessWidget {
         MushafWordState.normal ||
         null => colors.onSurface,
       };
+}
+
+/// Over a mushaf page the word cannot be cut: the first letters given as
+/// hints are shown above the page, from the canonical words.
+final class _LetterHints extends StatelessWidget {
+  const new({required this.passage, required this.words});
+
+  final ReadingPassage passage;
+  final Set<WordKey> words;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey('read-letter-hints'),
+    padding: const EdgeInsets.all(AppSpacing.small),
+    child: Wrap(
+      spacing: AppSpacing.small,
+      children: [
+        for (final ayah in passage.ayahs)
+          for (final word in ayah.words)
+            if (words.contains(word.key))
+              Chip(
+                label: Text(
+                  word.text.characters.first,
+                  textDirection: TextDirection.rtl,
+                ),
+              ),
+      ],
+    ),
+  );
 }
 
 final class _PagesView extends StatelessWidget {
@@ -570,7 +691,11 @@ final class _ReviewBody extends StatelessWidget {
           Expanded(
             flex: 3,
             child: passage.pages == null
-                ? _TextView(passage: passage, states: viewModel.wordStates)
+                ? _TextView(
+                    passage: passage,
+                    states: viewModel.wordStates,
+                    letterHints: const {},
+                  )
                 : _PagesView(passage: passage, states: viewModel.wordStates),
           ),
         Wrap(
