@@ -248,5 +248,16 @@
   "supportedRepeats": "[Нужен перевод]",
   "readOpenSettings": "[Нужен перевод]",
   "reviewShare": "[Нужен перевод]",
-  "reviewShareText": "[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}"
+  "reviewShareText": "[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}",
+  "todayNothingDue": "[Нужен перевод]",
+  "restoreData": "[Нужен перевод]",
+  "readPausedBackground": "[Нужен перевод]",
+  "reviewListenNotHere": "[Нужен перевод]",
+  "selfSaveFailed": "[Нужен перевод]",
+  "exerciseSaveFailed": "[Нужен перевод]",
+  "learnSaveFailed": "[Нужен перевод]",
+  "skillReviewTitle": "[Нужен перевод]",
+  "skillReviewPrompt": "[Нужен перевод]",
+  "courseDemoOnly": "[Нужен перевод]",
+  "remindersFailing": "[Нужен перевод]"
 }

@@ -6,6 +6,7 @@ import 'package:lessons/lessons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/config/e01_config.dart';
+import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/routing/app_router.dart';
 import 'package:sudur/ui/core/theme/app_tokens.dart';
@@ -43,6 +44,14 @@ final class CourseScreen extends StatelessWidget {
           key: const ValueKey('course'),
           padding: const EdgeInsets.all(AppSpacing.large),
           children: [
+            if (data.demoOnly)
+              Card(
+                key: const ValueKey('course-demo'),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: Text(l10n.courseDemoOnly),
+                ),
+              ),
             Text(
               l10n.courseAvailable(data.lessonCount),
               style: Theme.of(context).textTheme.titleMedium,
@@ -360,9 +369,11 @@ final class _StepViewState extends State<_StepView> {
         Text('$from – $to'),
         FilledButton(
           onPressed: () async {
-            await GoRouter.of(context).push<bool>(
+            final outcome = await GoRouter.of(context).push<ReadOutcome>(
               selfCheckLocation(from, to, path: '/read', mode: 'supported'),
             );
+            // «Назад» or an error does not count the step (review F38.3).
+            if (outcome == null || !outcome.finished) return;
             _answer(const SupportedReadingFinished());
           },
           child: Text(l10n.readStart),
@@ -397,6 +408,12 @@ final class _StepViewState extends State<_StepView> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (widget.viewModel.saveFailed)
+          Text(
+            l10n.selfSaveFailed,
+            key: const ValueKey('lesson-save-failed'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         if (feedback != null)
           Text(feedback, key: const ValueKey('lesson-feedback')),
         const SizedBox(height: AppSpacing.medium),

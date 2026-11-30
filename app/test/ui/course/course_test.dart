@@ -25,6 +25,45 @@ StepAnswer _rightAnswer(LessonStep step) => switch (step) {
 };
 
 void main() {
+  test('review F38.3: a failed write keeps the step to answer again', () async {
+    final repository = FakeCourseRepository();
+    final course = CourseViewModel(repository);
+    await course.load();
+    const engine = LessonEngine(
+      params: LessonParams.defaults,
+      clock: DateTime.now,
+    );
+    final lesson = LessonViewModel(repository, engine);
+    await lesson.start(course.data!, 'test-stage1-01');
+    final before = lesson.run!.current!.id;
+    repository.recordFails = true;
+    await lesson.answer(_rightAnswer(lesson.run!.current!));
+    expect(lesson.run!.current!.id, before);
+    expect(lesson.saveFailed, isTrue);
+    repository.recordFails = false;
+    await lesson.answer(_rightAnswer(lesson.run!.current!));
+    expect(lesson.run!.current!.id, isNot(before));
+  });
+
+  test('REVIEW R38 reopening a lesson resumes the saved step', () async {
+    final repository = FakeCourseRepository();
+    final course = CourseViewModel(repository);
+    await course.load();
+    const engine = LessonEngine(
+      params: LessonParams.defaults,
+      clock: DateTime.now,
+    );
+    final first = LessonViewModel(repository, engine);
+    await first.start(course.data!, 'test-stage1-01');
+    await first.answer(_rightAnswer(first.run!.current!));
+    await first.answer(_rightAnswer(first.run!.current!));
+    final expectedStep = first.run!.current!.id;
+    await course.load();
+    final reopened = LessonViewModel(repository, engine);
+    await reopened.start(course.data!, 'test-stage1-01');
+    expect(reopened.run!.current!.id, expectedStep);
+  });
+
   test('the course: lessons of the stage, the first one is next', () async {
     final viewModel = CourseViewModel(FakeCourseRepository());
     await viewModel.load();
@@ -84,6 +123,8 @@ void main() {
       ),
     );
     expect(find.text('Доступно уроков: 2'), findsOneWidget);
+    // Review F38.4: the test lessons say they are only a demonstration.
+    expect(find.byKey(const ValueKey('course-demo')), findsOneWidget);
     expect(find.byKey(const ValueKey('course-continue')), findsOneWidget);
     expect(find.text('Этап 1'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Этап 4'), 200);

@@ -376,407 +376,397 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAllDataWarning => '[Нужен перевод]';
 
   @override
-  String get back => 'Back';
+  String get back => '[Нужен перевод]';
 
   @override
-  String get readingDone => 'Done';
+  String get readingDone => '[Нужен перевод]';
 
   @override
-  String get readingRangeUnavailable =>
-      'This passage cannot be opened yet: the prototype has only pages 582–583. Reading the whole Quran comes in the next version.';
+  String get readingRangeUnavailable => '[Нужен перевод]';
 
   @override
-  String get stepComingSoon =>
-      'This step comes in the next version of the app.';
+  String get stepComingSoon => '[Нужен перевод]';
 
   @override
   String todaySummary(int count) {
-    return 'Steps done: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
-  String get readPreparing => 'Preparing…';
+  String get readPreparing => '[Нужен перевод]';
 
   @override
-  String get readReady => 'Start reading';
+  String get readReady => '[Нужен перевод]';
 
   @override
-  String get readModeSupported => 'With support';
+  String get readModeSupported => '[Нужен перевод]';
 
   @override
-  String get readModeRecall => 'Try to recall';
+  String get readModeRecall => '[Нужен перевод]';
 
   @override
-  String get readModeTest => 'Test myself';
+  String get readModeTest => '[Нужен перевод]';
 
   @override
-  String get readStart => 'Start';
+  String get readStart => '[Нужен перевод]';
 
   @override
-  String get readHint => 'Hint';
+  String get readHint => '[Нужен перевод]';
 
   @override
-  String get readPause => 'Pause';
+  String get readPause => '[Нужен перевод]';
 
   @override
-  String get readResume => 'Continue';
+  String get readResume => '[Нужен перевод]';
 
   @override
-  String get readFinish => 'Finish';
+  String get readFinish => '[Нужен перевод]';
 
   @override
-  String get readPaused => 'Paused';
+  String get readPaused => '[Нужен перевод]';
 
   @override
-  String get readMicDenied => 'Microphone access is needed';
+  String get readMicDenied => '[Нужен перевод]';
 
   @override
-  String get readWithoutMic => 'Without microphone';
+  String get readWithoutMic => '[Нужен перевод]';
 
   @override
-  String get readModelMissing => 'The model is not downloaded';
+  String get readModelMissing => '[Нужен перевод]';
 
   @override
-  String get readDownload => 'Download';
+  String get readDownload => '[Нужен перевод]';
 
   @override
-  String get readWithoutVoice => 'Without voice';
+  String get readWithoutVoice => '[Нужен перевод]';
 
   @override
-  String get readDeviceTooSlow =>
-      'The phone cannot check in time. Let\'s continue without checking';
+  String get readDeviceTooSlow => '[Нужен перевод]';
 
   @override
-  String get readFailed => 'Could not prepare reading';
+  String get readFailed => '[Нужен перевод]';
 
   @override
-  String get readUnlock => 'Open without penalty';
+  String get readUnlock => '[Нужен перевод]';
 
   @override
-  String get readStrictAgain => 'Read this word again';
+  String get readStrictAgain => '[Нужен перевод]';
 
   @override
-  String get readOfferHint => 'Show a hint?';
+  String get readOfferHint => '[Нужен перевод]';
 
   @override
-  String get readChecksNotice =>
-      'Words are checked. Vowel marks and tajweed are not checked yet';
+  String get readChecksNotice => '[Нужен перевод]';
 
   @override
   String readTitle(int surah, int from, int to) {
-    return 'Surah $surah, ayahs $from–$to';
+    return '[Нужен перевод] $surah $from $to';
   }
 
   @override
-  String get readShowFirstWord => 'First word visible';
+  String get readShowFirstWord => '[Нужен перевод]';
 
   @override
-  String get readStrict => 'Strict mode';
+  String get readStrict => '[Нужен перевод]';
 
   @override
-  String get readTextView =>
-      'Temporary text view: there is no page layout for this place yet';
+  String get readTextView => '[Нужен перевод]';
 
   @override
-  String get readSaving => 'Saving the result…';
+  String get readSaving => '[Нужен перевод]';
 
   @override
-  String get reviewTitle => 'Review';
+  String get reviewTitle => '[Нужен перевод]';
 
   @override
-  String get reviewClean => 'Read cleanly';
+  String get reviewClean => '[Нужен перевод]';
 
   @override
   String reviewIndependent(int count) {
-    return 'On your own: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String reviewWithHints(int count) {
-    return 'With hints: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String reviewErrors(int count) {
-    return 'Mistakes: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String reviewUnverified(int count) {
-    return 'Could not check: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
-  String get reviewFilterAll => 'All';
+  String get reviewFilterAll => '[Нужен перевод]';
 
   @override
-  String get reviewFilterErrors => 'Mistakes';
+  String get reviewFilterErrors => '[Нужен перевод]';
 
   @override
-  String get reviewFilterCorrections => 'Corrections';
+  String get reviewFilterCorrections => '[Нужен перевод]';
 
   @override
-  String get reviewFilterUnverified => 'Not heard';
+  String get reviewFilterUnverified => '[Нужен перевод]';
 
   @override
-  String get reviewKindOmission => 'word skipped';
+  String get reviewKindOmission => '[Нужен перевод]';
 
   @override
-  String get reviewKindSubstitution => 'another word';
+  String get reviewKindSubstitution => '[Нужен перевод]';
 
   @override
-  String get reviewKindInsertion => 'extra word';
+  String get reviewKindInsertion => '[Нужен перевод]';
 
   @override
-  String get reviewKindJump => 'moved to a similar ayah';
+  String get reviewKindJump => '[Нужен перевод]';
 
   @override
-  String get reviewKindRepetition => 'repetition';
+  String get reviewKindRepetition => '[Нужен перевод]';
 
   @override
-  String get reviewKindHesitation => 'hesitation';
+  String get reviewKindHesitation => '[Нужен перевод]';
 
   @override
-  String get reviewStatePreliminary => 'preliminary';
+  String get reviewStatePreliminary => '[Нужен перевод]';
 
   @override
-  String get reviewStateConfirmed => 'confirmed';
+  String get reviewStateConfirmed => '[Нужен перевод]';
 
   @override
-  String get reviewStateCorrected => 'corrected';
+  String get reviewStateCorrected => '[Нужен перевод]';
 
   @override
-  String get reviewStateUnverified => 'could not check';
+  String get reviewStateUnverified => '[Нужен перевод]';
 
   @override
-  String get reviewStateDisputed => 'disputed';
+  String get reviewStateDisputed => '[Нужен перевод]';
 
   @override
-  String get reviewListenSelf => 'Listen to myself';
+  String get reviewListenSelf => '[Нужен перевод]';
 
   @override
-  String get reviewListenReciter => 'Listen to the reciter';
+  String get reviewListenReciter => '[Нужен перевод]';
 
   @override
-  String get reviewDispute => 'I disagree';
+  String get reviewDispute => '[Нужен перевод]';
 
   @override
-  String get reviewPractice => 'Practise this place';
+  String get reviewPractice => '[Нужен перевод]';
 
   @override
-  String get reviewNext => 'Next';
+  String get reviewNext => '[Нужен перевод]';
 
   @override
-  String get reviewAudioSoon =>
-      'Your recording and the reciter come in the next version';
+  String get reviewAudioSoon => '[Нужен перевод]';
 
   @override
-  String get reviewNoEvents => 'No events';
+  String get reviewNoEvents => '[Нужен перевод]';
 
   @override
-  String get selfTitle => 'Self-check';
+  String get selfTitle => '[Нужен перевод]';
 
   @override
   String selfPrompt(int surah, int from, int to) {
-    return 'Read surah $surah, ayahs $from–$to to yourself';
+    return '[Нужен перевод] $surah $from $to';
   }
 
   @override
-  String get selfDone => 'Done';
+  String get selfDone => '[Нужен перевод]';
 
   @override
-  String get selfHowWasIt => 'How did it go?';
+  String get selfHowWasIt => '[Нужен перевод]';
 
   @override
-  String get selfRemembered => 'Remembered';
+  String get selfRemembered => '[Нужен перевод]';
 
   @override
-  String get selfDifficulty => 'With difficulty';
+  String get selfDifficulty => '[Нужен перевод]';
 
   @override
-  String get selfForgot => 'Did not remember';
+  String get selfForgot => '[Нужен перевод]';
 
   @override
-  String get exerciseTitle => 'Exercise';
+  String get exerciseTitle => '[Нужен перевод]';
 
   @override
   String exerciseProgress(int step, int total) {
-    return 'Step $step of $total';
+    return '[Нужен перевод] $step $total';
   }
 
   @override
-  String get exerciseClosed => 'The place is fixed';
+  String get exerciseClosed => '[Нужен перевод]';
 
   @override
-  String get exerciseAgain => 'We will come back to it tomorrow';
+  String get exerciseAgain => '[Нужен перевод]';
 
   @override
-  String get exerciseUnverifiedPairs =>
-      'Similar places were found automatically and not checked by a specialist';
+  String get exerciseUnverifiedPairs => '[Нужен перевод]';
 
   @override
-  String get exerciseHardPassage => 'Hard place';
+  String get exerciseHardPassage => '[Нужен перевод]';
 
   @override
-  String get exerciseTransition => 'Transition between ayahs';
+  String get exerciseTransition => '[Нужен перевод]';
 
   @override
-  String get exerciseStartInMiddle => 'Start from the middle';
+  String get exerciseStartInMiddle => '[Нужен перевод]';
 
   @override
-  String get exerciseFadingHelp => 'Fewer hints';
+  String get exerciseFadingHelp => '[Нужен перевод]';
 
   @override
-  String get exerciseSimilar => 'Similar ayahs';
+  String get exerciseSimilar => '[Нужен перевод]';
 
   @override
-  String get exerciseReread => 'Read again';
+  String get exerciseReread => '[Нужен перевод]';
 
   @override
-  String get learnTitle => 'Learning';
+  String get learnTitle => '[Нужен перевод]';
 
   @override
-  String get learnListen => 'Listen to the reciter';
+  String get learnListen => '[Нужен перевод]';
 
   @override
-  String get learnListenUnavailable =>
-      'There are no reciter recordings in the app yet — their rights are not obtained yet';
+  String get learnListenUnavailable => '[Нужен перевод]';
 
   @override
-  String get learnSkipListening => 'Skip listening';
+  String get learnSkipListening => '[Нужен перевод]';
 
   @override
-  String get learnSupported => 'Read with the text';
+  String get learnSupported => '[Нужен перевод]';
 
   @override
-  String get learnRecall => 'Try to recall';
+  String get learnRecall => '[Нужен перевод]';
 
   @override
-  String get learnTest => 'Check yourself';
+  String get learnTest => '[Нужен перевод]';
 
   @override
-  String get learnJunction => 'Junction with the previous passage';
+  String get learnJunction => '[Нужен перевод]';
 
   @override
-  String get learnCombined => 'Both passages in a row';
+  String get learnCombined => '[Нужен перевод]';
 
   @override
-  String get learnLearned => 'Passage learned. We will repeat it tomorrow';
+  String get learnLearned => '[Нужен перевод]';
 
   @override
   String courseAvailable(int count) {
-    return 'Lessons available: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String courseStage(int stage) {
-    return 'Stage $stage';
+    return '[Нужен перевод] $stage';
   }
 
   @override
-  String get courseSoon => 'Lessons of this stage are being prepared';
+  String get courseSoon => '[Нужен перевод]';
 
   @override
-  String get coursePaid => 'With subscription';
+  String get coursePaid => '[Нужен перевод]';
 
   @override
-  String get courseTajweed => 'Tajweed reference';
+  String get courseTajweed => '[Нужен перевод]';
 
   @override
-  String get tajweedSoon => 'The reference comes with the course content';
+  String get tajweedSoon => '[Нужен перевод]';
 
   @override
-  String get lessonRight => 'Right';
+  String get lessonRight => '[Нужен перевод]';
 
   @override
-  String get lessonWrong =>
-      'Not right — see the right answer in the explanation';
+  String get lessonWrong => '[Нужен перевод]';
 
   @override
-  String get lessonGotIt => 'Got it';
+  String get lessonGotIt => '[Нужен перевод]';
 
   @override
-  String get lessonNotQuite => 'Not quite';
+  String get lessonNotQuite => '[Нужен перевод]';
 
   @override
-  String get lessonRepeatCompare => 'Repeat and compare';
+  String get lessonRepeatCompare => '[Нужен перевод]';
 
   @override
-  String get lessonAudioSoon =>
-      'The sample sound comes with the course content';
+  String get lessonAudioSoon => '[Нужен перевод]';
 
   @override
-  String get lessonPassed => 'Lesson passed';
+  String get lessonPassed => '[Нужен перевод]';
 
   @override
-  String get lessonFailed => 'Let\'s repeat the hard parts';
+  String get lessonFailed => '[Нужен перевод]';
 
   @override
-  String get lessonRepeat => 'Repeat';
+  String get lessonRepeat => '[Нужен перевод]';
 
   @override
   String lessonQuizScore(int percent) {
-    return 'Mini-check: $percent%';
+    return '[Нужен перевод] $percent';
   }
 
   @override
   String lessonOption(int number) {
-    return 'Option $number';
+    return '[Нужен перевод] $number';
   }
 
   @override
-  String get lessonBuild => 'Tap in order';
+  String get lessonBuild => '[Нужен перевод]';
 
   @override
-  String get lessonFindRule => 'Mark the words with the rule';
+  String get lessonFindRule => '[Нужен перевод]';
 
   @override
-  String get memoryNotStarted => 'Not started';
+  String get memoryNotStarted => '[Нужен перевод]';
 
   @override
-  String get memoryIntroduced => 'Introduced';
+  String get memoryIntroduced => '[Нужен перевод]';
 
   @override
-  String get memoryWithHelp => 'With help';
+  String get memoryWithHelp => '[Нужен перевод]';
 
   @override
-  String get memoryIndependent => 'On my own';
+  String get memoryIndependent => '[Нужен перевод]';
 
   @override
-  String get memoryConfirmed => 'Confirmed later';
+  String get memoryConfirmed => '[Нужен перевод]';
 
   @override
-  String get memoryStale => 'Not checked for long';
+  String get memoryStale => '[Нужен перевод]';
 
   @override
-  String get memoryHardSpot => 'Has a hard spot';
+  String get memoryHardSpot => '[Нужен перевод]';
 
   @override
   String progressLastCheck(String date, String method) {
-    return 'Checked $date: $method';
+    return '[Нужен перевод] $date $method';
   }
 
   @override
-  String get methodVoice => 'by voice';
+  String get methodVoice => '[Нужен перевод]';
 
   @override
-  String get methodSelf => 'self-check';
+  String get methodSelf => '[Нужен перевод]';
 
   @override
-  String get methodListener => 'listener';
+  String get methodListener => '[Нужен перевод]';
 
   @override
   String progressHints(int count) {
-    return 'Hints: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String progressHardSpots(int count) {
-    return 'Hard spots: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
-  String get progressRepeatNow => 'Repeat now';
+  String get progressRepeatNow => '[Нужен перевод]';
 
   @override
   String reminderText(int minutes) {
@@ -784,10 +774,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reminderAdd => 'Add a time';
+  String get reminderAdd => '[Нужен перевод]';
 
   @override
-  String get remindersOff => 'Reminders are off';
+  String get remindersOff => '[Нужен перевод]';
 
   @override
   String get reportExplain =>
@@ -804,8 +794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportSend => 'Send';
 
   @override
-  String get remindersBlocked =>
-      'The phone does not allow reminders. You can turn them on in the settings.';
+  String get remindersBlocked => '[Нужен перевод]';
 
   @override
   String get listenRepeats => '[Нужен перевод]';
@@ -814,10 +803,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportedRepeats => '[Нужен перевод]';
 
   @override
-  String get readOpenSettings => 'Open settings';
+  String get readOpenSettings => '[Нужен перевод]';
 
   @override
-  String get reviewShare => 'Share the result';
+  String get reviewShare => '[Нужен перевод]';
 
   @override
   String reviewShareText(
@@ -829,6 +818,39 @@ class AppLocalizationsEn extends AppLocalizations {
     int errors,
     int unverified,
   ) {
-    return 'Surah $surah, ayahs $from–$to: on my own $independent, with hints $hints, mistakes $errors, could not check $unverified.';
+    return '[Нужен перевод] $surah $from $to $independent $hints $errors $unverified';
   }
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
+
+  @override
+  String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String get reviewListenNotHere => '[Нужен перевод]';
+
+  @override
+  String get selfSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get exerciseSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get learnSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get skillReviewTitle => '[Нужен перевод]';
+
+  @override
+  String get skillReviewPrompt => '[Нужен перевод]';
+
+  @override
+  String get courseDemoOnly => '[Нужен перевод]';
+
+  @override
+  String get remindersFailing => '[Нужен перевод]';
 }

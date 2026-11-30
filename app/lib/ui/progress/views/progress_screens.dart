@@ -176,15 +176,18 @@ final class SurahProgressScreen extends StatelessWidget {
                       ].join(' · '),
                     ),
                     trailing: TextButton(
-                      onPressed: () => unawaited(
-                        GoRouter.of(context).push(
+                      // The map shows the new check at once (review F39.1).
+                      onPressed: () async {
+                        final viewModel = context.read<ProgressViewModel>();
+                        await GoRouter.of(context).push(
                           selfCheckLocation(
                             passage.from,
                             passage.to,
                             path: '/read',
                           ),
-                        ),
-                      ),
+                        );
+                        await viewModel.load();
+                      },
                       child: Text(l10n.progressRepeatNow),
                     ),
                   ),
@@ -237,6 +240,12 @@ final class RemindersScreen extends StatelessWidget {
                       await viewModel.add(picked.hour * 60 + picked.minute);
                     }
                   },
+                ),
+              if (viewModel.failing)
+                Padding(
+                  key: const ValueKey('reminders-failing'),
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: Text(l10n.remindersFailing),
                 ),
               if (viewModel.blocked) ...[
                 Padding(

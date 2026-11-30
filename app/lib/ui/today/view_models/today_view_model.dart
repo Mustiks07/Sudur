@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 
 // UI state fields are deliberately public for ListenableBuilder consumers.
 // ignore_for_file: public_member_api_docs, unnecessary_type_name_in_constructor
@@ -12,7 +13,14 @@ import 'package:sudur/data/repositories/app_user_repository.dart';
 /// State and commands for the stable daily plan.
 final class TodayViewModel extends ChangeNotifier {
   /// Creates the ViewModel.
-  TodayViewModel(this._repository, this._config);
+  TodayViewModel(this._repository, this._config, {this._changes}) {
+    _changes?.addListener(_onDataReplaced);
+  }
+
+  final UserDataChanges? _changes;
+
+  // Imported or erased data: the plan on screen is not the stored one.
+  void _onDataReplaced() => unawaited(reload());
 
   final AppUserRepository _repository;
   final E01Config _config;
@@ -92,6 +100,7 @@ final class TodayViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _changes?.removeListener(_onDataReplaced);
     _skeletonTimer?.cancel();
     super.dispose();
   }

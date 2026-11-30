@@ -818,4 +818,37 @@ class AppLocalizationsUz extends AppLocalizations {
   ) {
     return '[Нужен перевод] $surah $from $to $independent $hints $errors $unverified';
   }
+
+  @override
+  String get todayNothingDue => '[Нужен перевод]';
+
+  @override
+  String get restoreData => '[Нужен перевод]';
+
+  @override
+  String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String get reviewListenNotHere => '[Нужен перевод]';
+
+  @override
+  String get selfSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get exerciseSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get learnSaveFailed => '[Нужен перевод]';
+
+  @override
+  String get skillReviewTitle => '[Нужен перевод]';
+
+  @override
+  String get skillReviewPrompt => '[Нужен перевод]';
+
+  @override
+  String get courseDemoOnly => '[Нужен перевод]';
+
+  @override
+  String get remindersFailing => '[Нужен перевод]';
 }

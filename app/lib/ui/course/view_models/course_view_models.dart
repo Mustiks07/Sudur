@@ -55,6 +55,18 @@ final class LessonViewModel extends ChangeNotifier {
   bool get failed => _failed;
   var _failed = false;
 
+  /// The next lesson of the course (13.9), for a lesson step of «Сегодня»
+  /// (review F38.2): the one in progress, else the first available.
+  Future<void> startNext(CourseData? course) async {
+    final next = course?.next;
+    if (course == null || next == null) {
+      _failed = true;
+      notifyListeners();
+      return;
+    }
+    await start(course, next.id);
+  }
+
   /// Starts [lessonId] of [course].
   Future<void> start(CourseData course, String lessonId) async {
     final lesson = course.lesson(lessonId);
@@ -64,10 +76,22 @@ final class LessonViewModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    _contentVersion = course.packages
+    final contentVersion = course.packages
         .firstWhere((p) => p.lessons.contains(lesson))
         .version;
-    switch (_engine.start(lesson, state)) {
+    _contentVersion = contentVersion;
+    // A lesson begun goes on from its saved step (review F38.1); if its
+    // package changed since, the engine starts it over.
+    final saved = course.progress[lessonId];
+    final begun =
+        saved != null &&
+        (state == LessonState.inProgress ||
+            state == LessonState.quiz ||
+            state == LessonState.failed);
+    final run = begun
+        ? _engine.resume(lesson, saved, contentVersion: contentVersion)
+        : _engine.start(lesson, state);
+    switch (run) {
       case Ok(:final value):
         _run = value;
       case Error():
@@ -79,23 +103,42 @@ final class LessonViewModel extends ChangeNotifier {
   /// Answers the current step; progress and skills are written (11.2).
   Future<void> answer(StepAnswer answer) async {
     final run = _run;
-    if (run == null) return;
+    // One answer at a time: a second tap waits for the first (F38.3).
+    if (run == null || _saving) return;
     switch (_engine.answer(run, answer)) {
       case Ok(:final value):
-        _run = value.run;
-        _lastResult = value.events
-            .whereType<LessonStepCompleted>()
-            .lastOrNull
-            ?.result;
-        await _repository.record(
+        _saving = true;
+        _saveFailed = false;
+        notifyListeners();
+        final recorded = await _repository.record(
           value.events,
           _engine.progress(value.run, contentVersion: _contentVersion),
         );
+        _saving = false;
+        // The lesson moves on only once its progress is stored; a failed
+        // write never shows «passed» or skills that were not created.
+        if (recorded case Ok()) {
+          _run = value.run;
+          _lastResult = value.events
+              .whereType<LessonStepCompleted>()
+              .lastOrNull
+              ?.result;
+        } else {
+          _saveFailed = true;
+        }
       case Error():
         _failed = true;
     }
     notifyListeners();
   }
+
+  /// An answer is being written.
+  bool get saving => _saving;
+  var _saving = false;
+
+  /// The last answer could not be written; the step stays to answer again.
+  bool get saveFailed => _saveFailed;
+  var _saveFailed = false;
 
   /// «Повторим трудное» after a failed mini-check (13.10).
   void retry() {

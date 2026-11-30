@@ -251,6 +251,7 @@ final class TodayStepData {
     this.requiresVoice = false,
     this.selfCheck = false,
     this.done = false,
+    this.continuesLearning = false,
   });
 
   /// Stable step identifier.
@@ -286,6 +287,9 @@ final class TodayStepData {
   /// Whether the step was finished today.
   final bool done;
 
+  /// An unfinished learning of this passage goes on (ЗН-04).
+  final bool continuesLearning;
+
   /// The same step with [done] changed.
   TodayStepData withDone({required bool done}) => TodayStepData(
     id: id,
@@ -299,6 +303,7 @@ final class TodayStepData {
     requiresVoice: requiresVoice,
     selfCheck: selfCheck,
     done: done,
+    continuesLearning: continuesLearning,
   );
 }
 
@@ -308,6 +313,9 @@ enum TodayCondition {
   normal,
   returning,
   completed,
+
+  /// No passage is due and none is waiting to be learned (review F29.2).
+  nothingDue,
   freeLimitReached,
   modelMissing,
 }
