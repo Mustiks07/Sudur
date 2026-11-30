@@ -149,6 +149,48 @@ void main() {
   });
 
   test(
+    'REVIEW R34 no speech must not pass the learning or exercise check',
+    () async {
+      await viewModel.start();
+      final finishing = viewModel.finish();
+      sessions.session.emit(
+        const SessionFinished(
+          sessionId: 's',
+          atMs: 100,
+          words: [
+            SessionWordResult(wordKey: w1, outcome: SessionWordOutcome.notRead),
+            SessionWordResult(wordKey: w2, outcome: SessionWordOutcome.notRead),
+            SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.notRead),
+          ],
+          eventIds: [],
+          durationMs: 100,
+          audioWasSuitable: false,
+        ),
+      );
+      await finishing;
+      expect(viewModel.cleanWithoutHints, isFalse);
+      expect(viewModel.clean, isFalse);
+    },
+  );
+
+  test('review F34.1: where playing would write a file, «Послушать себя» '
+      'is off', () async {
+    device.playsFromMemory = false;
+    await viewModel.start();
+    sessions.session
+      ..emit(check('c1', w2, state: CheckState.confirmed))
+      ..snippets['c1'] = ReviewAudio(
+        samples: Float32List.fromList([0, 0.5]),
+        sampleRate: 16000,
+      );
+    final finishing = viewModel.finish();
+    sessions.session.emit(finishedEvent());
+    await finishing;
+    expect(viewModel.listeningUnavailableHere, isTrue);
+    expect(viewModel.canListenToSelf('c1'), isFalse);
+  });
+
+  test(
     'recall hides all but the first word; support shows all (ЭЧ-01, 13)',
     () {
       expect(viewModel.state, ReadState.ready);

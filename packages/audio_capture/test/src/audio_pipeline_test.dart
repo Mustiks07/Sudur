@@ -116,6 +116,26 @@ void main() {
     );
   });
 
+  test(
+      'a snippet whose padding is not recorded yet takes what there is '
+      '(review F34.3)', () {
+    const config = AudioCaptureConfig(
+      sampleRate: 1000,
+      ringBufferSec: 10,
+    );
+    final pipeline = AudioPipeline(config);
+    for (var index = 0; index < 5; index++) {
+      pipeline.processFrame(Float32List(1000), isSpeech: false);
+    }
+    // Event 4–5 s: 1 s before it (3 s of padding, clamped by nothing) and
+    // nothing after it is recorded yet.
+    expect(pipeline.snippet(4000, 5000), hasLength(4000));
+    expect(
+      () => pipeline.snippet(9000, 9500),
+      throwsA(isA<AudioCaptureException>()),
+    );
+  });
+
   test('clamps pre-roll after pause and closes the complete segment', () {
     const config = AudioCaptureConfig(sampleRate: 1000);
     final pipeline = AudioPipeline(config)

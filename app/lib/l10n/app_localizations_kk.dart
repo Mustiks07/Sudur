@@ -597,4 +597,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String get reviewListenNotHere => '[Нужен перевод]';
 }

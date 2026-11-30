@@ -610,4 +610,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get readPausedBackground =>
       'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
+
+  @override
+  String get reviewListenNotHere =>
+      'На этом телефоне пока недоступно: звук остаётся только в памяти';
 }

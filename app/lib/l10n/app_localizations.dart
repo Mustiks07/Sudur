@@ -993,169 +993,169 @@ abstract class AppLocalizations {
   /// No description provided for @reviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Review'**
+  /// **'[Нужен перевод]'**
   String get reviewTitle;
 
   /// No description provided for @reviewClean.
   ///
   /// In en, this message translates to:
-  /// **'Read cleanly'**
+  /// **'[Нужен перевод]'**
   String get reviewClean;
 
   /// No description provided for @reviewIndependent.
   ///
   /// In en, this message translates to:
-  /// **'On your own: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewIndependent(int count);
 
   /// No description provided for @reviewWithHints.
   ///
   /// In en, this message translates to:
-  /// **'With hints: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewWithHints(int count);
 
   /// No description provided for @reviewErrors.
   ///
   /// In en, this message translates to:
-  /// **'Mistakes: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewErrors(int count);
 
   /// No description provided for @reviewUnverified.
   ///
   /// In en, this message translates to:
-  /// **'Could not check: {count}'**
+  /// **'[Нужен перевод] {count}'**
   String reviewUnverified(int count);
 
   /// No description provided for @reviewFilterAll.
   ///
   /// In en, this message translates to:
-  /// **'All'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterAll;
 
   /// No description provided for @reviewFilterErrors.
   ///
   /// In en, this message translates to:
-  /// **'Mistakes'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterErrors;
 
   /// No description provided for @reviewFilterCorrections.
   ///
   /// In en, this message translates to:
-  /// **'Corrections'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterCorrections;
 
   /// No description provided for @reviewFilterUnverified.
   ///
   /// In en, this message translates to:
-  /// **'Not heard'**
+  /// **'[Нужен перевод]'**
   String get reviewFilterUnverified;
 
   /// No description provided for @reviewKindOmission.
   ///
   /// In en, this message translates to:
-  /// **'word skipped'**
+  /// **'[Нужен перевод]'**
   String get reviewKindOmission;
 
   /// No description provided for @reviewKindSubstitution.
   ///
   /// In en, this message translates to:
-  /// **'another word'**
+  /// **'[Нужен перевод]'**
   String get reviewKindSubstitution;
 
   /// No description provided for @reviewKindInsertion.
   ///
   /// In en, this message translates to:
-  /// **'extra word'**
+  /// **'[Нужен перевод]'**
   String get reviewKindInsertion;
 
   /// No description provided for @reviewKindJump.
   ///
   /// In en, this message translates to:
-  /// **'moved to a similar ayah'**
+  /// **'[Нужен перевод]'**
   String get reviewKindJump;
 
   /// No description provided for @reviewKindRepetition.
   ///
   /// In en, this message translates to:
-  /// **'repetition'**
+  /// **'[Нужен перевод]'**
   String get reviewKindRepetition;
 
   /// No description provided for @reviewKindHesitation.
   ///
   /// In en, this message translates to:
-  /// **'hesitation'**
+  /// **'[Нужен перевод]'**
   String get reviewKindHesitation;
 
   /// No description provided for @reviewStatePreliminary.
   ///
   /// In en, this message translates to:
-  /// **'preliminary'**
+  /// **'[Нужен перевод]'**
   String get reviewStatePreliminary;
 
   /// No description provided for @reviewStateConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'confirmed'**
+  /// **'[Нужен перевод]'**
   String get reviewStateConfirmed;
 
   /// No description provided for @reviewStateCorrected.
   ///
   /// In en, this message translates to:
-  /// **'corrected'**
+  /// **'[Нужен перевод]'**
   String get reviewStateCorrected;
 
   /// No description provided for @reviewStateUnverified.
   ///
   /// In en, this message translates to:
-  /// **'could not check'**
+  /// **'[Нужен перевод]'**
   String get reviewStateUnverified;
 
   /// No description provided for @reviewStateDisputed.
   ///
   /// In en, this message translates to:
-  /// **'disputed'**
+  /// **'[Нужен перевод]'**
   String get reviewStateDisputed;
 
   /// No description provided for @reviewListenSelf.
   ///
   /// In en, this message translates to:
-  /// **'Listen to myself'**
+  /// **'[Нужен перевод]'**
   String get reviewListenSelf;
 
   /// No description provided for @reviewListenReciter.
   ///
   /// In en, this message translates to:
-  /// **'Listen to the reciter'**
+  /// **'[Нужен перевод]'**
   String get reviewListenReciter;
 
   /// No description provided for @reviewDispute.
   ///
   /// In en, this message translates to:
-  /// **'I disagree'**
+  /// **'[Нужен перевод]'**
   String get reviewDispute;
 
   /// No description provided for @reviewPractice.
   ///
   /// In en, this message translates to:
-  /// **'Practise this place'**
+  /// **'[Нужен перевод]'**
   String get reviewPractice;
 
   /// No description provided for @reviewNext.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
+  /// **'[Нужен перевод]'**
   String get reviewNext;
 
   /// No description provided for @reviewAudioSoon.
   ///
   /// In en, this message translates to:
-  /// **'Your recording and the reciter come in the next version'**
+  /// **'[Нужен перевод]'**
   String get reviewAudioSoon;
 
   /// No description provided for @reviewNoEvents.
   ///
   /// In en, this message translates to:
-  /// **'No events'**
+  /// **'[Нужен перевод]'**
   String get reviewNoEvents;
 
   /// No description provided for @readOpenSettings.
@@ -1167,13 +1167,13 @@ abstract class AppLocalizations {
   /// No description provided for @reviewShare.
   ///
   /// In en, this message translates to:
-  /// **'Share the result'**
+  /// **'[Нужен перевод]'**
   String get reviewShare;
 
   /// No description provided for @reviewShareText.
   ///
   /// In en, this message translates to:
-  /// **'Surah {surah}, ayahs {from}–{to}: on my own {independent}, with hints {hints}, mistakes {errors}, could not check {unverified}.'**
+  /// **'[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}'**
   String reviewShareText(
     int surah,
     int from,
@@ -1201,6 +1201,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get readPausedBackground;
+
+  /// No description provided for @reviewListenNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get reviewListenNotHere;
 }
 
 class _AppLocalizationsDelegate

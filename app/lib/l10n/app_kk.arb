@@ -181,5 +181,6 @@
   "reviewShareText": "[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}",
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
-  "readPausedBackground": "[Нужен перевод]"
+  "readPausedBackground": "[Нужен перевод]",
+  "reviewListenNotHere": "[Нужен перевод]"
 }

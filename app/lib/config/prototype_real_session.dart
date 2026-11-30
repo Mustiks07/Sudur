@@ -178,7 +178,9 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   }
 
   /// Keeps the audio around [event] in memory (ЗВ-02): at once with what
-  /// has been heard, and again once the padding after it was recorded.
+  /// has been recorded, and again once the padding after it was recorded.
+  /// The capture adds the padding itself, once (review F34.3); a later try
+  /// that fails (the reading ended) keeps the earlier snippet.
   void _keepSnippet(CheckEvent event) {
     void keep() {
       final capture = _capture;
@@ -186,10 +188,8 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
       unawaited(
         capture.retainReviewSnippet(
           eventId: event.eventId,
-          startMs: event.audioStartMs > _snippetPadMs
-              ? event.audioStartMs - _snippetPadMs
-              : 0,
-          endMs: event.audioEndMs + _snippetPadMs,
+          startMs: event.audioStartMs,
+          endMs: event.audioEndMs,
         ),
       );
     }

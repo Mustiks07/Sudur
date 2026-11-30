@@ -252,14 +252,51 @@ final class ReadViewModel extends ChangeNotifier {
     );
   }
 
-  /// No confirmed mistakes: «Прочитано чисто» (13.4).
-  bool get clean => !_checks.values.any(
-    (c) => _isMistake(c.kind) && c.state == CheckState.confirmed,
-  );
+  /// «Прочитано чисто» (13.4) only for a reading that was checked: every
+  /// word read (with a hint or a correction at most), none skipped, none
+  /// that could not be checked, the sound good enough, and no confirmed
+  /// mistake. Silence is never clean (review F34.2).
+  bool get clean {
+    final result = _result;
+    if (result == null || !_audioSuitable || result.words.isEmpty) {
+      return false;
+    }
+    final allChecked = result.words.every(
+      (w) => switch (w.outcome) {
+        SessionWordOutcome.read ||
+        SessionWordOutcome.readWithHint ||
+        SessionWordOutcome.corrected => true,
+        _ => false,
+      },
+    );
+    return allChecked &&
+        result.unlocked.isEmpty &&
+        !_checks.values.any(
+          (c) => _isMistake(c.kind) && c.state == CheckState.confirmed,
+        );
+  }
+
+  /// Clean and with no hint: a step of learning or an exercise is passed.
+  bool get cleanWithoutHints =>
+      clean &&
+      !_hints.values.any((n) => n > 0) &&
+      !(_result?.words.any(
+            (w) => w.outcome == SessionWordOutcome.readWithHint,
+          ) ??
+          true);
+
+  var _audioSuitable = false;
 
   /// Whether the reader's own audio of [eventId] is kept (ЗВ-02).
   bool canListenToSelf(String eventId) =>
-      _session?.reviewSnippet(eventId) != null;
+      _device.playsFromMemory && _session?.reviewSnippet(eventId) != null;
+
+  /// «Послушать себя» cannot play from memory on this phone.
+  bool get listeningUnavailableHere => !_device.playsFromMemory;
+
+  /// Stops playing the reader's own audio, e.g. before an exercise starts
+  /// listening again (ЗВ-09: playback and capture never overlap).
+  Future<void> stopListening() => _device.stopPlaying();
 
   /// «Послушать себя»: plays the kept audio of [eventId] from memory.
   Future<void> listenToSelf(String eventId) async {
@@ -595,6 +632,7 @@ final class ReadViewModel extends ChangeNotifier {
     final event = await finished.future;
     final passage = _passage;
     if (event == null || passage == null || _disposed) return;
+    _audioSuitable = event.audioWasSuitable;
     final result = ReadingResult(
       stepId: _stepId,
       from: passage.from,

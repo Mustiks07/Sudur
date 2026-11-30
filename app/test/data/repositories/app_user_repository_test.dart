@@ -722,6 +722,49 @@ void main() {
     expect(_value(await repository.recoverInterruptedReading()), isFalse);
   });
 
+  test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rating, isNull);
+    expect(attempt.outcome, AttemptOutcome.disputed);
+  });
+
+  test(
+    'REVIEW R33 recognized text must not enter persistent storage',
+    () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final saved = _value(
+        await repository.recordReading(
+          reading(step, checks: [confirmed(step.from!)]),
+        ),
+      );
+      final events = _value(
+        await storage.checkEvents.listForSession(saved.sessionId),
+      );
+      expect(
+        events.single.heardText,
+        isEmpty,
+        reason: 'Keep recognized text only in the live review, not SQLite/export/backup.',
+      );
+    },
+  );
+
   test('a clean check of a known passage moves its unit to recent', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps

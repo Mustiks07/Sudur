@@ -791,12 +791,17 @@ final class _ReviewEvent extends StatelessWidget {
           spacing: AppSpacing.small,
           alignment: WrapAlignment.center,
           children: [
-            OutlinedButton(
-              key: ValueKey('review-listen-${check.eventId}'),
-              onPressed: viewModel.canListenToSelf(check.eventId)
-                  ? () => viewModel.listenToSelf(check.eventId)
-                  : null,
-              child: Text(l10n.reviewListenSelf),
+            Tooltip(
+              message: viewModel.listeningUnavailableHere
+                  ? l10n.reviewListenNotHere
+                  : '',
+              child: OutlinedButton(
+                key: ValueKey('review-listen-${check.eventId}'),
+                onPressed: viewModel.canListenToSelf(check.eventId)
+                    ? () => viewModel.listenToSelf(check.eventId)
+                    : null,
+                child: Text(l10n.reviewListenSelf),
+              ),
             ),
             Tooltip(
               message: l10n.reviewAudioSoon,
@@ -813,8 +818,12 @@ final class _ReviewEvent extends StatelessWidget {
               ),
             OutlinedButton(
               key: ValueKey('review-practice-${check.eventId}'),
-              // The exercise screen comes with Q10.
-              onPressed: () => GoRouter.of(context).push('/soon'),
+              // The exercise screen comes with Q10. Own audio stops first:
+              // playback and listening never overlap (ЗВ-09).
+              onPressed: () async {
+                await viewModel.stopListening();
+                if (context.mounted) await GoRouter.of(context).push('/soon');
+              },
               child: Text(l10n.reviewPractice),
             ),
           ],

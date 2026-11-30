@@ -479,103 +479,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readSaving => '[Нужен перевод]';
 
   @override
-  String get reviewTitle => 'Review';
+  String get reviewTitle => '[Нужен перевод]';
 
   @override
-  String get reviewClean => 'Read cleanly';
+  String get reviewClean => '[Нужен перевод]';
 
   @override
   String reviewIndependent(int count) {
-    return 'On your own: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String reviewWithHints(int count) {
-    return 'With hints: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String reviewErrors(int count) {
-    return 'Mistakes: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
   String reviewUnverified(int count) {
-    return 'Could not check: $count';
+    return '[Нужен перевод] $count';
   }
 
   @override
-  String get reviewFilterAll => 'All';
+  String get reviewFilterAll => '[Нужен перевод]';
 
   @override
-  String get reviewFilterErrors => 'Mistakes';
+  String get reviewFilterErrors => '[Нужен перевод]';
 
   @override
-  String get reviewFilterCorrections => 'Corrections';
+  String get reviewFilterCorrections => '[Нужен перевод]';
 
   @override
-  String get reviewFilterUnverified => 'Not heard';
+  String get reviewFilterUnverified => '[Нужен перевод]';
 
   @override
-  String get reviewKindOmission => 'word skipped';
+  String get reviewKindOmission => '[Нужен перевод]';
 
   @override
-  String get reviewKindSubstitution => 'another word';
+  String get reviewKindSubstitution => '[Нужен перевод]';
 
   @override
-  String get reviewKindInsertion => 'extra word';
+  String get reviewKindInsertion => '[Нужен перевод]';
 
   @override
-  String get reviewKindJump => 'moved to a similar ayah';
+  String get reviewKindJump => '[Нужен перевод]';
 
   @override
-  String get reviewKindRepetition => 'repetition';
+  String get reviewKindRepetition => '[Нужен перевод]';
 
   @override
-  String get reviewKindHesitation => 'hesitation';
+  String get reviewKindHesitation => '[Нужен перевод]';
 
   @override
-  String get reviewStatePreliminary => 'preliminary';
+  String get reviewStatePreliminary => '[Нужен перевод]';
 
   @override
-  String get reviewStateConfirmed => 'confirmed';
+  String get reviewStateConfirmed => '[Нужен перевод]';
 
   @override
-  String get reviewStateCorrected => 'corrected';
+  String get reviewStateCorrected => '[Нужен перевод]';
 
   @override
-  String get reviewStateUnverified => 'could not check';
+  String get reviewStateUnverified => '[Нужен перевод]';
 
   @override
-  String get reviewStateDisputed => 'disputed';
+  String get reviewStateDisputed => '[Нужен перевод]';
 
   @override
-  String get reviewListenSelf => 'Listen to myself';
+  String get reviewListenSelf => '[Нужен перевод]';
 
   @override
-  String get reviewListenReciter => 'Listen to the reciter';
+  String get reviewListenReciter => '[Нужен перевод]';
 
   @override
-  String get reviewDispute => 'I disagree';
+  String get reviewDispute => '[Нужен перевод]';
 
   @override
-  String get reviewPractice => 'Practise this place';
+  String get reviewPractice => '[Нужен перевод]';
 
   @override
-  String get reviewNext => 'Next';
+  String get reviewNext => '[Нужен перевод]';
 
   @override
-  String get reviewAudioSoon =>
-      'Your recording and the reciter come in the next version';
+  String get reviewAudioSoon => '[Нужен перевод]';
 
   @override
-  String get reviewNoEvents => 'No events';
+  String get reviewNoEvents => '[Нужен перевод]';
 
   @override
   String get readOpenSettings => '[Нужен перевод]';
 
   @override
-  String get reviewShare => 'Share the result';
+  String get reviewShare => '[Нужен перевод]';
 
   @override
   String reviewShareText(
@@ -587,7 +586,7 @@ class AppLocalizationsEn extends AppLocalizations {
     int errors,
     int unverified,
   ) {
-    return 'Surah $surah, ayahs $from–$to: on my own $independent, with hints $hints, mistakes $errors, could not check $unverified.';
+    return '[Нужен перевод] $surah $from $to $independent $hints $errors $unverified';
   }
 
   @override
@@ -598,4 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String get reviewListenNotHere => '[Нужен перевод]';
 }
