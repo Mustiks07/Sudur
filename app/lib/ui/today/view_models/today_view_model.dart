@@ -23,6 +23,10 @@ final class TodayViewModel extends ChangeNotifier {
   bool showSkeleton = false;
   String? error;
 
+  /// What failed last; its technical reason is shown in the development
+  /// build.
+  Object? failure;
+
   Future<void> initialize() => reload();
 
   /// Loads the plan; storage guarantees it stays unchanged for the date.
@@ -82,7 +86,7 @@ final class TodayViewModel extends ChangeNotifier {
         data = value;
         error = null;
       case Error(:final error):
-        this.error = error.toString();
+        this.error = (failure = error).toString();
     }
   }
 
