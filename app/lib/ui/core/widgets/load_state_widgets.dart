@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sudur/config/app_config.dart';
+import 'package:sudur/data/models/failure_reason.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/core/theme/app_tokens.dart';
 
@@ -28,10 +31,14 @@ class AppSkeleton extends StatelessWidget {
 /// Recoverable, human-readable load error.
 class AppErrorState extends StatelessWidget {
   /// Creates an error state.
-  const AppErrorState({required this.onRetry, super.key});
+  const AppErrorState({required this.onRetry, this.failure, super.key});
 
   /// Retry callback.
   final VoidCallback onRetry;
+
+  /// What failed; its technical reason is shown in the development build
+  /// only (type and safe message, no personal data).
+  final Object? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +52,16 @@ class AppErrorState extends StatelessWidget {
             const Icon(Icons.error_outline, size: 40),
             const SizedBox(height: AppSpacing.medium),
             Text(l10n.loadError, textAlign: TextAlign.center),
+            if (failure case final failure?
+                when context.read<AppConfig>() == AppConfig.dev) ...[
+              const SizedBox(height: AppSpacing.small),
+              SelectableText(
+                technicalReason(failure),
+                key: const ValueKey('error-technical-reason'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: AppSpacing.medium),
             FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
             TextButton(onPressed: () {}, child: Text(l10n.reportProblem)),
