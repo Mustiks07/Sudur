@@ -122,6 +122,10 @@ final class UserDataArchiveService {
           );
         }
 
+        // Links between rows are checked before anything is replaced: a
+        // row that points at nothing would vanish from its owner.
+        _checkReferences(decoded);
+
         await _database.transaction(() async {
           for (final table in _tables.reversed) {
             await _database.customStatement('DELETE FROM "${table.name}"');
@@ -134,6 +138,48 @@ final class UserDataArchiveService {
           }
         });
       });
+
+  /// Every link of [decoded] leads to a row of the archive, and every word
+  /// range is in order; otherwise the archive is refused as a whole.
+  void _checkReferences(Map<_TableSpec, List<Map<String, Object?>>> decoded) {
+    List<Map<String, Object?>> rows(String table) =>
+        decoded.entries.firstWhere((e) => e.key.name == table).value;
+    Set<Object?> keys(String table, String column) =>
+        {for (final row in rows(table)) row[column]};
+    for (final table in decoded.keys) {
+      final primary = _primaryKeys[table.name];
+      if (primary == null) continue;
+      final seen = <String>{};
+      for (final row in rows(table.name)) {
+        final key = [for (final column in primary) row[column]].join('\u0000');
+        if (!seen.add(key)) {
+          throw FormatException('Duplicate row in ${table.name}.json.');
+        }
+      }
+    }
+    for (final (table, column, target, nullable) in _references) {
+      final targets = keys(target, 'id');
+      for (final row in rows(table)) {
+        final value = row[column];
+        if (value == null && nullable) continue;
+        if (!targets.contains(value)) {
+          throw FormatException(
+            '$table.json: $column points at no $target row.',
+          );
+        }
+      }
+    }
+    for (final table in const ['unit', 'session']) {
+      for (final row in rows(table)) {
+        final from = row['from_word_index'];
+        final to = row['to_word_index'];
+        if ((from == null) != (to == null) ||
+            (from is int && to is int && (from < 1 || to < from))) {
+          throw FormatException('$table.json: a word range is out of order.');
+        }
+      }
+    }
+  }
 
   Future<void> _insertRow(
     _TableSpec table,
@@ -594,3 +640,38 @@ const _tables = <_TableSpec>[
     _ColumnSpec('created_at', _int),
   ]),
 ];
+
+/// Links between table rows: (table, column, target table, may be null).
+/// The target column is always `id`.
+const List<(String, String, String, bool)> _references = [
+  ('unit', 'profile_id', 'profile', false),
+  ('unit', 'parent_unit_id', 'unit', true),
+  ('unit_state', 'unit_id', 'unit', false),
+  ('session', 'profile_id', 'profile', false),
+  ('attempt', 'unit_id', 'unit', false),
+  ('attempt', 'session_id', 'session', false),
+  ('check_event', 'session_id', 'session', false),
+  ('saved_recording', 'session_id', 'session', false),
+  ('upload_queue', 'session_id', 'session', false),
+];
+
+/// Primary keys of the tables, as in the database schema.
+const Map<String, List<String>> _primaryKeys = {
+  'profile': ['id'],
+  'unit': ['id'],
+  'unit_state': ['unit_id'],
+  'attempt': ['id'],
+  'check_event': ['id'],
+  'session': ['id'],
+  'daily_plan': ['date'],
+  'lesson_progress': ['lesson_id'],
+  'setting': ['key'],
+  'download': ['package_id'],
+  'search_key_cache': ['normalizer_id', 'word_index'],
+  'ngram_cache': ['normalizer_id', 'ngram'],
+  'saved_recording': ['id'],
+  'upload_queue': ['id'],
+  'entitlement_cache': ['id'],
+  'free_usage': ['date'],
+  'outbox': ['id'],
+};

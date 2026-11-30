@@ -37,6 +37,66 @@ void main() {
 
   tearDown(() => storage.close());
 
+  test('REVIEW R28 corrupted v1 relationships must be rejected atomically',
+      () async {
+    await _seedEveryRepository(storage);
+    final before = unwrap(await storage.units.listForProfile(profileId));
+    final corrupt = _rewrite(unwrap(await storage.exportData()), {
+      'manifest.json': <String, Object?>{
+        'format': 'sudur-user-data',
+        'schemaVersion': 1,
+      },
+      'unit.json': (Object? rows) => <Object?>[
+            for (final row in rows! as List<Object?>)
+              <String, Object?>{
+                ...row! as Map<String, Object?>,
+                'profile_id': '11111111-1111-4111-8111-111111111111',
+              },
+          ],
+    });
+    final result = await storage.importData(corrupt);
+    expect(result, isA<Error<void>>());
+    expect(unwrap(await storage.units.listForProfile(profileId)), before);
+  });
+
+  for (final (name, change) in <(String, Object? Function(Object?))>[
+    (
+      'a session of no profile',
+      (rows) => [
+            for (final row in rows! as List<Object?>)
+              {...row! as Map<String, Object?>, 'profile_id': _strangerId},
+          ],
+    ),
+    (
+      'a unit under a parent that is not there',
+      (rows) => [
+            for (final row in rows! as List<Object?>)
+              {...row! as Map<String, Object?>, 'parent_unit_id': _strangerId},
+          ],
+    ),
+    (
+      'a word range out of order',
+      (rows) => [
+            for (final row in rows! as List<Object?>)
+              {
+                ...row! as Map<String, Object?>,
+                'from_word_index': 9,
+                'to_word_index': 3,
+              },
+          ],
+    ),
+  ]) {
+    test('an archive with $name is refused and nothing is replaced', () async {
+      await _seedEveryRepository(storage);
+      final before = unwrap(await storage.units.listForProfile(profileId));
+      final table = name.startsWith('a session') ? 'session.json' : 'unit.json';
+      final corrupt =
+          _rewrite(unwrap(await storage.exportData()), {table: change});
+      expect(await storage.importData(corrupt), isA<Error<void>>());
+      expect(unwrap(await storage.units.listForProfile(profileId)), before);
+    });
+  }
+
   test('export, erase and import restores user data from every table file',
       () async {
     await _seedEveryRepository(storage);
@@ -395,3 +455,5 @@ Future<void> _expectEveryRepositoryHasOne(StorageService storage) async {
   expect(unwrap(await storage.freeUsage.get('2026-11-17')), isNotNull);
   expect(unwrap(await storage.outbox.list()), hasLength(1));
 }
+
+const _strangerId = '22222222-2222-4222-8222-222222222222';
