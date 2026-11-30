@@ -24,7 +24,10 @@ class MoreScreen extends StatelessWidget {
     if (viewModel.loading && viewModel.settings == null)
       return const AppSkeleton();
     if (viewModel.error != null && viewModel.settings == null) {
-      return AppErrorState(onRetry: viewModel.initialize);
+      return AppErrorState(
+        onRetry: viewModel.initialize,
+        failure: viewModel.failure,
+      );
     }
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),

@@ -23,7 +23,10 @@ class TodayScreen extends StatelessWidget {
       return viewModel.showSkeleton ? const AppSkeleton() : const SizedBox();
     }
     if (viewModel.error != null || viewModel.data == null) {
-      return AppErrorState(onRetry: viewModel.reload);
+      return AppErrorState(
+        onRetry: viewModel.reload,
+        failure: viewModel.failure,
+      );
     }
     final data = viewModel.data!;
     final l10n = AppLocalizations.of(context);
