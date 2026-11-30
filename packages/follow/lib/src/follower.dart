@@ -71,7 +71,8 @@ final class Follower {
         text: token.text,
         key: token.key,
         segmentId: result.segmentId,
-        atMs: result.audioEndMs,
+        // The word's own time when the model gives it (review AUD-04).
+        atMs: token.atMs ?? result.audioEndMs,
       );
       _heard.add(heard);
       _onWord(heard, out);

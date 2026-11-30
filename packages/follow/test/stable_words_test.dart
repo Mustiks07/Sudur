@@ -95,4 +95,94 @@ void main() {
     ]);
     expect(r.first, isA<RecognitionResult>());
   });
+
+  group(
+      'QA1: a later result revises taken words without losing or doubling '
+      'them (AUD-02)', () {
+    List<String> all(List<List<String>> partials, List<String> last) => [
+          for (final r in (RecognitionScript()
+                ..segmentWithPartials(partials, last))
+              .results)
+            ...texts(stable.accept(r)),
+        ];
+
+    test('replacement at the start of a partial', () {
+      expect(
+        all([
+          ['x', 'b'],
+          ['x', 'b'],
+        ], [
+          'a',
+          'b',
+        ]),
+        ['x', 'b', 'a'],
+      );
+    });
+
+    test('a deleted word is not taken twice', () {
+      expect(
+        all([
+          ['a', 'x', 'b'],
+          ['a', 'x', 'b'],
+        ], [
+          'a',
+          'b',
+        ]),
+        ['a', 'x', 'b'],
+      );
+    });
+
+    test('an inserted word at the start is taken', () {
+      expect(
+        all([
+          ['b', 'c'],
+          ['b', 'c'],
+        ], [
+          'a',
+          'b',
+          'c',
+        ]),
+        ['b', 'c', 'a'],
+      );
+    });
+
+    test('the same word read again is a new word', () {
+      expect(
+        all([
+          ['a', 'a'],
+          ['a', 'a'],
+        ], [
+          'a',
+          'a',
+          'a',
+        ]),
+        ['a', 'a', 'a'],
+      );
+    });
+  });
+
+  test(
+      'QA1: word times come from the tokens; without them none is guessed '
+      '(AUD-04)', () {
+    final timed = stable.tokenize(
+      'a b',
+      tokens: const [
+        AsrToken(text: 'a', startMs: 100),
+        AsrToken(text: 'b', startMs: 600),
+      ],
+    );
+    expect([for (final t in timed) t.atMs], [100, 600]);
+    final chars = stable.tokenize(
+      'ab cd',
+      tokens: const [
+        AsrToken(text: 'a', startMs: 100),
+        AsrToken(text: 'b', startMs: 200),
+        AsrToken(text: ' ', startMs: 300),
+        AsrToken(text: 'c', startMs: 400),
+        AsrToken(text: 'd', startMs: 500),
+      ],
+    );
+    expect([for (final t in chars) t.atMs], [100, 400]);
+    expect([for (final t in stable.tokenize('a b')) t.atMs], [null, null]);
+  });
 }
