@@ -437,15 +437,20 @@ final class _TextView extends StatelessWidget {
                       style: theme.textTheme.headlineSmall,
                     )
                   else
-                    Text(
-                      word.text,
-                      key: ValueKey('read-word-${word.key}'),
-                      textDirection: TextDirection.rtl,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: _colorOf(theme.colorScheme, states[word.key]),
-                        decoration: states[word.key] == MushafWordState.current
-                            ? TextDecoration.underline
-                            : null,
+                    // A hidden word stays hidden from a screen reader too.
+                    ExcludeSemantics(
+                      excluding: states[word.key] == MushafWordState.hidden,
+                      child: Text(
+                        word.text,
+                        key: ValueKey('read-word-${word.key}'),
+                        textDirection: TextDirection.rtl,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: _colorOf(theme.colorScheme, states[word.key]),
+                          decoration:
+                              states[word.key] == MushafWordState.current
+                              ? TextDecoration.underline
+                              : null,
+                        ),
                       ),
                     ),
                 Text(

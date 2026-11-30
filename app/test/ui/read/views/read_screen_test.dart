@@ -68,6 +68,22 @@ void main() {
     expect(find.byKey(const ValueKey('read-mode')), findsOneWidget);
   });
 
+  testWidgets('AUD-13: the reader reaching a hidden word neither shows it '
+      'nor reads it out to a screen reader', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final viewModel = await pump(tester);
+    await viewModel.start();
+    sessions.session.emit(at(w2));
+    await tester.pump();
+    final hidden = tester.widget<Text>(find.text('test-2'));
+    expect(hidden.style?.color, Colors.transparent);
+    expect(find.bySemanticsLabel(RegExp('test-2')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('test-1')), findsWidgets);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+    viewModel.dispose();
+  });
+
   testWidgets('modelMissing offers download and reading without voice', (
     tester,
   ) async {

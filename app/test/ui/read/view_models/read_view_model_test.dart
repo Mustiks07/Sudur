@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/config/prototype_real_session.dart';
+import 'package:sudur/data/services/prototype_session.dart';
 import 'package:sudur/ui/read/view_models/read_view_model.dart';
 
 import '../../../test_helpers/fake_app_user_repository.dart';
@@ -142,6 +143,27 @@ void main() {
     );
     await finishing;
     expect(user.checkpoint, isNull);
+  });
+
+  test('AUD-14: «слышу» only while speech is picked out, not for a good '
+      'level alone', () async {
+    await viewModel.start();
+    sessions.session.emit(
+      const SignalQuality(
+        sessionId: 's',
+        atMs: 10,
+        level: SignalQualityLevel.ok,
+      ),
+    );
+    expect(viewModel.sound, SoundIndicator.silence);
+    sessions.session.emitDiagnostic(
+      const PrototypeSessionDiagnostic(PrototypeDiagnosticKind.segmentOpened),
+    );
+    expect(viewModel.sound, SoundIndicator.hearing);
+    sessions.session.emitDiagnostic(
+      const PrototypeSessionDiagnostic(PrototypeDiagnosticKind.segmentClosed),
+    );
+    expect(viewModel.sound, SoundIndicator.silence);
   });
 
   test(
