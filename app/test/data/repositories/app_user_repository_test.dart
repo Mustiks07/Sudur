@@ -705,9 +705,37 @@ void main() {
         File('/tmp/sudur-e01-test/diagnostics/sudur-diagnostics.json')
             .readAsStringSync(),
       ) as Map<String, Object?>;
-      expect(bare.keys, unorderedEquals(['format', 'kind', 'createdAt']));
+      expect(bare.keys, unorderedEquals(['format', 'kind', 'createdAt', 'os']));
     },
   );
+
+  test('a report from an error screen carries its technical reason, also '
+      'when the database cannot be read', () async {
+    final broken = StorageAppUserRepository(
+      storage: AppStorageService.opening(
+        () async => throw StateError('libsqlite3.so not found'),
+      ),
+      files: const AppFileService(_FakePlatform()),
+      modelInstaller: PrototypeAssetInstaller(const _FakePlatform()),
+      canon: canon,
+      planner: AppPlannerService(clock: clock, random: Random(1)),
+      clock: clock,
+      createId: () => 'id',
+      config: const E01Config(),
+    );
+    _value(
+      await broken.reportProblem(
+        withDiagnostics: true,
+        failure: 'ArgumentError: libsqlite3.so not found',
+      ),
+    );
+    final data = jsonDecode(
+      File('/tmp/sudur-e01-test/diagnostics/sudur-diagnostics.json')
+          .readAsStringSync(),
+    ) as Map<String, Object?>;
+    expect(data['failure'], 'ArgumentError: libsqlite3.so not found');
+    expect(data['storageError'], contains('libsqlite3.so'));
+  });
 
   test('11.8: reminders are scheduled for the next days in the interface '
       'language, and none today once today is done', () async {

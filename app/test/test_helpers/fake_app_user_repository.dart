@@ -123,10 +123,17 @@ final class FakeAppUserRepository implements AppUserRepository {
   final List<bool> reports = [];
 
   @override
-  Future<Result<void>> reportProblem({required bool withDiagnostics}) async {
+  Future<Result<void>> reportProblem({
+    required bool withDiagnostics,
+    String? failure,
+  }) async {
     reports.add(withDiagnostics);
+    reportedFailures.add(failure);
     return const Result.ok(null);
   }
+
+  /// Technical reasons sent with the reports, in order.
+  final List<String?> reportedFailures = [];
 
   /// Reminder times.
   List<int> reminders = const [];
