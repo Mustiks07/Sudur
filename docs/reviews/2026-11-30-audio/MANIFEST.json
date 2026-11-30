@@ -1,0 +1,37 @@
+{
+  "auditDate": "2026-11-30",
+  "repository": "Mustiks07/Sudur",
+  "reviewedCommit": "c7a8b5b8d25abb80b6e3021bdb76584203805df0",
+  "baseOriginalRecordings": 219,
+  "additionalDonorRecordings": 21,
+  "baseReferenceWords": 939,
+  "reciters": 3,
+  "surahs": [
+    78,
+    87,
+    97,
+    112,
+    113
+  ],
+  "derivedCasesPerModel": 190,
+  "pinnedModels": [
+    "Abdou/quran-asr-small@0c2744b9d70aaf45ba574c30c5d318c575258e66",
+    "Abdou/quran-asr-tiny@a291b33fd5a31cc4f212363ee1ba2d56d9710b49"
+  ],
+  "regressionTestsExpectedToFail": 8,
+  "dataExcluded": [
+    "audio recordings",
+    "model binaries",
+    "raw recognized strings"
+  ],
+  "limitations": [
+    "No physical phone or microphone measurement",
+    "No live RU/KK/UZ learner cohort",
+    "No independently annotated word ends",
+    "No continuous 20-minute phone run",
+    "EveryAyah training overlap not ruled out",
+    "Synthetic edits based on model token times, with sham and isolated-donor controls"
+  ],
+  "remoteWrites": false,
+  "releaseModeSupportedByMeasuredResults": "Г"
+}
