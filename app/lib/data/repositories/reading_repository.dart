@@ -18,9 +18,12 @@ abstract interface class ReadingRepository {
   /// Prepares [from]–[to]: the text from the canon, the mushaf pages when
   /// the passage has layout, and the voice session when the model is
   /// downloaded. Downloads the text if needed, never the model.
+  /// With [voice] off only the text is prepared: a self-check works
+  /// whatever state the model files are in (review F35.2, СП-03).
   Future<Result<ReadingPassage>> prepare({
     required WordKey from,
     required WordKey to,
+    bool voice = true,
   });
 
   /// Downloads the model, the VAD model and the prototype pages.
@@ -50,6 +53,7 @@ final class LocalReadingRepository implements ReadingRepository {
   Future<Result<ReadingPassage>> prepare({
     required WordKey from,
     required WordKey to,
+    bool voice = true,
   }) async {
     try {
       final canon = await _installer.installCanon(onProgress: (_) {});
@@ -57,9 +61,9 @@ final class LocalReadingRepository implements ReadingRepository {
       final text = await Isolate.run(() => readPassageText(textJson, from, to));
       final installed = await _installer.installedFiles();
       final pages = await _layout(installed, text.words);
-      final model = installed.modelDirectory;
-      final vad = installed.vadModelPath;
-      final voice = model != null && vad != null;
+      final model = voice ? installed.modelDirectory : null;
+      final vad = voice ? installed.vadModelPath : null;
+      final withVoice = model != null && vad != null;
       return Result.ok(
         ReadingPassage(
           from: from,
@@ -67,7 +71,7 @@ final class LocalReadingRepository implements ReadingRepository {
           ayahs: text.ayahs,
           pages: pages?.pages,
           fontFamilies: pages?.fontFamilies ?? const {},
-          session: voice
+          session: withVoice
               ? PrototypeSessionConfiguration(
                   words: text.words,
                   contentJson: textJson,
@@ -80,7 +84,7 @@ final class LocalReadingRepository implements ReadingRepository {
                   rulesVersion: readingRulesVersion,
                 )
               : null,
-          limits: voice ? await _limits(model) : null,
+          limits: withVoice ? await _limits(model) : null,
         ),
       );
     } on Exception catch (error) {

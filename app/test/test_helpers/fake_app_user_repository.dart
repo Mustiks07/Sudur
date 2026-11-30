@@ -147,9 +147,15 @@ final class FakeAppUserRepository implements AppUserRepository {
 
   @override
   Future<Result<void>> recordSelfCheck(SelfCheckResult result) async {
+    if (selfCheckFails) {
+      return const Result.error(FormatException('storage failed'));
+    }
     selfChecks.add(result);
     return const Result.ok(null);
   }
+
+  /// Makes [recordSelfCheck] fail, like a storage error.
+  bool selfCheckFails = false;
 
   /// Events disputed through [disputeCheck], with their unit.
   final List<(String, String?)> disputed = [];

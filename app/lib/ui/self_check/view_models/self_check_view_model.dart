@@ -19,6 +19,9 @@ enum SelfCheckStep {
   /// The text is open: «Как получилось?».
   rate,
 
+  /// The answer is being written; the buttons wait (review F35.1).
+  saving,
+
   /// Written.
   done,
 
@@ -52,6 +55,10 @@ final class SelfCheckViewModel extends ChangeNotifier {
   ReadingPassage? get passage => _passage;
   ReadingPassage? _passage;
 
+  /// The last answer could not be written; it may be given again.
+  bool get failed => _failed;
+  var _failed = false;
+
   /// Prepares [from]–[to]; [stepId] is the step of “Today”.
   Future<void> open({
     required WordKey from,
@@ -61,7 +68,8 @@ final class SelfCheckViewModel extends ChangeNotifier {
     _stepId = stepId;
     _step = SelfCheckStep.preparing;
     notifyListeners();
-    switch (await _reading.prepare(from: from, to: to)) {
+    // Only the text: no model is needed to check oneself (СП-03).
+    switch (await _reading.prepare(from: from, to: to, voice: false)) {
       case Ok(:final value):
         _passage = value;
         _startedAt = _now();
@@ -83,7 +91,11 @@ final class SelfCheckViewModel extends ChangeNotifier {
   Future<void> rate(SelfCheckAnswer answer) async {
     final passage = _passage;
     if (_step != SelfCheckStep.rate || passage == null) return;
-    final startedAt = _startedAt ?? _now();
+    // Before the await: a second tap finds the answer already on its way.
+    _step = SelfCheckStep.saving;
+    _failed = false;
+    notifyListeners();
+    final startedAt = _startedAt ??= _now();
     final written = await _user.recordSelfCheck(
       SelfCheckResult(
         stepId: _stepId,
@@ -94,7 +106,10 @@ final class SelfCheckViewModel extends ChangeNotifier {
         duration: _now().difference(startedAt),
       ),
     );
-    _step = written is Ok<void> ? SelfCheckStep.done : SelfCheckStep.error;
+    // A failed write may be tried again: the same answer of the same
+    // self-check is written once (the repository knows it by its start).
+    _failed = written is! Ok<void>;
+    _step = _failed ? SelfCheckStep.rate : SelfCheckStep.done;
     notifyListeners();
   }
 }

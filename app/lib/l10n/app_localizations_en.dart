@@ -571,27 +571,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewNoEvents => '[Нужен перевод]';
 
   @override
-  String get selfTitle => 'Self-check';
+  String get selfTitle => '[Нужен перевод]';
 
   @override
   String selfPrompt(int surah, int from, int to) {
-    return 'Read surah $surah, ayahs $from–$to to yourself';
+    return '[Нужен перевод] $surah $from $to';
   }
 
   @override
-  String get selfDone => 'Done';
+  String get selfDone => '[Нужен перевод]';
 
   @override
-  String get selfHowWasIt => 'How did it go?';
+  String get selfHowWasIt => '[Нужен перевод]';
 
   @override
-  String get selfRemembered => 'Remembered';
+  String get selfRemembered => '[Нужен перевод]';
 
   @override
-  String get selfDifficulty => 'With difficulty';
+  String get selfDifficulty => '[Нужен перевод]';
 
   @override
-  String get selfForgot => 'Did not remember';
+  String get selfForgot => '[Нужен перевод]';
 
   @override
   String get readOpenSettings => '[Нужен перевод]';
@@ -623,4 +623,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewListenNotHere => '[Нужен перевод]';
+
+  @override
+  String get selfSaveFailed => '[Нужен перевод]';
 }

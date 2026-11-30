@@ -54,11 +54,21 @@ final class FakeReadingRepository implements ReadingRepository {
   bool voice;
   int downloads = 0;
 
+  /// The model counts as installed but its files are damaged: preparing
+  /// with voice fails, the text alone still works.
+  bool brokenVoice = false;
+
   @override
   Future<Result<ReadingPassage>> prepare({
     required WordKey from,
     required WordKey to,
-  }) async => Result.ok(testPassage(voice: voice));
+    bool voice = true,
+  }) async {
+    if (voice && brokenVoice) {
+      return const Result.error(FormatException('normalizer.json broken'));
+    }
+    return Result.ok(testPassage(voice: voice && this.voice));
+  }
 
   @override
   Future<Result<void>> downloadModel({

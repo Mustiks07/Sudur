@@ -839,6 +839,25 @@ void main() {
     expect(state.dueAt, clock.now().millisecondsSinceEpoch);
   });
 
+  test('review F35.1: the same self-check written twice counts once', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final result = SelfCheckResult(
+      from: step.from!,
+      to: step.to!,
+      answer: SelfCheckAnswer.remembered,
+      startedAt: clock.now(),
+      duration: const Duration(seconds: 20),
+    );
+    _value(await repository.recordSelfCheck(result));
+    _value(await repository.recordSelfCheck(result));
+    expect(
+      _value(await storage.attempts.listForUnit(step.unitId!)),
+      hasLength(1),
+    );
+  });
+
   for (final (answer, rating) in [
     (SelfCheckAnswer.remembered, AttemptRating.good),
     (SelfCheckAnswer.withDifficulty, AttemptRating.hard),

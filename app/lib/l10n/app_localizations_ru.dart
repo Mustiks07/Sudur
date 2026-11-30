@@ -637,4 +637,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reviewListenNotHere =>
       'На этом телефоне пока недоступно: звук остаётся только в памяти';
+
+  @override
+  String get selfSaveFailed => 'Не удалось сохранить ответ. Выберите ещё раз.';
 }

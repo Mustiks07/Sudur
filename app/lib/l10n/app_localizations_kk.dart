@@ -623,4 +623,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get reviewListenNotHere => '[Нужен перевод]';
+
+  @override
+  String get selfSaveFailed => '[Нужен перевод]';
 }

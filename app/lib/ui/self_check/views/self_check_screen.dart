@@ -49,7 +49,9 @@ final class _SelfCheckScreenState extends State<SelfCheckScreen> {
         appBar: AppBar(title: Text(l10n.selfTitle)),
         body: SafeArea(
           child: switch (viewModel.step) {
-            SelfCheckStep.preparing || SelfCheckStep.done => const Center(
+            SelfCheckStep.preparing ||
+            SelfCheckStep.saving ||
+            SelfCheckStep.done => const Center(
               child: CircularProgressIndicator(),
             ),
             SelfCheckStep.error => Center(child: Text(l10n.readFailed)),
@@ -85,6 +87,14 @@ final class _SelfCheckScreenState extends State<SelfCheckScreen> {
                       ? PassageTextView(passage: passage, states: const {})
                       : PassagePagesView(passage: passage, states: const {}),
                 ),
+                if (viewModel.failed)
+                  Text(
+                    l10n.selfSaveFailed,
+                    key: const ValueKey('self-save-failed'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 Text(
                   l10n.selfHowWasIt,
                   style: Theme.of(context).textTheme.titleMedium,

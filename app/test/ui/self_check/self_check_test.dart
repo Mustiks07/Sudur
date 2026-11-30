@@ -13,6 +13,41 @@ import '../../test_helpers/fake_app_user_repository.dart';
 import '../read/read_test_helpers.dart';
 
 void main() {
+  test('REVIEW R35 rapid answer taps must save only once', () async {
+    final user = FakeAppUserRepository();
+    final vm = SelfCheckViewModel(reading: FakeReadingRepository(), user: user);
+    await vm.open(from: w1, to: w3, stepId: 'step-1');
+    vm.reveal();
+    await Future.wait([
+      vm.rate(SelfCheckAnswer.remembered),
+      vm.rate(SelfCheckAnswer.forgotten),
+    ]);
+    expect(user.selfChecks, hasLength(1));
+  });
+
+  test('review F35.2: damaged model files do not stop a self-check', () async {
+    final reading = FakeReadingRepository()..brokenVoice = true;
+    final vm = SelfCheckViewModel(
+      reading: reading,
+      user: FakeAppUserRepository(),
+    );
+    await vm.open(from: w1, to: w3);
+    expect(vm.step, SelfCheckStep.recall);
+  });
+
+  test('a failed write keeps the answer step for another try', () async {
+    final user = FakeAppUserRepository()..selfCheckFails = true;
+    final vm = SelfCheckViewModel(reading: FakeReadingRepository(), user: user);
+    await vm.open(from: w1, to: w3);
+    vm.reveal();
+    await vm.rate(SelfCheckAnswer.remembered);
+    expect(vm.step, SelfCheckStep.rate);
+    expect(vm.failed, isTrue);
+    user.selfCheckFails = false;
+    await vm.rate(SelfCheckAnswer.remembered);
+    expect(vm.step, SelfCheckStep.done);
+  });
+
   test('recall, reveal, rate: the answer is written (СП-01)', () async {
     final user = FakeAppUserRepository();
     final viewModel = SelfCheckViewModel(

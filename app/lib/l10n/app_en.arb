@@ -264,13 +264,13 @@
       }
     }
   },
-  "selfTitle": "Self-check",
-  "selfPrompt": "Read surah {surah}, ayahs {from}–{to} to yourself",
-  "selfDone": "Done",
-  "selfHowWasIt": "How did it go?",
-  "selfRemembered": "Remembered",
-  "selfDifficulty": "With difficulty",
-  "selfForgot": "Did not remember",
+  "selfTitle": "[Нужен перевод]",
+  "selfPrompt": "[Нужен перевод] {surah} {from} {to}",
+  "selfDone": "[Нужен перевод]",
+  "selfHowWasIt": "[Нужен перевод]",
+  "selfRemembered": "[Нужен перевод]",
+  "selfDifficulty": "[Нужен перевод]",
+  "selfForgot": "[Нужен перевод]",
   "@selfPrompt": {
     "placeholders": {
       "surah": {
@@ -315,5 +315,6 @@
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
   "readPausedBackground": "[Нужен перевод]",
-  "reviewListenNotHere": "[Нужен перевод]"
+  "reviewListenNotHere": "[Нужен перевод]",
+  "selfSaveFailed": "[Нужен перевод]"
 }
