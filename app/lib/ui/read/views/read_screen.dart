@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,49 @@ final class ReadScreen extends StatefulWidget {
 
 final class _ReadScreenState extends State<ReadScreen> {
   late final ReadViewModel _viewModel = context.read<ReadViewModel>();
+  late final AppLifecycleListener _lifecycle;
+  var _closed = false;
+  var _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel.addListener(_onChange);
+    // A call, another app or a locked screen pauses the reading and keeps
+    // it (ЗВ-05, ЭЧ-07).
+    _lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(_viewModel.appInBackground()),
+    );
+  }
+
+  void _onChange() {
+    // Leaving with «Назад» keeps the partial reading but does not finish
+    // the step; otherwise «Разбор» follows the written result.
+    if (_viewModel.state == ReadState.finished &&
+        _leaving &&
+        !_closed &&
+        mounted) {
+      _closed = true;
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  /// «Назад» while reading: the partial reading is written first (ЭЧ-07).
+  Future<void> _leave() async {
+    _leaving = true;
+    await _viewModel.finish();
+    if (!_closed && mounted) {
+      _closed = true;
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _viewModel.removeListener(_onChange);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,38 +78,47 @@ final class _ReadScreenState extends State<ReadScreen> {
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
         final passage = viewModel.passage;
-        return Scaffold(
-          appBar: AppBar(
-            title: passage == null
-                ? null
-                : Text(
-                    l10n.readTitle(
-                      passage.from.surah,
-                      passage.from.ayah,
-                      passage.to.ayah,
+        final reading =
+            viewModel.state == ReadState.listening ||
+            viewModel.state == ReadState.paused;
+        return PopScope(
+          canPop: !reading,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) unawaited(_leave());
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: passage == null
+                  ? null
+                  : Text(
+                      l10n.readTitle(
+                        passage.from.surah,
+                        passage.from.ayah,
+                        passage.to.ayah,
+                      ),
                     ),
-                  ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.medium),
-                child: _SoundDot(viewModel.sound),
-              ),
-            ],
-          ),
-          body: SafeArea(
-            child: switch (viewModel.state) {
-              ReadState.preparing => _Message(
-                text: l10n.readPreparing,
-                busy: true,
-              ),
-              ReadState.error => _ErrorBody(viewModel: viewModel),
-              ReadState.finishing => _Message(
-                text: l10n.readSaving,
-                busy: true,
-              ),
-              ReadState.finished => _ReviewBody(viewModel: viewModel),
-              _ => _ReadingBody(viewModel: viewModel),
-            },
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: _SoundDot(viewModel.sound),
+                ),
+              ],
+            ),
+            body: SafeArea(
+              child: switch (viewModel.state) {
+                ReadState.preparing => _Message(
+                  text: l10n.readPreparing,
+                  busy: true,
+                ),
+                ReadState.error => _ErrorBody(viewModel: viewModel),
+                ReadState.finishing => _Message(
+                  text: l10n.readSaving,
+                  busy: true,
+                ),
+                ReadState.finished => _ReviewBody(viewModel: viewModel),
+                _ => _ReadingBody(viewModel: viewModel),
+              },
+            ),
           ),
         );
       },
@@ -226,11 +280,17 @@ final class _ReadingBody extends StatelessWidget {
         Column(
           children: [
             if (ready) _Options(viewModel: viewModel),
+            if (passage.pages != null && viewModel.letterHints.isNotEmpty)
+              PassageLetterHints(
+                passage: passage,
+                words: viewModel.letterHints,
+              ),
             Expanded(
               child: passage.pages == null
                   ? PassageTextView(
                       passage: passage,
                       states: viewModel.wordStates,
+                      letterHints: viewModel.letterHints,
                     )
                   : PassagePagesView(
                       passage: passage,
@@ -250,7 +310,11 @@ final class _ReadingBody extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      l10n.readPaused,
+                      switch (viewModel.pauseReason) {
+                        PauseReason.user => l10n.readPaused,
+                        PauseReason.background => l10n.readPausedBackground,
+                      },
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(color: Colors.white),
                     ),
@@ -581,12 +645,17 @@ final class _ReviewEvent extends StatelessWidget {
           spacing: AppSpacing.small,
           alignment: WrapAlignment.center,
           children: [
-            OutlinedButton(
-              key: ValueKey('review-listen-${check.eventId}'),
-              onPressed: viewModel.canListenToSelf(check.eventId)
-                  ? () => viewModel.listenToSelf(check.eventId)
-                  : null,
-              child: Text(l10n.reviewListenSelf),
+            Tooltip(
+              message: viewModel.listeningUnavailableHere
+                  ? l10n.reviewListenNotHere
+                  : '',
+              child: OutlinedButton(
+                key: ValueKey('review-listen-${check.eventId}'),
+                onPressed: viewModel.canListenToSelf(check.eventId)
+                    ? () => viewModel.listenToSelf(check.eventId)
+                    : null,
+                child: Text(l10n.reviewListenSelf),
+              ),
             ),
             Tooltip(
               message: l10n.reviewAudioSoon,
@@ -603,8 +672,12 @@ final class _ReviewEvent extends StatelessWidget {
               ),
             OutlinedButton(
               key: ValueKey('review-practice-${check.eventId}'),
-              // The exercise screen comes with Q10.
-              onPressed: () => GoRouter.of(context).push('/soon'),
+              // The exercise screen comes with Q10. Own audio stops first:
+              // playback and listening never overlap (ЗВ-09).
+              onPressed: () async {
+                await viewModel.stopListening();
+                if (context.mounted) await GoRouter.of(context).push('/soon');
+              },
               child: Text(l10n.reviewPractice),
             ),
           ],

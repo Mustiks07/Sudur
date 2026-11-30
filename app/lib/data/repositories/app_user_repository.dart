@@ -13,6 +13,7 @@ import 'package:sudur/data/models/canon_index.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/plan_state_codec.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/data/services/app_canon_service.dart';
 import 'package:sudur/data/services/app_file_service.dart';
 import 'package:sudur/data/services/app_planner_service.dart';
@@ -63,6 +64,17 @@ abstract interface class AppUserRepository {
   /// [unitId], if given, needs a new check (it is due now).
   Future<Result<void>> disputeCheck(String eventId, {String? unitId});
 
+  /// Keeps the state of a reading in progress (docs/tz 10.6: every 30 s and
+  /// at a pause), so it is not lost if the app is closed.
+  Future<Result<void>> saveReadingCheckpoint(ReadingResult partial);
+
+  /// The reading was written or abandoned on purpose: its checkpoint goes.
+  Future<Result<void>> clearReadingCheckpoint();
+
+  /// At app start: a reading the app was closed in the middle of is written
+  /// as the partial reading it was (ЭЧ-07); `true` when there was one.
+  Future<Result<bool>> recoverInterruptedReading();
+
   /// Marks [stepId] finished; when every step is finished the day is done.
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId);
 
@@ -111,6 +123,7 @@ final class StorageAppUserRepository implements AppUserRepository {
     required Clock clock,
     required AppIdFactory createId,
     required E01Config config,
+    UserDataChanges? changes,
   }) : _storageService = storage,
        _files = files,
        _modelInstaller = modelInstaller,
@@ -118,9 +131,12 @@ final class StorageAppUserRepository implements AppUserRepository {
        _planner = planner,
        _clock = clock,
        _createId = createId,
-       _config = config;
+       _config = config,
+       _changes = changes;
 
   static const _draftKey = 'onboardingDraft';
+  static const _heardTextClearedKey = 'heardTextCleared';
+  static const _readingCheckpointKey = 'readingCheckpoint';
   static const _languageKey = 'appLanguage';
   static const _selectedSurahsKey = 'selectedSurahs';
   static const _startPointKey = 'startPoint';
@@ -131,6 +147,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   static const _courseEntrySkill = 'course-entry';
 
   final AppStorageService _storageService;
+  final UserDataChanges? _changes;
   final AppFileService _files;
   final PrototypeAssetInstaller _modelInstaller;
   final AppCanonService _canon;
@@ -441,6 +458,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   Future<Result<TodayDashboardData>> loadToday() => _guard(() async {
     final storage = await _storageService.storage;
     final profile = await _requiredProfile(storage);
+    await _clearHeardTextOnce(storage);
     final date = _localDate(_clock.now());
     final saved = _unwrap(await storage.dailyPlans.get(date));
     final plan = saved == null
@@ -460,29 +478,59 @@ final class StorageAppUserRepository implements AppUserRepository {
       });
 
   @override
-  Future<Result<RecordedReading>> recordReading(ReadingResult result) =>
-      _guard(() async {
-        final canon = await _canon.load();
-        final storage = await _storageService.storage;
-        final profile = await _requiredProfile(storage);
-        final unitId = result.stepId == null
-            ? null
-            : await _unitOfStep(storage, result.stepId!);
-        // stepId is checked in the condition just above.
-        final now = _clock.now().toUtc();
+  Future<Result<RecordedReading>> recordReading(ReadingResult result) => _guard(
+    () async {
+      final canon = await _canon.load();
+      final storage = await _storageService.storage;
+      final profile = await _requiredProfile(storage);
+      final now = _clock.now().toUtc();
+      final fromIndex = canon.indexOf(result.from);
+      final toIndex = canon.indexOf(result.to);
+      final storedMode = switch (result.mode) {
+        SessionMode.supported => StoredReadingMode.supported,
+        SessionMode.recall => StoredReadingMode.recall,
+        SessionMode.test => StoredReadingMode.test,
+      };
+      final startedAtMs = result.startedAt.toUtc().millisecondsSinceEpoch;
+      final versions = result.checks.isEmpty
+          ? null
+          : result.checks.first.versions;
+      final written = await storage.transaction<RecordedReading>(() async {
+        // The same result delivered again (a retry after a failure between
+        // the commit and the next screen) is the same reading: it is not
+        // counted twice (review F33.3).
+        final sessions = _unwrap(
+          await storage.sessions.listForProfile(profile.id),
+        );
+        final replayed = sessions
+            .where(
+              (s) =>
+                  s.startedAt == startedAtMs &&
+                  s.fromWordIndex == fromIndex &&
+                  s.toWordIndex == toIndex &&
+                  s.mode == storedMode,
+            )
+            .firstOrNull;
+        if (replayed != null) {
+          final stored = _unwrap(
+            await storage.checkEvents.listForSession(replayed.id),
+          );
+          return RecordedReading(
+            sessionId: replayed.id,
+            // Events are stored in the order of the result.
+            eventIds: {
+              for (final (i, check) in result.checks.indexed)
+                if (i < stored.length) check.eventId: stored[i].id,
+            },
+            unitId: await _soleUnitOf(storage, profile.id, fromIndex, toIndex),
+          );
+        }
         final sessionId = _createId();
-        final versions = result.checks.isEmpty
-            ? null
-            : result.checks.first.versions;
-        final storedIds = <String, String>{
-          for (final check in result.checks) check.eventId: _createId(),
-        };
-        final eventIds = storedIds.values.toList();
+        final eventIds = <String>[];
         final events = <CheckEventData>[
           for (final check in result.checks)
             (
-              // Every check has an id in the map built just above.
-              id: storedIds[check.eventId]!,
+              id: (eventIds..add(_createId())).last,
               sessionId: sessionId,
               kind: check.kind,
               state: check.state,
@@ -490,7 +538,9 @@ final class StorageAppUserRepository implements AppUserRepository {
                 for (final word in check.words) canon.indexOf(word),
               ]),
               expectedText: check.expectedText,
-              heardText: check.heardText,
+              // What was heard stays in the live review only, never on disk,
+              // in an export or a backup (review F33.4, AGENTS rule 3).
+              heardText: '',
               jumpFromWordIndex: check.kind == CheckKind.jump
                   ? canon.indexOf(check.words.first)
                   : null,
@@ -505,91 +555,451 @@ final class StorageAppUserRepository implements AppUserRepository {
               updatedAt: now.millisecondsSinceEpoch,
             ),
         ];
-        final outcome = _outcome(result);
-        final storedMode = switch (result.mode) {
-          SessionMode.supported => StoredReadingMode.supported,
-          SessionMode.recall => StoredReadingMode.recall,
-          SessionMode.test => StoredReadingMode.test,
+        _unwrap(
+          await storage.sessions.put((
+            id: sessionId,
+            profileId: profile.id,
+            fromWordIndex: fromIndex,
+            toWordIndex: toIndex,
+            mode: storedMode,
+            behavior: result.behavior == SessionBehavior.strict
+                ? ReadingBehavior.strict
+                : ReadingBehavior.gentle,
+            startedAt: startedAtMs,
+            endedAt: now.millisecondsSinceEpoch,
+            listeningMs: result.duration.inMilliseconds,
+            signalOkRatio: null,
+            summary: SessionSummary.fromJson({
+              'words': result.words.length,
+              'unlocked': result.unlocked.length,
+              'outcome': _outcome(result).name,
+            }),
+          )),
+        );
+        for (final event in events) {
+          _unwrap(await storage.checkEvents.put(event));
+        }
+        // Every unit inside the read range gets its own attempt, whichever
+        // screen the reading came from and whatever day it is now (review
+        // F33.1, ПЛ-12: 2.5 passages give two attempts).
+        final outcomes = <int, SessionWordOutcome>{
+          for (final word in result.words)
+            canon.indexOf(word.wordKey): word.outcome,
         };
-        final hints = result.hints.values.fold(0, (sum, n) => sum + n);
-        final written = await storage.transaction(() async {
-          _unwrap(
-            await storage.sessions.put((
-              id: sessionId,
-              profileId: profile.id,
-              fromWordIndex: canon.indexOf(result.from),
-              toWordIndex: canon.indexOf(result.to),
-              mode: storedMode,
-              behavior: result.behavior == SessionBehavior.strict
-                  ? ReadingBehavior.strict
-                  : ReadingBehavior.gentle,
-              startedAt: result.startedAt.toUtc().millisecondsSinceEpoch,
-              endedAt: now.millisecondsSinceEpoch,
-              listeningMs: result.duration.inMilliseconds,
-              signalOkRatio: null,
-              summary: SessionSummary.fromJson({
-                'words': result.words.length,
-                'unlocked': result.unlocked.length,
-                'outcome': outcome.name,
-              }),
-            )),
-          );
-          if (unitId == null) {
-            for (final event in events) {
-              _unwrap(await storage.checkEvents.put(event));
-            }
-            return;
+        final unlocked = {
+          for (final word in result.unlocked) canon.indexOf(word),
+        };
+        for (final unit in _unwrap(
+          await storage.units.listForProfile(profile.id),
+        )) {
+          final from = unit.fromWordIndex;
+          final to = unit.toWordIndex;
+          if (from == null || to == null || from < fromIndex || to > toIndex) {
+            continue;
           }
-          final unit = _unwrap(await storage.units.listForProfile(profile.id))
-              .firstWhere((u) => u.id == unitId);
-          final state = _unwrap(await storage.units.getState(unitId));
-          final attempts = _unwrap(await storage.attempts.listForUnit(unitId));
-          final before = await _plannerUnit(
+          final state = _unwrap(await storage.units.getState(unit.id));
+          if (state?.queue == UnitQueue.closed) continue;
+          await _recordUnitAttempt(
             storage,
             canon,
-            unit,
-            state,
-            attempts,
+            unit: unit,
+            state: state,
+            result: result,
+            sessionId: sessionId,
+            storedMode: storedMode,
+            outcomes: outcomes,
+            unlocked: unlocked,
+            events: [
+              for (final (i, check) in result.checks.indexed)
+                if (check.words.any((w) {
+                  final at = canon.indexOf(w);
+                  return at >= from && at <= to;
+                }))
+                  (eventIds[i], check),
+            ],
+            versions: versions,
+            now: now,
           );
-          final attempt = Attempt(
-            unitId: unitId,
-            at: now,
-            mode: _attemptMode(storedMode),
-            result: _attemptResult(outcome),
-            hints: hints,
-            verification: VerificationMethod.voice,
-            duration: result.duration,
-            wordCount: result.words.isEmpty ? 1 : result.words.length,
+        }
+        return RecordedReading(
+          sessionId: sessionId,
+          eventIds: {
+            for (final (i, check) in result.checks.indexed)
+              check.eventId: eventIds[i],
+          },
+          unitId: await _soleUnitOf(storage, profile.id, fromIndex, toIndex),
+        );
+      });
+      return _unwrap<RecordedReading>(written);
+    },
+  );
+
+  /// The unit whose range is exactly the read range, if one is: «Не
+  /// согласен» in the review sends it to a new check.
+  Future<String?> _soleUnitOf(
+    StorageService storage,
+    String profileId,
+    int from,
+    int to,
+  ) async =>
+      _unwrap(await storage.units.listForProfile(profileId))
+          .where((u) => u.fromWordIndex == from && u.toWordIndex == to)
+          .firstOrNull
+          ?.id;
+
+  @override
+  Future<Result<void>> disputeCheck(String eventId, {String? unitId}) => _guard(
+    () async {
+      final canon = await _canon.load();
+      final storage = await _storageService.storage;
+      final profile = await _requiredProfile(storage);
+      final now = _nowMs;
+      final done = await storage.transaction(() async {
+        final event = _unwrap(await storage.checkEvents.get(eventId));
+        if (event == null) throw StateError('No check event $eventId.');
+        _unwrap(
+          await storage.checkEvents.put((
+            id: event.id,
+            sessionId: event.sessionId,
+            kind: event.kind,
+            state: CheckState.disputed,
+            wordIndexes: event.wordIndexes,
+            expectedText: event.expectedText,
+            heardText: event.heardText,
+            jumpFromWordIndex: event.jumpFromWordIndex,
+            jumpToWordIndex: event.jumpToWordIndex,
+            audioStartMs: event.audioStartMs,
+            audioEndMs: event.audioEndMs,
+            versions: event.versions,
+            createdAt: event.createdAt,
+            updatedAt: now,
+          )),
+        );
+        // Every unit whose attempt counted this event: the attempt is
+        // judged again without it and the unit's card is rebuilt from
+        // its corrected history (review F34.4, docs/tz 3.4, РБ-03).
+        final sessionEvents = {
+          for (final e in _unwrap(
+            await storage.checkEvents.listForSession(event.sessionId),
+          ))
+            e.id: e,
+        };
+        for (final unit in _unwrap(
+          await storage.units.listForProfile(profile.id),
+        )) {
+          final attempts = _unwrap(await storage.attempts.listForUnit(unit.id));
+          final hit = attempts.any(
+            (a) => a.errorEventIds.value.contains(eventId),
           );
-          final after = _planner.applyReading(before, attempt);
-          final rating = after.history.last.assessment.rating;
+          if (!hit) continue;
+          final corrected = [
+            for (final a in attempts)
+              if (a.errorEventIds.value.contains(eventId))
+                _withoutDisputed(a, sessionEvents)
+              else
+                a,
+          ];
+          await _rebuildUnit(storage, canon, unit, corrected, now);
+        }
+        if (unitId == null) return;
+        final state = _unwrap(await storage.units.getState(unitId));
+        if (state == null) return;
+        // «Нужна повторная проверка»: the unit is due now.
+        _unwrap(
+          await storage.units.putState((
+            unitId: state.unitId,
+            queue: state.queue == UnitQueue.closed
+                ? UnitQueue.learning
+                : state.queue,
+            memoryState: state.memoryState,
+            fsrsCard: state.fsrsCard,
+            dueAt: now,
+            recentSince: state.recentSince,
+            lastAttemptAt: state.lastAttemptAt,
+            lastMethod: state.lastMethod,
+            updatedAt: now,
+          )),
+        );
+      });
+      _unwrap(done);
+    },
+  );
+
+  /// [attempt] judged again with its disputed events left out: another
+  /// confirmed mistake keeps it «with errors»; without one it is
+  /// «disputed» and gets no rating.
+  AttemptData _withoutDisputed(
+    AttemptData attempt,
+    Map<String, CheckEventData> events,
+  ) {
+    final stillConfirmed = attempt.errorEventIds.value.any((id) {
+      final e = events[id];
+      return e != null && e.state == CheckState.confirmed && _isMistake(e.kind);
+    });
+    if (stillConfirmed) return attempt;
+    return (
+      id: attempt.id,
+      unitId: attempt.unitId,
+      sessionId: attempt.sessionId,
+      mode: attempt.mode,
+      outcome: AttemptOutcome.disputed,
+      hints: attempt.hints,
+      errorEventIds: attempt.errorEventIds,
+      rating: null,
+      method: attempt.method,
+      durationMs: attempt.durationMs,
+      words: attempt.words,
+      modelId: attempt.modelId,
+      modelVersion: attempt.modelVersion,
+      rulesVersion: attempt.rulesVersion,
+      textVersion: attempt.textVersion,
+      createdAt: attempt.createdAt,
+    );
+  }
+
+  /// Rebuilds [unit] from the start through its attempts in order, so a
+  /// rating taken away leaves no trace in the card, the queue or the due
+  /// date; ratings of the other attempts are judged again the same way.
+  Future<void> _rebuildUnit(
+    StorageService storage,
+    CanonIndex canon,
+    UnitData unit,
+    List<AttemptData> attempts,
+    int nowMs,
+  ) async {
+    final state = _unwrap(await storage.units.getState(unit.id));
+    final card = state?.fsrsCard;
+    if (state == null || card == null) return;
+    // The unit as it was created: the same card id, nothing learned yet.
+    final created = DateTime.fromMillisecondsSinceEpoch(
+      unit.createdAt,
+      isUtc: true,
+    );
+    var plan = await _plannerUnit(storage, canon, unit, (
+      unitId: unit.id,
+      queue: UnitQueue.notStarted,
+      memoryState: null,
+      fsrsCard: JsonObjectData.fromJson(
+        encodeFsrsCard(
+          FsrsCardSnapshot.initial(
+            cardId: decodeFsrsCard(card.value).cardId,
+            now: created,
+          ),
+        ),
+      ),
+      dueAt: created.millisecondsSinceEpoch,
+      recentSince: null,
+      lastAttemptAt: null,
+      lastMethod: null,
+      updatedAt: nowMs,
+    ), const []);
+    for (final a in attempts) {
+      final attempt = Attempt(
+        unitId: unit.id,
+        at: DateTime.fromMillisecondsSinceEpoch(a.createdAt, isUtc: true),
+        mode: _attemptMode(a.mode),
+        result: _attemptResult(a.outcome),
+        hints: a.hints.value.values.fold(0, (sum, n) => sum + n),
+        verification: _verification(a.method),
+        duration: Duration(milliseconds: a.durationMs),
+        wordCount: a.words == 0 ? 1 : a.words,
+      );
+      plan =
+          a.outcome == AttemptOutcome.disputed ||
+              a.mode == StoredReadingMode.supported
+          ? plan
+          : _planner.applyReading(plan, attempt);
+      // The disputed attempt is stored without its rating.
+      if (a.outcome == AttemptOutcome.disputed) {
+        _unwrap(await storage.attempts.replace(a));
+      }
+    }
+    _unwrap(
+      await storage.units.putState((
+        unitId: unit.id,
+        queue: _storedQueue(plan),
+        memoryState: JsonObjectData.fromJson(PlanMemoryState.of(plan).toJson()),
+        fsrsCard: JsonObjectData.fromJson(encodeFsrsCard(plan.card)),
+        dueAt: plan.due.toUtc().millisecondsSinceEpoch,
+        recentSince: plan.recentStartedAt?.millisecondsSinceEpoch,
+        lastAttemptAt: state.lastAttemptAt,
+        lastMethod: state.lastMethod,
+        updatedAt: nowMs,
+      )),
+    );
+  }
+
+  @override
+  Future<Result<void>> saveReadingCheckpoint(ReadingResult partial) =>
+      _guard(() async {
+        final storage = await _storageService.storage;
+        await _putSetting(
+          storage,
+          _readingCheckpointKey,
+          partial.toCheckpointJson(),
+        );
+      });
+
+  @override
+  Future<Result<void>> clearReadingCheckpoint() => _guard(() async {
+    final storage = await _storageService.storage;
+    await _putSetting(storage, _readingCheckpointKey, null);
+  });
+
+  @override
+  Future<Result<bool>> recoverInterruptedReading() => _guard(() async {
+    final storage = await _storageService.storage;
+    final saved = _unwrap(await storage.settings.get(_readingCheckpointKey))
+        ?.value
+        .value;
+    if (saved is! Map<String, Object?>) return false;
+    // A damaged checkpoint is dropped; the reading itself cannot be
+    // rebuilt from it.
+    try {
+      _unwrap(await recordReading(ReadingResult.fromCheckpointJson(saved)));
+    } on FormatException {
+      await _putSetting(storage, _readingCheckpointKey, null);
+      return false;
+    }
+    await _putSetting(storage, _readingCheckpointKey, null);
+    return true;
+  });
+
+  /// Older versions stored what was heard: it is removed once, and after
+  /// every import (review F33.4). The canonical expected text stays.
+  Future<void> _clearHeardTextOnce(
+    StorageService storage, {
+    bool force = false,
+  }) async {
+    if (!force && await _settingBool(storage, _heardTextClearedKey)) return;
+    final profiles = _unwrap(await storage.profiles.list());
+    for (final profile in profiles) {
+      for (final session in _unwrap(
+        await storage.sessions.listForProfile(profile.id),
+      )) {
+        for (final e in _unwrap(
+          await storage.checkEvents.listForSession(session.id),
+        )) {
+          if (e.heardText.isEmpty) continue;
           _unwrap(
-            await storage.attempts.recordPassage(
-              PassageWrite(
-                attempt: (
-                  id: _createId(),
-                  unitId: unitId,
-                  sessionId: sessionId,
-                  mode: storedMode,
-                  outcome: outcome,
-                  hints: HintCounts.fromJson({
-                    for (final MapEntry(:key, :value) in result.hints.entries)
-                      key.name: value,
-                  }),
-                  errorEventIds: ErrorEventIds.fromJson(eventIds),
-                  rating: rating == null ? null : _storedRating(rating),
-                  method: CheckMethod.voice,
-                  durationMs: result.duration.inMilliseconds,
-                  words: result.words.length,
-                  modelId: versions?.modelId ?? 'unknown',
-                  modelVersion: versions?.modelVersion ?? 'unknown',
-                  rulesVersion: versions?.rulesVersion ?? 'unknown',
-                  textVersion: versions?.textVersion ?? 'unknown',
-                  createdAt: now.millisecondsSinceEpoch,
-                ),
-                checkEvents: events,
-                unitState: (
-                  unitId: unitId,
+            await storage.checkEvents.put((
+              id: e.id,
+              sessionId: e.sessionId,
+              kind: e.kind,
+              state: e.state,
+              wordIndexes: e.wordIndexes,
+              expectedText: e.expectedText,
+              heardText: '',
+              jumpFromWordIndex: e.jumpFromWordIndex,
+              jumpToWordIndex: e.jumpToWordIndex,
+              audioStartMs: e.audioStartMs,
+              audioEndMs: e.audioEndMs,
+              versions: e.versions,
+              createdAt: e.createdAt,
+              updatedAt: e.updatedAt,
+            )),
+          );
+        }
+      }
+    }
+    await _putSetting(storage, _heardTextClearedKey, true);
+  }
+
+  /// One attempt of [unit] in a reading. A unit not read to its end, or
+  /// with a word that could not be checked, keeps its facts (hints,
+  /// mistakes) but gets no FSRS rating and its schedule does not move
+  /// (review F33.2).
+  Future<void> _recordUnitAttempt(
+    StorageService storage,
+    CanonIndex canon, {
+    required UnitData unit,
+    required UnitStateData? state,
+    required ReadingResult result,
+    required String sessionId,
+    required StoredReadingMode storedMode,
+    required Map<int, SessionWordOutcome> outcomes,
+    required Set<int> unlocked,
+    required List<(String, CheckEvent)> events,
+    required ReadingVersions? versions,
+    required DateTime now,
+  }) async {
+    // Callers pass units with a range only.
+    final from = unit.fromWordIndex!;
+    final to = unit.toWordIndex!;
+    final complete = [for (var i = from; i <= to; i++) i].every(
+      (i) =>
+          !unlocked.contains(i) &&
+          switch (outcomes[i]) {
+            SessionWordOutcome.read ||
+            SessionWordOutcome.readWithHint ||
+            SessionWordOutcome.error ||
+            SessionWordOutcome.corrected => true,
+            _ => false,
+          },
+    );
+    final hintedWords = [
+      for (var i = from; i <= to; i++)
+        if (outcomes[i] == SessionWordOutcome.readWithHint) i,
+    ].length;
+    final wholeReading =
+        from == canon.indexOf(result.from) && to == canon.indexOf(result.to);
+    final hints = wholeReading
+        ? result.hints
+        : <HintKind, int>{if (hintedWords > 0) HintKind.word: hintedWords};
+    final outcome = _unitOutcome(
+      [for (final (_, check) in events) check],
+      hints: hints,
+      complete: complete,
+    );
+    final attempts = _unwrap(await storage.attempts.listForUnit(unit.id));
+    final before = await _plannerUnit(storage, canon, unit, state, attempts);
+    final hintCount = hints.values.fold(0, (sum, n) => sum + n);
+    final after = complete
+        ? _planner.applyReading(
+            before,
+            Attempt(
+              unitId: unit.id,
+              at: now,
+              mode: _attemptMode(storedMode),
+              result: _attemptResult(outcome),
+              hints: hintCount,
+              verification: VerificationMethod.voice,
+              duration: result.duration,
+              wordCount: to - from + 1,
+            ),
+          )
+        : before;
+    final rating = complete ? after.history.last.assessment.rating : null;
+    _unwrap(
+      await storage.attempts.recordPassage(
+        PassageWrite(
+          attempt: (
+            id: _createId(),
+            unitId: unit.id,
+            sessionId: sessionId,
+            mode: storedMode,
+            outcome: outcome,
+            hints: HintCounts.fromJson({
+              for (final MapEntry(:key, :value) in hints.entries)
+                key.name: value,
+            }),
+            errorEventIds: ErrorEventIds.fromJson([
+              for (final (id, _) in events) id,
+            ]),
+            rating: rating == null ? null : _storedRating(rating),
+            method: CheckMethod.voice,
+            durationMs: result.duration.inMilliseconds,
+            words: to - from + 1,
+            modelId: versions?.modelId ?? 'unknown',
+            modelVersion: versions?.modelVersion ?? 'unknown',
+            rulesVersion: versions?.rulesVersion ?? 'unknown',
+            textVersion: versions?.textVersion ?? 'unknown',
+            createdAt: now.millisecondsSinceEpoch,
+          ),
+          checkEvents: const [],
+          unitState: complete
+              ? (
+                  unitId: unit.id,
                   queue: _storedQueue(after),
                   memoryState: JsonObjectData.fromJson(
                     PlanMemoryState.of(after).toJson(),
@@ -600,181 +1010,182 @@ final class StorageAppUserRepository implements AppUserRepository {
                   lastAttemptAt: now.millisecondsSinceEpoch,
                   lastMethod: CheckMethod.voice,
                   updatedAt: now.millisecondsSinceEpoch,
+                )
+              : _unchangedState(unit.id, state, before, now),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void>> recordSelfCheck(SelfCheckResult result) => _guard(
+    () async {
+      final canon = await _canon.load();
+      final storage = await _storageService.storage;
+      final profile = await _requiredProfile(storage);
+      final now = _clock.now().toUtc();
+      final (outcome, planned) = switch (result.answer) {
+        SelfCheckAnswer.remembered => (
+          AttemptOutcome.clean,
+          AttemptResult.remembered,
+        ),
+        SelfCheckAnswer.withDifficulty => (
+          AttemptOutcome.withHints,
+          AttemptResult.rememberedWithDifficulty,
+        ),
+        SelfCheckAnswer.forgotten => (
+          AttemptOutcome.withErrors,
+          AttemptResult.forgotten,
+        ),
+      };
+      final fromIndex = canon.indexOf(result.from);
+      final toIndex = canon.indexOf(result.to);
+      final startedAtMs = result.startedAt.toUtc().millisecondsSinceEpoch;
+      final written = await storage.transaction(() async {
+        // A second tap or a retry of the same answer is the same self-check
+        // (review F35.1): it is written once.
+        final sessions = _unwrap(
+          await storage.sessions.listForProfile(profile.id),
+        );
+        if (sessions.any(
+          (s) =>
+              s.startedAt == startedAtMs &&
+              s.fromWordIndex == fromIndex &&
+              s.toWordIndex == toIndex &&
+              s.mode == StoredReadingMode.self,
+        )) {
+          return;
+        }
+        final sessionId = _createId();
+        _unwrap(
+          await storage.sessions.put((
+            id: sessionId,
+            profileId: profile.id,
+            fromWordIndex: fromIndex,
+            toWordIndex: toIndex,
+            mode: StoredReadingMode.self,
+            behavior: ReadingBehavior.gentle,
+            startedAt: startedAtMs,
+            endedAt: now.millisecondsSinceEpoch,
+            listeningMs: 0,
+            signalOkRatio: null,
+            summary: SessionSummary.fromJson({'selfCheck': result.answer.name}),
+          )),
+        );
+        // Like a reading (review F33.1): every unit inside the range.
+        for (final unit in _unwrap(
+          await storage.units.listForProfile(profile.id),
+        )) {
+          final from = unit.fromWordIndex;
+          final to = unit.toWordIndex;
+          if (from == null || to == null || from < fromIndex || to > toIndex) {
+            continue;
+          }
+          final state = _unwrap(await storage.units.getState(unit.id));
+          if (state?.queue == UnitQueue.closed) continue;
+          final attempts = _unwrap(await storage.attempts.listForUnit(unit.id));
+          final before = await _plannerUnit(
+            storage,
+            canon,
+            unit,
+            state,
+            attempts,
+          );
+          final after = _planner.applyReading(
+            before,
+            Attempt(
+              unitId: unit.id,
+              at: now,
+              mode: AttemptMode.selfReport,
+              result: planned,
+              hints: 0,
+              verification: VerificationMethod.selfCheck,
+              duration: result.duration,
+              wordCount: to - from + 1,
+            ),
+          );
+          final rating = after.history.last.assessment.rating;
+          _unwrap(
+            await storage.attempts.recordPassage(
+              PassageWrite(
+                attempt: (
+                  id: _createId(),
+                  unitId: unit.id,
+                  sessionId: sessionId,
+                  mode: StoredReadingMode.self,
+                  outcome: outcome,
+                  hints: HintCounts.fromJson(const <String, int>{}),
+                  errorEventIds: ErrorEventIds.fromJson(const <String>[]),
+                  rating: rating == null ? null : _storedRating(rating),
+                  method: CheckMethod.self,
+                  durationMs: result.duration.inMilliseconds,
+                  words: to - from + 1,
+                  modelId: 'self-check',
+                  modelVersion: 'none',
+                  rulesVersion: 'tz-3.4',
+                  textVersion: 'canon',
+                  createdAt: now.millisecondsSinceEpoch,
+                ),
+                checkEvents: const [],
+                unitState: (
+                  unitId: unit.id,
+                  queue: _storedQueue(after),
+                  memoryState: JsonObjectData.fromJson(
+                    PlanMemoryState.of(after).toJson(),
+                  ),
+                  fsrsCard: JsonObjectData.fromJson(encodeFsrsCard(after.card)),
+                  dueAt: after.due.toUtc().millisecondsSinceEpoch,
+                  recentSince: after.recentStartedAt?.millisecondsSinceEpoch,
+                  lastAttemptAt: now.millisecondsSinceEpoch,
+                  lastMethod: CheckMethod.self,
+                  updatedAt: now.millisecondsSinceEpoch,
                 ),
               ),
             ),
           );
-        });
-        _unwrap(written);
-        return RecordedReading(
-          sessionId: sessionId,
-          eventIds: storedIds,
-          unitId: unitId,
-        );
+        }
       });
+      _unwrap(written);
+    },
+  );
 
-  @override
-  Future<Result<void>> recordSelfCheck(
-    SelfCheckResult result,
-  ) => _guard(() async {
-    final canon = await _canon.load();
-    final storage = await _storageService.storage;
-    final profile = await _requiredProfile(storage);
-    final stepId = result.stepId;
-    final unitId = stepId == null ? null : await _unitOfStep(storage, stepId);
-    final now = _clock.now().toUtc();
-    final sessionId = _createId();
-    final (outcome, planned) = switch (result.answer) {
-      SelfCheckAnswer.remembered => (
-        AttemptOutcome.clean,
-        AttemptResult.remembered,
-      ),
-      SelfCheckAnswer.withDifficulty => (
-        AttemptOutcome.withHints,
-        AttemptResult.rememberedWithDifficulty,
-      ),
-      SelfCheckAnswer.forgotten => (
-        AttemptOutcome.withErrors,
-        AttemptResult.forgotten,
-      ),
-    };
-    final words = canon.indexOf(result.to) - canon.indexOf(result.from) + 1;
-    final written = await storage.transaction(() async {
-      _unwrap(
-        await storage.sessions.put((
-          id: sessionId,
-          profileId: profile.id,
-          fromWordIndex: canon.indexOf(result.from),
-          toWordIndex: canon.indexOf(result.to),
-          mode: StoredReadingMode.self,
-          behavior: ReadingBehavior.gentle,
-          startedAt: result.startedAt.toUtc().millisecondsSinceEpoch,
-          endedAt: now.millisecondsSinceEpoch,
-          listeningMs: 0,
-          signalOkRatio: null,
-          summary: SessionSummary.fromJson({'selfCheck': result.answer.name}),
-        )),
-      );
-      if (unitId == null) return;
-      final unit = _unwrap(await storage.units.listForProfile(profile.id))
-          .firstWhere((u) => u.id == unitId);
-      final state = _unwrap(await storage.units.getState(unitId));
-      final attempts = _unwrap(await storage.attempts.listForUnit(unitId));
-      final before = await _plannerUnit(storage, canon, unit, state, attempts);
-      final after = _planner.applyReading(
-        before,
-        Attempt(
-          unitId: unitId,
-          at: now,
-          mode: AttemptMode.selfReport,
-          result: planned,
-          hints: 0,
-          verification: VerificationMethod.selfCheck,
-          duration: result.duration,
-          wordCount: words,
+  /// The stored state of a unit as it was: an incomplete reading does not
+  /// move its schedule.
+  UnitStateData _unchangedState(
+    String unitId,
+    UnitStateData? state,
+    PlanUnit before,
+    DateTime now,
+  ) =>
+      state ??
+      (
+        unitId: unitId,
+        queue: _storedQueue(before),
+        memoryState: JsonObjectData.fromJson(
+          PlanMemoryState.of(before).toJson(),
         ),
+        fsrsCard: JsonObjectData.fromJson(encodeFsrsCard(before.card)),
+        dueAt: before.due.toUtc().millisecondsSinceEpoch,
+        recentSince: before.recentStartedAt?.millisecondsSinceEpoch,
+        lastAttemptAt: null,
+        lastMethod: null,
+        updatedAt: now.millisecondsSinceEpoch,
       );
-      final rating = after.history.last.assessment.rating;
-      _unwrap(
-        await storage.attempts.recordPassage(
-          PassageWrite(
-            attempt: (
-              id: _createId(),
-              unitId: unitId,
-              sessionId: sessionId,
-              mode: StoredReadingMode.self,
-              outcome: outcome,
-              hints: HintCounts.fromJson(const <String, int>{}),
-              errorEventIds: ErrorEventIds.fromJson(const <String>[]),
-              rating: rating == null ? null : _storedRating(rating),
-              method: CheckMethod.self,
-              durationMs: result.duration.inMilliseconds,
-              words: words,
-              modelId: 'self-check',
-              modelVersion: 'none',
-              rulesVersion: 'tz-3.4',
-              textVersion: 'canon',
-              createdAt: now.millisecondsSinceEpoch,
-            ),
-            checkEvents: const [],
-            unitState: (
-              unitId: unitId,
-              queue: _storedQueue(after),
-              memoryState: JsonObjectData.fromJson(
-                PlanMemoryState.of(after).toJson(),
-              ),
-              fsrsCard: JsonObjectData.fromJson(encodeFsrsCard(after.card)),
-              dueAt: after.due.toUtc().millisecondsSinceEpoch,
-              recentSince: after.recentStartedAt?.millisecondsSinceEpoch,
-              lastAttemptAt: now.millisecondsSinceEpoch,
-              lastMethod: CheckMethod.self,
-              updatedAt: now.millisecondsSinceEpoch,
-            ),
-          ),
-        ),
-      );
-    });
-    _unwrap(written);
-  });
 
-  @override
-  Future<Result<void>> disputeCheck(String eventId, {String? unitId}) =>
-      _guard(() async {
-        final storage = await _storageService.storage;
-        final now = _nowMs;
-        final done = await storage.transaction(() async {
-          final event = _unwrap(await storage.checkEvents.get(eventId));
-          if (event == null) throw StateError('No check event $eventId.');
-          _unwrap(
-            await storage.checkEvents.put((
-              id: event.id,
-              sessionId: event.sessionId,
-              kind: event.kind,
-              state: CheckState.disputed,
-              wordIndexes: event.wordIndexes,
-              expectedText: event.expectedText,
-              heardText: event.heardText,
-              jumpFromWordIndex: event.jumpFromWordIndex,
-              jumpToWordIndex: event.jumpToWordIndex,
-              audioStartMs: event.audioStartMs,
-              audioEndMs: event.audioEndMs,
-              versions: event.versions,
-              createdAt: event.createdAt,
-              updatedAt: now,
-            )),
-          );
-          if (unitId == null) return;
-          final state = _unwrap(await storage.units.getState(unitId));
-          if (state == null) return;
-          _unwrap(
-            await storage.units.putState((
-              unitId: state.unitId,
-              queue: state.queue == UnitQueue.closed
-                  ? UnitQueue.learning
-                  : state.queue,
-              memoryState: state.memoryState,
-              fsrsCard: state.fsrsCard,
-              dueAt: now,
-              recentSince: state.recentSince,
-              lastAttemptAt: state.lastAttemptAt,
-              lastMethod: state.lastMethod,
-              updatedAt: now,
-            )),
-          );
-        });
-        _unwrap(done);
-      });
-
-  Future<String?> _unitOfStep(StorageService storage, String stepId) async {
-    final saved = _unwrap(
-      await storage.dailyPlans.get(_localDate(_clock.now())),
-    );
-    if (saved == null) return null;
-    final plan = _decodeToday(saved.items.toJson());
-    for (final step in [...plan.steps, ...plan.extraReview]) {
-      if (step.id == stepId) return step.unitId;
-    }
-    return null;
+  /// Outcome of one unit's attempt (docs/tz 3.4): a confirmed mistake beats
+  /// a correction, which beats a hint; an incomplete or unverified unit is
+  /// “unverified” only when there is no such fact to keep.
+  AttemptOutcome _unitOutcome(
+    List<CheckEvent> checks, {
+    required Map<HintKind, int> hints,
+    required bool complete,
+  }) {
+    bool any(CheckState state) =>
+        checks.any((c) => c.state == state && _isMistake(c.kind));
+    if (any(CheckState.confirmed)) return AttemptOutcome.withErrors;
+    if (any(CheckState.corrected)) return AttemptOutcome.corrected;
+    if (hints.values.any((n) => n > 0)) return AttemptOutcome.withHints;
+    return complete ? AttemptOutcome.clean : AttemptOutcome.unverified;
   }
 
   /// Outcome of the attempt (docs/tz 3.4): a confirmed mistake beats a
@@ -939,20 +1350,15 @@ final class StorageAppUserRepository implements AppUserRepository {
     var steps = built.steps
         .map((step) => _todayStep(step, storedUnits, canon))
         .toList(growable: false);
-    if (steps.isEmpty) {
+    // Nothing due is an honest empty day, never a passage without a range
+    // (review F29.2); the course always has its next lesson.
+    if (steps.isEmpty && profile.path == AppLearningPath.learnReading) {
       steps = <TodayStepData>[
         TodayStepData(
-          id: profile.path == AppLearningPath.learnReading
-              ? 'lesson:first-course-lesson'
-              : 'start:first-passage',
-          kind: profile.path == AppLearningPath.learnReading
-              ? TodayStepKind.lesson
-              : TodayStepKind.passage,
-          reason: profile.path == AppLearningPath.learnReading
-              ? TodayStepReason.courseLesson
-              : TodayStepReason.newMaterial,
+          id: 'lesson:first-course-lesson',
+          kind: TodayStepKind.lesson,
+          reason: TodayStepReason.courseLesson,
           estimatedSeconds: profile.dailyMinutes * Duration.secondsPerMinute,
-          requiresVoice: profile.path != AppLearningPath.learnReading,
         ),
       ];
     }
@@ -963,7 +1369,9 @@ final class StorageAppUserRepository implements AppUserRepository {
       extraReview: built.extraReview
           .map((step) => _todayStep(step, storedUnits, canon))
           .toList(growable: false),
-      condition: built.isDiagnostic
+      condition: steps.isEmpty
+          ? TodayCondition.nothingDue
+          : built.isDiagnostic
           ? TodayCondition.returning
           : sessions.isEmpty
           ? TodayCondition.firstDay
@@ -1368,6 +1776,9 @@ final class StorageAppUserRepository implements AppUserRepository {
     if (bytes == null) return false;
     final storage = await _storageService.storage;
     _unwrap(await storage.importData(bytes));
+    // An archive of an older version may carry recognized text.
+    await _clearHeardTextOnce(storage, force: true);
+    _changes?.replaced();
     return true;
   });
 
@@ -1375,6 +1786,8 @@ final class StorageAppUserRepository implements AppUserRepository {
   Future<Result<void>> eraseAllUserData() => _guard(() async {
     final storage = await _storageService.storage;
     _unwrap(await storage.eraseAll(_files));
+    await _files.deleteInternalCopies();
+    _changes?.replaced();
   });
 
   Future<AppUserProfile> _requiredProfile(StorageService storage) async {
@@ -1411,6 +1824,9 @@ final class StorageAppUserRepository implements AppUserRepository {
       _ => fallback,
     };
   }
+
+  Future<bool> _settingBool(StorageService storage, String key) async =>
+      _unwrap(await storage.settings.get(key))?.value.value == true;
 
   Future<void> _putSetting(
     StorageService storage,

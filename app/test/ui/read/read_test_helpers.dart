@@ -127,6 +127,10 @@ SessionFinished finishedEvent() => const SessionFinished(
 
 /// Device without a screen or settings: remembers what was asked.
 final class FakeDevice implements DeviceService {
+  /// Whether this fake phone plays from memory (Android); false like iOS.
+  @override
+  bool playsFromMemory = true;
+
   /// Whether the screen is kept on now.
   bool screenOn = false;
 

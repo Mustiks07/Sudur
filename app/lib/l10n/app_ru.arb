@@ -185,5 +185,9 @@
   "selfForgot": "Не вспомнил",
   "readOpenSettings": "Открыть настройки",
   "reviewShare": "Поделиться итогом",
-  "reviewShareText": "Сура {surah}, аяты {from}–{to}: самостоятельно {independent}, с подсказками {hints}, ошибок {errors}, не удалось проверить {unverified}."
+  "reviewShareText": "Сура {surah}, аяты {from}–{to}: самостоятельно {independent}, с подсказками {hints}, ошибок {errors}, не удалось проверить {unverified}.",
+  "todayNothingDue": "На сегодня повторять нечего.",
+  "restoreData": "Восстановить мои данные",
+  "readPausedBackground": "Пауза: приложение было свёрнуто. Прочитанное сохранено.",
+  "reviewListenNotHere": "На этом телефоне пока недоступно: звук остаётся только в памяти"
 }

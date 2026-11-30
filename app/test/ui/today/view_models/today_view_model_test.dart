@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/user_models.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/ui/today/view_models/today_view_model.dart';
 
 import '../../../test_helpers/fake_app_user_repository.dart';
@@ -64,4 +65,30 @@ void main() {
     expect(await viewModel.start(), isNull);
     viewModel.dispose();
   });
+
+  test(
+    'imported or erased data: «Сегодня» loads the stored plan again',
+    () async {
+      final repository = FakeAppUserRepository();
+      final changes = UserDataChanges();
+      final viewModel = TodayViewModel(
+        repository,
+        const E01Config(),
+        changes: changes,
+      );
+      await viewModel.initialize();
+      repository.today = TodayDashboardData(
+        date: '2026-11-20',
+        approximateMinutes: 5,
+        steps: [_step('imported')],
+        extraReview: const [],
+        condition: TodayCondition.normal,
+      );
+      changes.replaced();
+      await pumpEventQueue();
+      expect(viewModel.data?.steps.single.id, 'imported');
+      viewModel.dispose();
+      changes.replaced();
+    },
+  );
 }

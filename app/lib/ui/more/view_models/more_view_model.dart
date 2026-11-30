@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
+import 'package:sudur/data/repositories/user_data_changes.dart';
 
 // UI state fields are deliberately public for ListenableBuilder consumers.
 // ignore_for_file: public_member_api_docs
@@ -10,9 +13,20 @@ import 'package:sudur/data/repositories/app_user_repository.dart';
 /// State and commands for settings, downloads, and user data.
 final class MoreViewModel extends ChangeNotifier {
   /// Creates the ViewModel.
-  MoreViewModel(this._repository);
+  MoreViewModel(this._repository, {this._changes}) {
+    _changes?.addListener(_onDataReplaced);
+  }
 
   final AppUserRepository _repository;
+  final UserDataChanges? _changes;
+
+  void _onDataReplaced() => unawaited(initialize());
+
+  @override
+  void dispose() {
+    _changes?.removeListener(_onDataReplaced);
+    super.dispose();
+  }
 
   MoreSettingsData? settings;
   List<AppDownloadData> downloads = const [];

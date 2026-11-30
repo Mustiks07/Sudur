@@ -4,6 +4,7 @@ import 'package:contracts/contracts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/config/app_config.dart';
+import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
 import 'package:sudur/data/repositories/reading_repository.dart';
@@ -49,6 +50,7 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
               user: context.read<AppUserRepository>(),
               sessionFactory: context.read<PrototypeReadingSessionFactory>(),
               device: context.read<DeviceService>(),
+              config: context.read<E01Config>(),
             );
             unawaited(
               viewModel.open(from: from, to: to, stepId: query['step']),
