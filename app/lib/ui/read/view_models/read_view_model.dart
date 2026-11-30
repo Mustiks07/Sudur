@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:session/session.dart';
+import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/config/prototype_real_session.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
@@ -15,6 +16,15 @@ import 'package:sudur/data/services/prototype_session.dart';
 // The class names keep the view model easy to scan.
 // ignore_for_file: unnecessary_type_name_in_constructor
 // ignore_for_file: prefer_initializing_formals
+
+/// Why a reading is paused (13.3: the pause says its reason).
+enum PauseReason {
+  /// The reader pressed pause.
+  user,
+
+  /// The app went to the background: a call, another app, a locked screen.
+  background,
+}
 
 /// States of the reading screen (docs/tz 13.3, 10.6).
 enum ReadState {
@@ -94,11 +104,16 @@ final class ReadViewModel extends ChangeNotifier {
     required PrototypeReadingSessionFactory sessionFactory,
     required DeviceService device,
     DateTime Function()? now,
+    E01Config config = const E01Config(),
   }) : _reading = reading,
        _user = user,
        _sessionFactory = sessionFactory,
        _device = device,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _config = config;
+
+  final E01Config _config;
+  Timer? _checkpointTimer;
 
   final ReadingRepository _reading;
   final AppUserRepository _user;
@@ -311,7 +326,73 @@ final class ReadViewModel extends ChangeNotifier {
     }
     if (_state == ReadState.starting) _state = ReadState.listening;
     _keepScreenOn(on: true);
+    // Every 30 s the reading so far is kept (docs/tz 10.6, НФ-21).
+    _checkpointTimer?.cancel();
+    _checkpointTimer = Timer.periodic(
+      _config.readingCheckpointInterval,
+      (_) => unawaited(_checkpoint()),
+    );
     notifyListeners();
+  }
+
+  /// Why the reading is paused, while it is.
+  PauseReason get pauseReason => _pauseReason;
+  PauseReason _pauseReason = PauseReason.user;
+
+  /// The app went to the background (a call, another app): the reading
+  /// pauses and is kept, and the pause says why (ЗВ-05, ЭЧ-07).
+  Future<void> appInBackground() => pause(reason: PauseReason.background);
+
+  SessionMode get _sessionMode => switch (_mode) {
+    ReadMode.supported => SessionMode.supported,
+    ReadMode.recall => SessionMode.recall,
+    ReadMode.test => SessionMode.test,
+  };
+
+  /// The reading so far as a result: words passed count as their marks
+  /// show, the rest as not read.
+  ReadingResult? _partial() {
+    final passage = _passage;
+    final startedAt = _startedAt;
+    if (passage == null || startedAt == null) return null;
+    return ReadingResult(
+      stepId: _stepId,
+      from: passage.from,
+      to: passage.to,
+      mode: _sessionMode,
+      behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
+      startedAt: startedAt,
+      duration: _now().difference(startedAt),
+      words: [
+        for (final word in passage.words)
+          SessionWordResult(
+            wordKey: word,
+            outcome: _unlocked.contains(word)
+                ? SessionWordOutcome.unverified
+                : switch (_wordStates[word]) {
+                    MushafWordState.correct => SessionWordOutcome.read,
+                    MushafWordState.revealedByHint =>
+                      SessionWordOutcome.readWithHint,
+                    MushafWordState.error => SessionWordOutcome.error,
+                    MushafWordState.corrected => SessionWordOutcome.corrected,
+                    MushafWordState.notHeard => SessionWordOutcome.unverified,
+                    _ => SessionWordOutcome.notRead,
+                  },
+          ),
+      ],
+      hints: _hints,
+      checks: _checks.values.toList(),
+      unlocked: _unlocked,
+    );
+  }
+
+  Future<void> _checkpoint() async {
+    if (_state != ReadState.listening && _state != ReadState.paused) return;
+    final partial = _partial();
+    if (partial == null) return;
+    // A failed checkpoint is not an error of the reading: the next one or
+    // «Закончить» keeps it.
+    await _user.saveReadingCheckpoint(partial);
   }
 
   /// «Открыть настройки» after micDenied (13.3).
@@ -325,11 +406,13 @@ final class ReadViewModel extends ChangeNotifier {
   }
 
   /// Pauses listening.
-  Future<void> pause() async {
+  Future<void> pause({PauseReason reason = PauseReason.user}) async {
     if (_state != ReadState.listening) return;
     if (await _session?.execute(const Pause()) case Ok()) {
       _state = ReadState.paused;
+      _pauseReason = reason;
       notifyListeners();
+      await _checkpoint();
     }
   }
 
@@ -373,6 +456,7 @@ final class ReadViewModel extends ChangeNotifier {
   Future<void> finish() async {
     if (_state != ReadState.listening && _state != ReadState.paused) return;
     _state = ReadState.finishing;
+    _checkpointTimer?.cancel();
     notifyListeners();
     final finished = _finished ??= Completer<SessionFinished?>();
     final stopped = await _session?.execute(const Stop());
@@ -386,11 +470,7 @@ final class ReadViewModel extends ChangeNotifier {
       stepId: _stepId,
       from: passage.from,
       to: passage.to,
-      mode: switch (_mode) {
-        ReadMode.supported => SessionMode.supported,
-        ReadMode.recall => SessionMode.recall,
-        ReadMode.test => SessionMode.test,
-      },
+      mode: _sessionMode,
       behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
       startedAt: _startedAt ?? _now(),
       duration: _now().difference(_startedAt ?? _now()),
@@ -407,6 +487,7 @@ final class ReadViewModel extends ChangeNotifier {
     }
     _result = result;
     _state = ReadState.finished;
+    await _user.clearReadingCheckpoint();
     notifyListeners();
   }
 
@@ -534,6 +615,7 @@ final class ReadViewModel extends ChangeNotifier {
 
   void _fail(ReadError reason) {
     _keepScreenOn(on: false);
+    _checkpointTimer?.cancel();
     _settleFinish();
     _error = reason;
     _state = ReadState.error;
@@ -551,6 +633,7 @@ final class ReadViewModel extends ChangeNotifier {
   void dispose() {
     _keepScreenOn(on: false);
     _disposed = true;
+    _checkpointTimer?.cancel();
     _settleFinish();
     _strictTimer?.cancel();
     unawaited(_events?.cancel());

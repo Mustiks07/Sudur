@@ -56,6 +56,17 @@ abstract interface class AppUserRepository {
   /// new state of the step's plan unit, in one transaction (НФ-21, ПЛ-12).
   Future<Result<void>> recordReading(ReadingResult result);
 
+  /// Keeps the state of a reading in progress (docs/tz 10.6: every 30 s and
+  /// at a pause), so it is not lost if the app is closed.
+  Future<Result<void>> saveReadingCheckpoint(ReadingResult partial);
+
+  /// The reading was written or abandoned on purpose: its checkpoint goes.
+  Future<Result<void>> clearReadingCheckpoint();
+
+  /// At app start: a reading the app was closed in the middle of is written
+  /// as the partial reading it was (ЭЧ-07); `true` when there was one.
+  Future<Result<bool>> recoverInterruptedReading();
+
   /// Marks [stepId] finished; when every step is finished the day is done.
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId);
 
@@ -117,6 +128,7 @@ final class StorageAppUserRepository implements AppUserRepository {
 
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
+  static const _readingCheckpointKey = 'readingCheckpoint';
   static const _languageKey = 'appLanguage';
   static const _selectedSurahsKey = 'selectedSurahs';
   static const _startPointKey = 'startPoint';
@@ -587,6 +599,42 @@ final class StorageAppUserRepository implements AppUserRepository {
       }
     });
     _unwrap(written);
+  });
+
+  @override
+  Future<Result<void>> saveReadingCheckpoint(ReadingResult partial) =>
+      _guard(() async {
+        final storage = await _storageService.storage;
+        await _putSetting(
+          storage,
+          _readingCheckpointKey,
+          partial.toCheckpointJson(),
+        );
+      });
+
+  @override
+  Future<Result<void>> clearReadingCheckpoint() => _guard(() async {
+    final storage = await _storageService.storage;
+    await _putSetting(storage, _readingCheckpointKey, null);
+  });
+
+  @override
+  Future<Result<bool>> recoverInterruptedReading() => _guard(() async {
+    final storage = await _storageService.storage;
+    final saved = _unwrap(await storage.settings.get(_readingCheckpointKey))
+        ?.value
+        .value;
+    if (saved is! Map<String, Object?>) return false;
+    // A damaged checkpoint is dropped; the reading itself cannot be
+    // rebuilt from it.
+    try {
+      _unwrap(await recordReading(ReadingResult.fromCheckpointJson(saved)));
+    } on FormatException {
+      await _putSetting(storage, _readingCheckpointKey, null);
+      return false;
+    }
+    await _putSetting(storage, _readingCheckpointKey, null);
+    return true;
   });
 
   /// Older versions stored what was heard: it is removed once, and after

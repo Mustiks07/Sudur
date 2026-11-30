@@ -486,4 +486,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get restoreData => '[Нужен перевод]';
+
+  @override
+  String get readPausedBackground => '[Нужен перевод]';
 }

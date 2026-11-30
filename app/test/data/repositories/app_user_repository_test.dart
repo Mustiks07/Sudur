@@ -675,6 +675,53 @@ void main() {
     },
   );
 
+  test('ЭЧ-07: a reading the app was closed in is written at the next start, '
+      'once, without a rating for the unread part', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final full = reading(step);
+    final partial = ReadingResult(
+      from: full.from,
+      to: full.to,
+      mode: full.mode,
+      behavior: full.behavior,
+      startedAt: full.startedAt,
+      duration: full.duration,
+      words: [
+        for (final (i, w) in full.words.indexed)
+          SessionWordResult(
+            wordKey: w.wordKey,
+            outcome: i == 0
+                ? SessionWordOutcome.read
+                : SessionWordOutcome.notRead,
+          ),
+      ],
+      hints: const {},
+      checks: [confirmed(step.from!)],
+      unlocked: const {},
+    );
+    _value(await repository.saveReadingCheckpoint(partial));
+    expect(_value(await repository.recoverInterruptedReading()), isTrue);
+    expect(_value(await repository.recoverInterruptedReading()), isFalse);
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rating, isNull);
+    expect(attempt.outcome, AttemptOutcome.withErrors);
+  });
+
+  test('a damaged reading checkpoint is dropped', () async {
+    _value(await repository.completeOnboarding(draft()));
+    _value(
+      await storage.settings.put((
+        key: 'readingCheckpoint',
+        value: JsonValueData.fromJson(const {'from': 'x'}),
+      )),
+    );
+    expect(_value(await repository.recoverInterruptedReading()), isFalse);
+    expect(_value(await repository.recoverInterruptedReading()), isFalse);
+  });
+
   test('a clean check of a known passage moves its unit to recent', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps

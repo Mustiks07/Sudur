@@ -104,6 +104,46 @@ void main() {
     expect(viewModel.state, ReadState.error);
   });
 
+  test('a pause keeps the reading so far; «Закончить» drops the copy '
+      '(docs/tz 10.6, ЭЧ-07)', () async {
+    await viewModel.start();
+    sessions.session.emit(
+      const WordRevealed(
+        sessionId: 's',
+        atMs: 10,
+        word: w2,
+        reason: RevealReason.heard,
+      ),
+    );
+    await viewModel.appInBackground();
+    expect(viewModel.state, ReadState.paused);
+    expect(viewModel.pauseReason, PauseReason.background);
+    final kept = user.checkpoint;
+    expect(kept, isNotNull);
+    final outcomes = {for (final w in kept!.words) w.wordKey: w.outcome};
+    expect(outcomes[w2], SessionWordOutcome.read);
+    expect(outcomes[w3], SessionWordOutcome.notRead);
+
+    await viewModel.resume();
+    final finishing = viewModel.finish();
+    sessions.session.emit(
+      const SessionFinished(
+        sessionId: 's',
+        atMs: 100,
+        words: [
+          SessionWordResult(wordKey: w1, outcome: SessionWordOutcome.read),
+          SessionWordResult(wordKey: w2, outcome: SessionWordOutcome.read),
+          SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.read),
+        ],
+        eventIds: [],
+        durationMs: 100,
+        audioWasSuitable: true,
+      ),
+    );
+    await finishing;
+    expect(user.checkpoint, isNull);
+  });
+
   test(
     'recall hides all but the first word; support shows all (ЭЧ-01, 13)',
     () {

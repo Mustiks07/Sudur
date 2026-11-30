@@ -497,4 +497,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get restoreData => 'Восстановить мои данные';
+
+  @override
+  String get readPausedBackground =>
+      'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
 }
