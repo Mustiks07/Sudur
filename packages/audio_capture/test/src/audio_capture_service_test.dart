@@ -9,6 +9,80 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:record/record.dart';
 
 void main() {
+  test('REVIEW R27 worker death must release the microphone immediately',
+      () async {
+    final recorder = _FakeRecorder();
+    final service = AudioCaptureService(
+      sessionId: 'review-exit',
+      recorderPort: recorder,
+      workerEntrypoint: _reviewWorker,
+    );
+    addTearDown(service.dispose);
+    final failed = service.events.firstWhere((r) => r is Error<Object>);
+    expect(
+      await service.startMicrophone(
+        vadModelPath: 'unused',
+        permissionExplanationShown: true,
+      ),
+      isA<Ok<void>>(),
+    );
+    recorder.addPcm(Uint8List(640));
+    await failed.timeout(const Duration(seconds: 2));
+    await service.stop();
+    expect(recorder.stopCalls, greaterThan(0));
+  });
+
+  test(
+      'after the worker died, a new start is an error and leaves the '
+      'microphone off', () async {
+    final recorder = _FakeRecorder();
+    final service = AudioCaptureService(
+      sessionId: 'review-restart',
+      recorderPort: recorder,
+      workerEntrypoint: _reviewWorker,
+    );
+    addTearDown(service.dispose);
+    final failed = service.events.firstWhere((r) => r is Error<Object>);
+    await service.startMicrophone(
+      vadModelPath: 'unused',
+      permissionExplanationShown: true,
+    );
+    recorder.addPcm(Uint8List(640));
+    await failed.timeout(const Duration(seconds: 2));
+    final starts = recorder.startCalls;
+    final again = await service
+        .startMicrophone(
+          vadModelPath: 'unused',
+          permissionExplanationShown: true,
+        )
+        .timeout(const Duration(seconds: 2));
+    expect(again, isA<Error<void>>());
+    expect(recorder.startCalls, starts);
+  });
+
+  test('REVIEW R27 an in-flight snippet must not survive closing review',
+      () async {
+    final service = AudioCaptureService(
+      sessionId: 'review-snippet',
+      recorderPort: _FakeRecorder(),
+      workerEntrypoint: _reviewWorker,
+    );
+    addTearDown(service.dispose);
+    expect(
+      await service.startMicrophone(
+        vadModelPath: 'unused',
+        permissionExplanationShown: true,
+      ),
+      isA<Ok<void>>(),
+    );
+    final pending =
+        service.retainReviewSnippet(eventId: 'e', startMs: 0, endMs: 100);
+    service.closeReview();
+    await pending;
+    expect(service.reviewSnippet('e'), isNull);
+    expect(service.reviewSnippetBytes, 0);
+  });
+
   test('does not request microphone before the UI explanation', () async {
     final service = AudioCaptureService(
       sessionId: 'permission-test',
@@ -261,6 +335,7 @@ final class _FakeRecorder implements AudioRecorderPort {
   final StreamController<RecordState> _states =
       StreamController<RecordState>.broadcast();
   int startCalls = 0;
+  int stopCalls = 0;
   int pauseCalls = 0;
   int resumeCalls = 0;
 
@@ -295,7 +370,10 @@ final class _FakeRecorder implements AudioRecorderPort {
   }
 
   @override
-  Future<String?> stop() async => null;
+  Future<String?> stop() async {
+    stopCalls++;
+    return null;
+  }
 }
 
 void _runFakeWorker(SendPort ownerPort) {
@@ -331,5 +409,33 @@ void _runFakeWorker(SendPort ownerPort) {
       'value': null,
     });
     if (operation == 'dispose') requests.close();
+  });
+}
+
+void _reviewWorker(SendPort owner) {
+  final requests = ReceivePort();
+  owner.send(requests.sendPort);
+  requests.listen((raw) async {
+    if (raw is! Map<String, Object?>) return;
+    if (raw['operation'] == 'audio') {
+      Isolate.exit();
+    }
+    Object? value;
+    if (raw['operation'] == 'snippet') {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      value = <String, Object?>{
+        'samples': TransferableTypedData.fromList([Float32List(1600)]),
+        'sampleRate': 16000,
+        'startMs': 0,
+        'endMs': 100,
+      };
+    }
+    owner.send(<String, Object?>{
+      'type': 'response',
+      'requestId': raw['requestId'],
+      'ok': true,
+      'value': value,
+    });
+    if (raw['operation'] == 'dispose') requests.close();
   });
 }
