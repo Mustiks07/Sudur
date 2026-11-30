@@ -163,6 +163,36 @@ final class ReadViewModel extends ChangeNotifier {
   PrototypeReadingSession? _session;
   StreamSubscription<SessionEvent>? _events;
   StreamSubscription<Exception>? _failures;
+  StreamSubscription<PrototypeSessionDiagnostic>? _diagnostics;
+
+  // «Слышу» means speech is being picked out, not only that the level is
+  // fine: with a good level and no speech segment the dot stays grey
+  // (AUD-14).
+  var _signalOk = true;
+  var _speechOpen = false;
+
+  void _onDiagnostic(PrototypeSessionDiagnostic diagnostic) {
+    switch (diagnostic.kind) {
+      case PrototypeDiagnosticKind.segmentOpened:
+        _speechOpen = true;
+      case PrototypeDiagnosticKind.segmentClosed:
+        _speechOpen = false;
+      case PrototypeDiagnosticKind.recognitionPartial ||
+          PrototypeDiagnosticKind.recognitionFinal:
+        return;
+    }
+    _updateSound();
+    if (!_disposed) notifyListeners();
+  }
+
+  void _updateSound() {
+    _sound = !_signalOk
+        ? SoundIndicator.poor
+        : _speechOpen
+        ? SoundIndicator.hearing
+        : SoundIndicator.silence;
+  }
+
   // Settles with the final event, or with null when the session failed,
   // stopped with an error or the screen closed (review F33.7).
   Completer<SessionFinished?>? _finished;
@@ -467,6 +497,7 @@ final class ReadViewModel extends ChangeNotifier {
     _session = session;
     _events = session.events.listen(_onEvent);
     _failures = session.failures.listen((e) => _fail(_errorOf(e)));
+    _diagnostics = session.diagnostics.listen(_onDiagnostic);
     try {
       await session.configureInput(const PrototypeMicrophoneInput());
     } on Exception catch (e) {
@@ -696,20 +727,25 @@ final class ReadViewModel extends ChangeNotifier {
         if (wordKey == _strictWord) _clearStrict();
       case CheckEvent():
         _checks[event.eventId] = event;
-        if (_mode != ReadMode.test) _markCheck(event.words, event.state);
+        // A repetition or a hesitation is an observation, not a mistake:
+        // the word keeps its colour (AUD-03).
+        if (_mode != ReadMode.test && _isMistake(event.kind)) {
+          _markCheck(event.words, event.state);
+        }
         if (_strict && _isMistake(event.kind)) _onStrictMistake(event);
       case CheckStateChanged(:final eventId, :final to):
         final check = _checks[eventId];
         if (check != null) {
           _checks[eventId] = _withState(check, to);
-          if (_mode != ReadMode.test) _markCheck(check.words, to);
+          if (_mode != ReadMode.test && _isMistake(check.kind)) {
+            _markCheck(check.words, to);
+          }
         }
       case PositionLost():
         _current = null;
       case SignalQuality(:final level):
-        _sound = level == SignalQualityLevel.ok
-            ? SoundIndicator.hearing
-            : SoundIndicator.poor;
+        _signalOk = level == SignalQualityLevel.ok;
+        _updateSound();
       case SessionFinished():
         _current = null;
         for (final word in event.words) {
@@ -813,6 +849,7 @@ final class ReadViewModel extends ChangeNotifier {
     _strictTimer?.cancel();
     unawaited(_events?.cancel());
     unawaited(_failures?.cancel());
+    unawaited(_diagnostics?.cancel());
     unawaited(_session?.dispose());
     super.dispose();
   }
