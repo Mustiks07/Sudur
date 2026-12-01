@@ -903,4 +903,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return 'ожидалось: $expected · услышано: $heard';
   }
+
+  @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return 'Сура $surah, аят $ayah. Текст скрыт';
+  }
+
+  @override
+  String get readContinueFromStop => 'Продолжить с места остановки';
 }
