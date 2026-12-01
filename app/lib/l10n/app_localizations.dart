@@ -1333,6 +1333,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод] {expected} {heard}'**
   String prototypeCheckTexts(String expected, String heard);
+
+  /// Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод] {surah} {ayah}'**
+  String mushafAyahHiddenSemantics(int surah, int ayah);
+
+  /// No description provided for @readContinueFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readContinueFromStop;
 }
 
 class _AppLocalizationsDelegate

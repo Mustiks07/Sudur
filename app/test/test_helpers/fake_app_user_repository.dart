@@ -121,6 +121,15 @@ final class FakeAppUserRepository implements AppUserRepository {
   /// Times the interrupted reading was asked to be recovered.
   int recoveries = 0;
 
+  /// Where a reading stopped midway, as `resumePoint` returns it.
+  WordKey? resumeAt;
+
+  @override
+  Future<Result<WordKey?>> resumePoint({
+    required WordKey from,
+    required WordKey to,
+  }) async => Result.ok(resumeAt);
+
   @override
   Future<Result<bool>> recoverInterruptedReading() async {
     recoveries++;

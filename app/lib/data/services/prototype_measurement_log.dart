@@ -90,6 +90,9 @@ final class PrototypeMeasurementLog {
       case PrototypeDiagnosticKind.recognitionFinal:
         _recognitionFinal += 1;
         _addDecodeTime(diagnostic.decodeMs);
+      case PrototypeDiagnosticKind.checkpoint:
+        // Words heard are not a measurement.
+        break;
     }
   }
 
