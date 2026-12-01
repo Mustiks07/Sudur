@@ -94,11 +94,16 @@ Future<void> main(List<String> arguments) async {
     final checkParams = CheckParams.fromJson(thresholds);
     final content = _read(args.option('content'));
     final words = _unwrap(loadContentWords(content));
-    final rulesVersion = args.option('rules-version') ??
+    final baseRules = args.option('rules-version') ??
         switch (thresholds['version']) {
           final String v => v,
           _ => 'builtin',
         };
+    // The identity the app checks (review N48.2): the rules version with the
+    // SHA-256 of the exact thresholds file the run used.
+    final rulesVersion = thresholdsPath == null
+        ? baseRules
+        : rulesIdentity(baseRules, _read(thresholdsPath));
     final check = args.flag('check')
         ? CheckSetup(
             params: checkParams,

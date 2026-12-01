@@ -190,6 +190,7 @@ void main() {
       final a = annotation({1: unc, 2: c, 3: c});
       final n = count(
         a,
+        revealed: {2, 3},
         events: [
           event(CheckKind.substitution, CheckState.confirmed, [1]),
           event(CheckKind.omission, CheckState.unverified, [1]),
@@ -219,7 +220,12 @@ void main() {
       final events = [
         event(CheckKind.substitution, CheckState.unverified, [1]),
       ];
-      final quiet = count(annotation({1: c, 2: c}), events: events);
+      // Word 2 opened: observed, not a refusal.
+      final quiet = count(
+        annotation({1: c, 2: c}),
+        revealed: {2},
+        events: events,
+      );
       final noisy = count(
         annotation({1: c, 2: c}, noise: 'noisy'),
         events: events,
@@ -386,7 +392,7 @@ void main() {
       expect(n.revealed, 2);
     });
 
-    test('refusals have a value once something was observed', () {
+    test('N47.1: a spoken word nothing was observed about is a refusal', () {
       final n = count(
         annotation({1: c, 2: c, 3: om}),
         revealed: {1},
@@ -394,7 +400,26 @@ void main() {
       );
       expect(n.normalSpoken, 2);
       expect(n.normalObserved, 1);
-      expect(Metric.refusalRate.valueIn(n), 0);
+      // Word 2 was spoken and never checked; the omitted word 3 is not.
+      expect(Metric.refusalRate.ratioIn(n), (1, 3));
+    });
+
+    test('N47.2: maximum matching, not first come', () {
+      const broad = [
+        [2, 3],
+        [3],
+      ];
+      expect(maxMatching(broad), 2);
+      const same = [
+        [2],
+        [2],
+      ];
+      expect(maxMatching(same), 1);
+      const none = <List<int>>[
+        [],
+        [1],
+      ];
+      expect(maxMatching(none), 1);
     });
   });
 }

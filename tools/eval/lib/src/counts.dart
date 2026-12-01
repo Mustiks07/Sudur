@@ -185,44 +185,47 @@ final class Counts {
           final w => w.isMistake,
         };
 
-    // One-to-one matching (review AUD-06): every annotated mistake — a word
-    // occurrence or an insertion/jump span — is found by at most one
-    // confirmed event, the first in order. A later event at the same
-    // mistake is a repeated alarm: neither a true positive nor a new
-    // mistake, counted apart.
-    final usedWords = <WordKey>{};
-    final usedSpans = <AnnotatedSpan>{};
-    var confirmedTrue = 0;
-    var duplicateConfirmed = 0;
+    // One-to-one matching (review AUD-06, N47.2): a maximum bipartite
+    // matching between confirmed events and annotated mistakes — a word
+    // occurrence, or an insertion/jump span. One event finds at most one
+    // mistake and one mistake is found by at most one event; an event
+    // that could only find mistakes already found by others is a repeated
+    // alarm, counted apart.
+    final wordEvents = [
+      for (final e in confirmed)
+        if (e.kind == CheckKind.omission || e.kind == CheckKind.substitution)
+          [
+            for (final k in e.words)
+              if (isTrueWord(k)) k,
+          ],
+    ];
+    final spanEvents = [
+      for (final e in confirmed)
+        if (e.kind == CheckKind.insertion || e.kind == CheckKind.jump)
+          [
+            for (final s in e.kind == CheckKind.insertion
+                ? annotation.insertions
+                : annotation.jumps)
+              if (overlaps(e, s)) s,
+          ],
+    ];
+    final wordMatches = maxMatching(wordEvents);
+    final spanMatches = maxMatching(spanEvents);
+    final confirmedTrue = wordMatches + spanMatches;
+    final duplicateConfirmed = [
+          ...wordEvents,
+          ...spanEvents,
+        ].where((candidates) => candidates.isNotEmpty).length -
+        confirmedTrue;
     // КЧ-04 counts a mistake as found only by an event of the same kind.
-    final flaggedOmission = <WordKey>{};
-    final flaggedSubstitution = <WordKey>{};
-    for (final e in confirmed) {
-      switch (e.kind) {
-        case CheckKind.omission || CheckKind.substitution:
-          final hits = e.words.where(isTrueWord).toList();
-          final fresh = hits.where(usedWords.add).toList();
-          if (fresh.isNotEmpty) {
-            confirmedTrue++;
-          } else if (hits.isNotEmpty) {
-            duplicateConfirmed++;
-          }
-          (e.kind == CheckKind.omission ? flaggedOmission : flaggedSubstitution)
-              .addAll(e.words);
-        case CheckKind.insertion || CheckKind.jump:
-          final spans = e.kind == CheckKind.insertion
-              ? annotation.insertions
-              : annotation.jumps;
-          final hits = spans.where((s) => overlaps(e, s)).toList();
-          if (hits.where(usedSpans.add).isNotEmpty) {
-            confirmedTrue++;
-          } else if (hits.isNotEmpty) {
-            duplicateConfirmed++;
-          }
-        case CheckKind.repetition || CheckKind.hesitation:
-          break;
-      }
-    }
+    final flaggedOmission = <WordKey>{
+      for (final e in confirmed)
+        if (e.kind == CheckKind.omission) ...e.words,
+    };
+    final flaggedSubstitution = <WordKey>{
+      for (final e in confirmed)
+        if (e.kind == CheckKind.substitution) ...e.words,
+    };
     Set<WordKey> inState(CheckState state) => {
           for (final e in judged)
             if (e.state == state) ...e.words,
@@ -263,8 +266,20 @@ final class Counts {
       substitutedFound:
           substituted.where((w) => flaggedSubstitution.contains(w.key)).length,
       normalWords: normal ? words.length : 0,
-      normalUnverified:
-          normal ? words.keys.where(unverified.contains).length : 0,
+      // A spoken word nobody decided on and nothing opened could not be
+      // checked as surely as one marked unverified (review N47.1): per
+      // word, so partial coverage is never zero refusals.
+      normalUnverified: normal
+          ? words.keys
+              .where(
+                (k) =>
+                    unverified.contains(k) ||
+                    (spoken.contains(k) &&
+                        !revealed.contains(k) &&
+                        !decided.contains(k)),
+              )
+              .length
+          : 0,
       selfCorrected: selfCorrected.length,
       selfCorrectedFound:
           selfCorrected.where((w) => corrected.contains(w.key)).length,
@@ -360,4 +375,28 @@ final class Counts {
         normalObserved: normalObserved + o.normalObserved,
         repeatedOpenings: repeatedOpenings + o.repeatedOpenings,
       );
+}
+
+/// The size of a maximum matching where item i may take any one of
+/// `candidates[i]` (Kuhn's augmenting paths); each candidate is taken by at
+/// most one item.
+int maxMatching<T>(List<List<T>> candidates) {
+  final owner = <T, int>{};
+  bool assign(int item, Set<T> seen) {
+    for (final candidate in candidates[item]) {
+      if (!seen.add(candidate)) continue;
+      final current = owner[candidate];
+      if (current == null || assign(current, seen)) {
+        owner[candidate] = item;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  var matched = 0;
+  for (var item = 0; item < candidates.length; item++) {
+    if (assign(item, <T>{})) matched++;
+  }
+  return matched;
 }

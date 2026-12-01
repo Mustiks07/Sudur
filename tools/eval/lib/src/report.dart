@@ -1,11 +1,19 @@
+import 'dart:convert';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:eval/src/acceptance.dart';
 import 'package:eval/src/annotation.dart';
 import 'package:eval/src/bootstrap.dart';
 import 'package:eval/src/counts.dart';
 import 'package:eval/src/metrics.dart';
 import 'package:meta/meta.dart';
+
+/// The rules identity of a run, as the app checks it (review N48.2):
+/// [rulesVersion] with the SHA-256 of the exact [thresholdsJson].
+String rulesIdentity(String rulesVersion, String thresholdsJson) =>
+    '$rulesVersion+thresholds-sha256:'
+    '${crypto.sha256.convert(utf8.encode(thresholdsJson))}';
 
 /// Version of the report JSON.
 const int reportFormat = 1;
@@ -137,6 +145,10 @@ final class Report {
         // The fields of eval.json in the model package (docs/tz 12.3).
         'status': 'evaluated',
         'rulesVersion': rulesVersion,
+        // A follow + check run over recognition results, not a replay of
+        // the reading session with sound, quality and time (review N47.3):
+        // not enough to open release modes А–В.
+        'notReleaseEvidence': true,
         'model': model,
         'recordings': recordings,
         'people': people,
