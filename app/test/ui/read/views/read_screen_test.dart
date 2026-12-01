@@ -114,6 +114,27 @@ void main() {
     viewModel.dispose();
   });
 
+  testWidgets('N33.3: a first-letter hint gives a screen reader the shown '
+      'letter only, not the whole word', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final viewModel = await pump(tester);
+    await viewModel.start();
+    sessions.session.emit(
+      const HintGiven(
+        sessionId: 's',
+        atMs: 10,
+        kind: HintKind.firstLetter,
+        wordKey: w2,
+      ),
+    );
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('test-2')), findsNothing);
+    expect(find.bySemanticsLabel('t'), findsOneWidget);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+    viewModel.dispose();
+  });
+
   testWidgets('modelMissing offers download and reading without voice', (
     tester,
   ) async {
