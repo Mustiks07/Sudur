@@ -1,0 +1,64 @@
+Dependency source: audioplayers 6.8.1, MIT, lib/src/audioplayer.dart.
+Static evidence only; no native heap measurement.
+
+252:   ///
+253:   /// The position is going to be reset and you will no longer be able to resume
+254:   /// from the last point.
+255:   Future<void> stop() async {
+256:     desiredState = PlayerState.stopped;
+257:     await creatingCompleter.future;
+258:     if (desiredState == PlayerState.stopped) {
+259:       await _platform.stop(playerId);
+260:       state = PlayerState.stopped;
+261:       await _positionUpdater?.stopAndUpdate();
+262:     }
+263:   }
+264: 
+265:   /// Resumes the audio that has been paused or stopped.
+266:   Future<void> resume() async {
+267:     desiredState = PlayerState.playing;
+
+280: 
+281:   /// Releases the resources associated with this media player.
+282:   ///
+283:   /// The resources are going to be fetched or buffered again as soon as you
+284:   /// call [resume] or change the source.
+285:   Future<void> release() async {
+286:     await stop();
+287:     await _platform.release(playerId);
+288:     // Stop state already set in stop()
+289:     _source = null;
+290:   }
+291: 
+292:   /// Moves the cursor to the desired position.
+293:   Future<void> seek(Duration position) async {
+
+435:       ),
+436:     );
+437:   }
+438: 
+439:   Future<void> setSourceBytes(Uint8List bytes, {String? mimeType}) async {
+440:     if (!kIsWeb &&
+441:         (defaultTargetPlatform == TargetPlatform.iOS ||
+442:             defaultTargetPlatform == TargetPlatform.macOS ||
+443:             defaultTargetPlatform == TargetPlatform.linux)) {
+444:       // Convert to file as workaround
+445:       final tempDir = (await getTemporaryDirectory()).path;
+446:       final bytesHash = Object.hashAll(bytes)
+447:           .toUnsigned(20)
+448:           .toRadixString(16)
+449:           .padLeft(5, '0');
+450:       final file = File('$tempDir/$bytesHash');
+451:       await file.writeAsBytes(bytes);
+452:       await setSourceDeviceFile(file.path, mimeType: mimeType);
+453:     } else {
+454:       _source = BytesSource(bytes, mimeType: mimeType);
+455:       await _completePrepared(
+456:         () => _platform.setSourceBytes(playerId, bytes, mimeType: mimeType),
+457:       );
+458:     }
+459:   }
+460: 
+461:   /// Set the PositionUpdater to control how often the position stream will be
+462:   /// updated. You can use the [FramePositionUpdater], the
+463:   /// [TimerPositionUpdater] or write your own implementation of the

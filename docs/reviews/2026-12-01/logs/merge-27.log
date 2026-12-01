@@ -1,0 +1,41 @@
+Auto-merging packages/testing/README.md
+Merge made by the 'ort' strategy.
+ .../data/services/prototype_asset_installer.dart   | 137 +++++--
+ .../services/prototype_model_package_test.dart     | 133 +++++++
+ packages/asr_sherpa/README.md                      |  69 +++-
+ packages/asr_sherpa/lib/asr_sherpa.dart            |   2 +
+ .../asr_sherpa/lib/src/device_model_selector.dart  | 125 +++++++
+ packages/asr_sherpa/lib/src/model_package.dart     |   8 +
+ .../asr_sherpa/lib/src/model_package_source.dart   |  11 +
+ .../asr_sherpa/lib/src/sherpa_ctc_recognizer.dart  |  15 +
+ packages/asr_sherpa/pubspec.yaml                   |   4 +
+ .../asr_sherpa/test/src/device_benchmark_test.dart |  54 +++
+ .../asr_sherpa/test/src/download_models_test.dart  | 137 +++++++
+ .../asr_sherpa/test/src/model_package_test.dart    | 116 +-----
+ .../test/src/sherpa_ctc_recognizer_test.dart       |  77 ++++
+ packages/asr_sherpa/tool/download_models.sh        |  64 +++-
+ packages/audio_capture/README.md                   |  20 +-
+ packages/audio_capture/lib/audio_capture.dart      |   2 +
+ .../lib/src/audio_capture_config.dart              |  12 +-
+ .../lib/src/audio_capture_service.dart             | 191 ++++++++--
+ .../lib/src/audio_capture_session_source.dart      |  72 +++-
+ .../audio_capture/lib/src/audio_recorder_port.dart |  69 ++++
+ .../lib/src/review_snippet_store.dart              |  56 +++
+ .../test/src/audio_capture_config_spec_test.dart   |  73 ++++
+ .../test/src/audio_capture_service_test.dart       | 395 ++++++++++++++++++++-
+ .../test/src/record_audio_recorder_port_test.dart  |  14 +
+ .../test/src/review_snippet_store_test.dart        |  54 +++
+ packages/testing/README.md                         |   1 +
+ .../testing/lib/src/minimal_asr_model_package.dart |  79 +++++
+ packages/testing/lib/testing.dart                  |   1 +
+ 28 files changed, 1811 insertions(+), 180 deletions(-)
+ create mode 100644 app/test/data/services/prototype_model_package_test.dart
+ create mode 100644 packages/asr_sherpa/lib/src/device_model_selector.dart
+ create mode 100644 packages/asr_sherpa/lib/src/model_package_source.dart
+ create mode 100644 packages/asr_sherpa/test/src/download_models_test.dart
+ create mode 100644 packages/audio_capture/lib/src/audio_recorder_port.dart
+ create mode 100644 packages/audio_capture/lib/src/review_snippet_store.dart
+ create mode 100644 packages/audio_capture/test/src/audio_capture_config_spec_test.dart
+ create mode 100644 packages/audio_capture/test/src/record_audio_recorder_port_test.dart
+ create mode 100644 packages/audio_capture/test/src/review_snippet_store_test.dart
+ create mode 100644 packages/testing/lib/src/minimal_asr_model_package.dart

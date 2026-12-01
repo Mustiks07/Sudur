@@ -10,6 +10,8 @@ import 'package:audio_capture/src/audio_capture_exception.dart';
 import 'package:audio_capture/src/audio_pipeline.dart';
 import 'package:audio_capture/src/frame_accumulator.dart';
 import 'package:audio_capture/src/pcm16_converter.dart';
+import 'package:audio_capture/src/segment_stream_plan.dart';
+import 'package:audio_capture/src/speech_segmenter.dart';
 import 'package:audio_capture/src/vad_queue.dart';
 import 'package:contracts/contracts.dart';
 import 'package:crypto/crypto.dart';
@@ -38,6 +40,7 @@ final class _AudioWorker {
   SignalQualityLevel? _lastQuality;
   var _nextSegmentId = 1;
   int? _openSegmentId;
+  final SegmentStreamPlanner _streamPlanner = SegmentStreamPlanner();
   var _fileCancelled = false;
   var _playbackActive = false;
 
@@ -137,6 +140,7 @@ final class _AudioWorker {
       );
       _config = config;
       _pipeline = AudioPipeline(config);
+      _streamPlanner.reset();
       _frames = FrameAccumulator(
         config.sampleRate * config.captureFrameMs ~/ 1000,
       );
@@ -362,14 +366,7 @@ final class _AudioWorker {
     }
     final segment = pipeline.flush();
     if (segment != null) {
-      final segmentId = _openSegmentId ?? _nextSegmentId++;
-      _emitSegment(segment, config, segmentId);
-      _emitSegmentClosed(
-        segmentId,
-        pipeline.currentSample,
-        config.sampleRate,
-      );
-      _openSegmentId = null;
+      _closeStreamSegment(_streamPlanner.close(segment), config);
     }
   }
 
@@ -378,42 +375,44 @@ final class _AudioWorker {
     Float32List frame,
     AudioCaptureConfig config,
   ) {
-    final openedAt = output.openedAtSample;
-    if (!output.wasSegmentOpen && openedAt != null) {
-      _openStreamSegment(openedAt, config.sampleRate);
+    for (final step in _streamPlanner.plan(output, frame)) {
+      switch (step) {
+        case StreamOpen(:final atSample):
+          _openStreamSegment(atSample, config.sampleRate);
+        case StreamAudio(:final samples, :final start, :final end):
+          final segmentId =
+              _openSegmentId ?? _openStreamSegment(start, config.sampleRate);
+          _emitSegmentAudio(segmentId, samples, start, end, config.sampleRate);
+        case final StreamClose close:
+          _closeStreamSegment(close, config);
+      }
     }
-    final activeSegmentId = _openSegmentId;
-    if (activeSegmentId != null && output.wasSegmentOpen) {
-      _emitSegmentAudio(
-        activeSegmentId,
-        frame,
-        output.frameStart,
-        output.frameEnd,
-        config.sampleRate,
-      );
-    }
-    for (final segment in output.segments) {
-      final segmentId = _openSegmentId ?? _nextSegmentId++;
-      _emitSegment(segment, config, segmentId);
-      _emitSegmentClosed(segmentId, output.frameEnd, config.sampleRate);
-      _openSegmentId = null;
-    }
-    final openedSamples = output.openedSamples;
-    final openedAudioStart = output.openedAudioStartSample;
-    if (output.isSegmentOpen &&
-        openedAt != null &&
-        openedSamples != null &&
-        openedAudioStart != null) {
-      final segmentId =
-          _openSegmentId ?? _openStreamSegment(openedAt, config.sampleRate);
-      _emitSegmentAudio(
-        segmentId,
-        openedSamples,
-        openedAudioStart,
-        output.frameEnd,
-        config.sampleRate,
-      );
-    }
+  }
+
+  /// Emits a closed segment: the segment for review and measurement is
+  /// exactly the audio that was decoded (review AUD-07).
+  void _closeStreamSegment(StreamClose close, AudioCaptureConfig config) {
+    final segmentId = _openSegmentId ?? _nextSegmentId++;
+    final boundary = close.segment.boundary;
+    _emitSegment(
+      ProcessedSegment(
+        boundary: SegmentBoundary(
+          audioStart: close.start,
+          audioEnd: close.end,
+          speechStart: boundary.speechStart < close.start
+              ? close.start
+              : boundary.speechStart,
+          speechEnd:
+              boundary.speechEnd < close.end ? boundary.speechEnd : close.end,
+          pauseBefore: boundary.pauseBefore,
+        ),
+        samples: close.samples,
+      ),
+      config,
+      segmentId,
+    );
+    _emitSegmentClosed(segmentId, close.end, config.sampleRate);
+    _openSegmentId = null;
   }
 
   int _openStreamSegment(int openedAt, int sampleRate) {
@@ -490,6 +489,7 @@ final class _AudioWorker {
     _vad?.clear();
     _lastQuality = null;
     _openSegmentId = null;
+    _streamPlanner.reset(preserveTimeline: preserveTimeline);
   }
 
   void _dispose(int requestId) {
