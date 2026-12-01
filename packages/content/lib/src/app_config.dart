@@ -346,6 +346,10 @@ final class ConfigLoader {
   /// replaces a newer one, whatever order the writes would finish in.
   final Set<Future<VerifiedConfig?>> _checking = {};
 
+  /// The newest file this loader has written, with its source: a write
+  /// that finishes after a newer one put it back (review N24.1).
+  ({VerifiedConfig config, String source})? _newest;
+
   /// At start: the stored copy, checked again, or the built-in values —
   /// also when the store cannot be read.
   Future<ConfigState> current() async {
@@ -428,6 +432,23 @@ final class ConfigLoader {
         }
         switch (await _guard(() => _store.write(source))) {
           case Ok():
+            final newest = _newest;
+            if (newest != null &&
+                newest.config.issuedAt.isAfter(value.issuedAt)) {
+              // A newer file was written while this write was on its way:
+              // it is put back, and this one counts as outdated.
+              await _guard(() => _store.write(newest.source));
+              return ConfigState(
+                newest.config.config,
+                ConfigSource.received,
+                verified: newest.config,
+                refused: ConfigException(
+                  ManifestProblem.outdated,
+                  'issued ${value.issuedAt}, a newer file was stored',
+                ),
+              );
+            }
+            _newest = (config: value, source: source);
             return ConfigState(
               value.config,
               ConfigSource.received,

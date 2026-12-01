@@ -87,6 +87,21 @@ const Map<String, List<ParamSpec>> configSchema = {
     ParamSpec('noisyDbfs', ParamKind.number, -35.0, min: -120, max: 0),
     ParamSpec('clippingRatio', ParamKind.number, 0.01, min: 0, max: 1),
     ParamSpec('signalHoldMs', ParamKind.integer, 3000, min: 0, max: 60000),
+    // Preliminary values of 12.4 (owner decision 01.12.2026, AUD-14).
+    ParamSpec(
+      'activityAboveFloorDb',
+      ParamKind.number,
+      10.0,
+      min: 0,
+      max: 60,
+    ),
+    ParamSpec(
+      'noiseFloorWindowMs',
+      ParamKind.integer,
+      30000,
+      min: 1000,
+      max: 300000,
+    ),
   ],
   'recognition': [
     ParamSpec('asrThreads', ParamKind.integer, 2, min: 1, max: 16),
@@ -225,6 +240,8 @@ final class AudioConfig {
     required this.noisyDbfs,
     required this.clippingRatio,
     required this.signalHoldMs,
+    required this.activityAboveFloorDb,
+    required this.noiseFloorWindowMs,
   });
 
   /// Reads checked values of section `audio`.
@@ -239,6 +256,8 @@ final class AudioConfig {
         noisyDbfs: (v['noisyDbfs']! as num).toDouble(),
         clippingRatio: (v['clippingRatio']! as num).toDouble(),
         signalHoldMs: v['signalHoldMs']! as int,
+        activityAboveFloorDb: (v['activityAboveFloorDb']! as num).toDouble(),
+        noiseFloorWindowMs: v['noiseFloorWindowMs']! as int,
       );
 
   /// Built-in values (docs/tz 12.4).
@@ -253,6 +272,8 @@ final class AudioConfig {
     noisyDbfs: -35,
     clippingRatio: 0.01,
     signalHoldMs: 3000,
+    activityAboveFloorDb: 10,
+    noiseFloorWindowMs: 30000,
   );
 
   /// Ring buffer length, s. `ringBufferSec`, 10.2.
@@ -284,6 +305,14 @@ final class AudioConfig {
 
   /// How long a signal state holds before it changes, ms. `signalHoldMs`, 10.2.
   final int signalHoldMs;
+
+  /// How far above the recent noise floor a window without speech counts as
+  /// input activity, dB. `activityAboveFloorDb`, 12.4 (AUD-14).
+  final double activityAboveFloorDb;
+
+  /// How far back the noise floor is looked for, ms. `noiseFloorWindowMs`,
+  /// 12.4 (AUD-14).
+  final int noiseFloorWindowMs;
 }
 
 /// Распознавание, не привязанное к модели: `asr_sherpa` (10.3).

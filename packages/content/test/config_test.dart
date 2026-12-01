@@ -140,6 +140,29 @@ void main() {
     expect(current.verified?.issuedAt, DateTime.utc(2026, 11, 21));
   });
 
+  test('DEC01 R24 late arrival cannot overwrite newer config', () async {
+    final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
+    final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
+    final store = _Dec01LateStore(older);
+    final loader = ConfigLoader(keys: trust, store: store);
+    final first = loader.accept(older);
+    await store.started.future;
+    final second = loader.accept(newer);
+    // A correct serialized writer may wait for the first write. Give a
+    // concurrent faulty writer time to overtake it, without deadlocking
+    // the correct implementation this regression is intended to allow.
+    await Future.any<Object?>(
+      [second, Future<void>.delayed(const Duration(seconds: 1))],
+    );
+    store.release.complete();
+    await first;
+    await second;
+    expect(
+      (await loader.current()).verified?.issuedAt,
+      DateTime.utc(2026, 11, 21),
+    );
+  });
+
   group('built-in values match docs/tz 12.4', () {
     test('every parameter of the spec tables, with its value', () {
       final tables = specTables();
@@ -518,6 +541,25 @@ final class _ReviewRacingStore implements ConfigStore {
     if (source == older) await newerWritten.future;
     value = source;
     if (source != older) newerWritten.complete();
+    return const Result.ok(null);
+  }
+}
+
+final class _Dec01LateStore implements ConfigStore {
+  _Dec01LateStore(this.older);
+  final String older;
+  final started = Completer<void>();
+  final release = Completer<void>();
+  String? value;
+  @override
+  Future<Result<String?>> read() async => Result.ok(value);
+  @override
+  Future<Result<void>> write(String source) async {
+    if (source == older) {
+      started.complete();
+      await release.future;
+    }
+    value = source;
     return const Result.ok(null);
   }
 }
