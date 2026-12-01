@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:asr_sherpa/asr_sherpa.dart';
 import 'package:audio_capture/audio_capture.dart' as audio;
+import 'package:check/check.dart';
 import 'package:contracts/contracts.dart';
+import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/foundation.dart';
+import 'package:follow/follow.dart';
 import 'package:quran_text/quran_text.dart';
 import 'package:session/session.dart';
 import 'package:sudur/data/services/prototype_session.dart';
@@ -321,7 +325,20 @@ final class PrototypeSessionAudioSource implements SessionAudioSource {
 SessionIsolateWorker createPrototypeSessionWorker(
   SessionAudioSource audioSource,
   Object? rawConfiguration,
-) {
+) => buildPrototypeSessionWorker(
+  audioSource,
+  rawConfiguration,
+  createRecognizer: (sessionId) => SherpaCtcRecognizer(sessionId: sessionId),
+);
+
+/// [createPrototypeSessionWorker] with the recognizer as a seam, so tests
+/// run the real factory with a scripted recognizer.
+@visibleForTesting
+SessionIsolateWorker buildPrototypeSessionWorker(
+  SessionAudioSource audioSource,
+  Object? rawConfiguration, {
+  required SpeechRecognizer Function(String sessionId) createRecognizer,
+}) {
   if (rawConfiguration is! Map<String, Object?>) {
     throw const PrototypeRealSessionException(
       'invalidConfiguration',
@@ -338,6 +355,12 @@ SessionIsolateWorker createPrototypeSessionWorker(
       'The diagnostic port is invalid.',
     );
   }
+  // One snapshot of the model's parameters for the whole session (review
+  // AUD-10): parsed once here, never re-read while the session runs.
+  final params = SessionParamsSnapshot.parse(
+    _requiredString(rawConfiguration, 'thresholdsJson'),
+    rulesVersion: _requiredString(rawConfiguration, 'rulesVersion'),
+  );
   // Either the prototype content (pages 582–583) or the whole-Quran text
   // (format 2, ADR 0004) for any passage.
   final loaded = rawConfiguration['wholeQuranText'] == true
@@ -354,11 +377,11 @@ SessionIsolateWorker createPrototypeSessionWorker(
   final text = InMemoryQuranText(
     words: words,
     normalizers: <Normalizer>[normalizer],
-    params: SearchParams.defaults,
+    params: params.search,
   );
   return ReadingSession(
     recognizer: _DiagnosticSpeechRecognizer(
-      SherpaCtcRecognizer(sessionId: sessionId),
+      createRecognizer(sessionId),
       diagnosticPort,
     ),
     audioSource: audioSource,
@@ -367,12 +390,70 @@ SessionIsolateWorker createPrototypeSessionWorker(
     versions: ReadingVersions(
       modelId: 'pending',
       modelVersion: 'pending',
-      rulesVersion: _requiredString(rawConfiguration, 'rulesVersion'),
+      rulesVersion: params.rulesVersion,
       textVersion: _requiredString(rawConfiguration, 'textVersion'),
     ),
     modelDirectory: _requiredString(rawConfiguration, 'modelDirectory'),
     createSessionId: () => sessionId,
+    followParams: params.follow,
+    checkParams: params.check,
   );
+}
+
+/// The follow, check and search parameters of one session, from the
+/// model package's `thresholds.json` (review AUD-10).
+@immutable
+final class SessionParamsSnapshot {
+  const new _({
+    required this.follow,
+    required this.check,
+    required this.search,
+    required this.sha256,
+    required this.rulesVersion,
+  });
+
+  /// Validates [thresholdsJson] and takes its parameters. Throws
+  /// [PrototypeRealSessionException] for a broken file: a session never
+  /// silently falls back to the built-in values.
+  factory parse(String thresholdsJson, {required String rulesVersion}) {
+    try {
+      final json = jsonDecode(thresholdsJson);
+      if (json is! Map<String, Object?>) {
+        throw const FormatException('thresholds.json is not an object.');
+      }
+      final follow = FollowParams.fromJson(json);
+      final check = CheckParams.fromJson(json);
+      final hash = crypto.sha256.convert(utf8.encode(thresholdsJson));
+      return SessionParamsSnapshot._(
+        follow: follow,
+        check: check,
+        search: SearchParams(ngramSize: follow.ngramSize),
+        sha256: '$hash',
+        // The parameters a session used are stored with every attempt.
+        rulesVersion: '$rulesVersion+thresholds-sha256:$hash',
+      );
+    } on FormatException {
+      throw const PrototypeRealSessionException(
+        'invalidThresholds',
+        'The model parameters are invalid.',
+      );
+    }
+  }
+
+  /// Following parameters.
+  final FollowParams follow;
+
+  /// Mistake detection parameters.
+  final CheckParams check;
+
+  /// Text search parameters.
+  final SearchParams search;
+
+  /// SHA-256 of the exact `thresholds.json` the session uses.
+  final String sha256;
+
+  /// The rules version with [sha256]: what the session's events carry.
+  final String rulesVersion;
 }
 
 Map<String, Object?> _workerConfiguration(
@@ -383,6 +464,7 @@ Map<String, Object?> _workerConfiguration(
   'contentJson': configuration.contentJson,
   'wholeQuranText': configuration.wholeQuranText,
   'normalizerJson': configuration.normalizerJson,
+  'thresholdsJson': configuration.thresholdsJson,
   'modelDirectory': configuration.modelDirectory,
   'textVersion': configuration.textVersion,
   'rulesVersion': configuration.rulesVersion,

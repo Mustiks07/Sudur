@@ -60,6 +60,10 @@ final class LocalReadingRepository implements ReadingRepository {
       final model = installed.modelDirectory;
       final vad = installed.vadModelPath;
       final voice = model != null && vad != null;
+      // One read: the limits and the session use the same parameters.
+      final thresholds = voice
+          ? await File('$model/thresholds.json').readAsString()
+          : null;
       return Result.ok(
         ReadingPassage(
           from: from,
@@ -67,20 +71,21 @@ final class LocalReadingRepository implements ReadingRepository {
           ayahs: text.ayahs,
           pages: pages?.pages,
           fontFamilies: pages?.fontFamilies ?? const {},
-          session: voice
+          session: voice && thresholds != null
               ? PrototypeSessionConfiguration(
                   words: text.words,
                   contentJson: textJson,
                   wholeQuranText: true,
                   normalizerJson: await File('$model/normalizer.json')
                       .readAsString(),
+                  thresholdsJson: thresholds,
                   modelDirectory: model,
                   vadModelPath: vad,
                   textVersion: text.textVersion,
                   rulesVersion: readingRulesVersion,
                 )
               : null,
-          limits: voice ? await _limits(model) : null,
+          limits: thresholds == null ? null : _limits(thresholds),
         ),
       );
     } on Exception catch (error) {
@@ -130,10 +135,8 @@ final class LocalReadingRepository implements ReadingRepository {
     );
   }
 
-  Future<ReadingLimits> _limits(String modelDirectory) async {
-    final json = jsonDecode(
-      await File('$modelDirectory/thresholds.json').readAsString(),
-    );
+  ReadingLimits _limits(String thresholdsJson) {
+    final json = jsonDecode(thresholdsJson);
     int value(String key) => switch (json) {
       final Map<String, Object?> map when map[key] is num =>
         (map[key]! as num).toInt(),

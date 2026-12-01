@@ -44,6 +44,7 @@ final class PrototypeBundle {
       words: List.unmodifiable(words),
       contentJson: sessionConfiguration.contentJson,
       normalizerJson: sessionConfiguration.normalizerJson,
+      thresholdsJson: sessionConfiguration.thresholdsJson,
       modelDirectory: sessionConfiguration.modelDirectory,
       vadModelPath: sessionConfiguration.vadModelPath,
       textVersion: sessionConfiguration.textVersion,
@@ -115,6 +116,9 @@ final class LocalPrototypeRepository implements PrototypeRepository {
         words: content.sessionWords,
         contentJson: json,
         normalizerJson: normalizerJson,
+        thresholdsJson: await File(
+          '${resources.modelDirectory}/thresholds.json',
+        ).readAsString(),
         modelDirectory: resources.modelDirectory,
         vadModelPath: resources.vadModelPath,
         textVersion: 'content-p582-583-928326595eea',

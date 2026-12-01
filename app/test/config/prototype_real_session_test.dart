@@ -29,6 +29,7 @@ void main() {
           "wordSeparator": " "
         }
       ''',
+        'thresholdsJson': '{}',
         'modelDirectory': '/verified/model',
         'textVersion': 'fixture',
         'rulesVersion': 'test-rules',
@@ -114,6 +115,7 @@ const _configuration = PrototypeSessionConfiguration(
   words: <WordKey>[WordKey(78, 1, 1)],
   contentJson: '{}',
   normalizerJson: '{}',
+  thresholdsJson: '{}',
   modelDirectory: '/unused/model',
   vadModelPath: '/unused/vad.onnx',
   textVersion: 'test-text',

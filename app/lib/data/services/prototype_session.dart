@@ -86,6 +86,7 @@ final class PrototypeSessionConfiguration {
     required this.words,
     required this.contentJson,
     required this.normalizerJson,
+    required this.thresholdsJson,
     required this.modelDirectory,
     required this.vadModelPath,
     required this.textVersion,
@@ -105,6 +106,11 @@ final class PrototypeSessionConfiguration {
 
   /// Normalizer supplied with the selected ASR package.
   final String normalizerJson;
+
+  /// `thresholds.json` of the selected ASR package, read once when the
+  /// passage is prepared: the follow and check parameters of the whole
+  /// session (review AUD-10). Parsed and hashed inside the session worker.
+  final String thresholdsJson;
 
   /// Verified ASR package directory.
   final String modelDirectory;

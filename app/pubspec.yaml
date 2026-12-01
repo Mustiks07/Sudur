@@ -13,6 +13,8 @@ dependencies:
     path: ../packages/asr_sherpa
   audio_capture:
     path: ../packages/audio_capture
+  check:
+    path: ../packages/check
   contracts:
     path: ../packages/contracts
   crypto: 3.0.6
@@ -20,6 +22,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  follow:
+    path: ../packages/follow
   go_router: 18.1.4
   material_ui: 1.11.0
   mushaf_view:
@@ -38,12 +42,8 @@ dependencies:
   wakelock_plus: 1.8.2
 
 dev_dependencies:
-  check:
-    path: ../packages/check
   flutter_test:
     sdk: flutter
-  follow:
-    path: ../packages/follow
   testing:
     path: ../packages/testing
 
