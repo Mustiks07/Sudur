@@ -26,6 +26,11 @@ final class StableWords {
 
   int? _segmentId;
   int _segmentStartMs = 0;
+
+  // End of the audio the segment's earlier results covered: a word that
+  // starts at or after it was not heard before, whatever its text (review
+  // N43.1).
+  int? _coveredEndMs;
   bool _segmentClosed = false;
   final List<Token> _taken = [];
   final List<({List<Token> tokens, int startMs})> _partials = [];
@@ -37,6 +42,7 @@ final class StableWords {
       _segmentId = result.segmentId;
       _segmentStartMs = result.audioStartMs;
       _segmentClosed = false;
+      _coveredEndMs = null;
       _taken.clear();
       _partials.clear();
     }
@@ -44,9 +50,13 @@ final class StableWords {
 
     final tokens = tokenize(result.text, tokens: result.tokens);
     final slid = result.audioStartMs > _segmentStartMs;
+    final covered = _coveredEndMs;
+    if (covered == null || result.audioEndMs > covered) {
+      _coveredEndMs = result.audioEndMs;
+    }
     if (result.isFinal) {
       _segmentClosed = true;
-      return _take(tokens, slid: slid);
+      return _take(tokens, slid: slid, coveredEndMs: covered);
     }
 
     _partials.add((tokens: tokens, startMs: result.audioStartMs));
@@ -62,7 +72,11 @@ final class StableWords {
       );
       if (agreed < stableLength) stableLength = agreed;
     }
-    return _take(tokens.sublist(0, stableLength), slid: slid);
+    return _take(
+      tokens.sublist(0, stableLength),
+      slid: slid,
+      coveredEndMs: covered,
+    );
   }
 
   /// Splits recognized text by the model's separator, keeping each
@@ -113,7 +127,11 @@ final class StableWords {
   /// from the first change on are taken again, so no heard word is lost
   /// (review AUD-02); what was heard is never replaced by what was
   /// expected.
-  List<Token> _take(List<Token> stable, {required bool slid}) {
+  List<Token> _take(
+    List<Token> stable, {
+    required bool slid,
+    required int? coveredEndMs,
+  }) {
     if (!slid) {
       final common =
           _taken.length < stable.length ? _taken.length : stable.length;
@@ -121,7 +139,7 @@ final class StableWords {
         if (_taken[i].key != stable[i].key) return _revise(stable, i);
       }
     }
-    final start = slid ? _overlapEnd(stable) : _taken.length;
+    final start = slid ? _overlapEnd(stable, coveredEndMs) : _taken.length;
     if (start >= stable.length) return const [];
     final fresh = stable.sublist(start);
     _taken.addAll(fresh);
@@ -167,14 +185,23 @@ final class StableWords {
   }
 
   /// Index in [stable] right after the longest tail of the taken words that
-  /// starts [stable]. With no overlap at all every word is new.
-  int _overlapEnd(List<Token> stable) {
+  /// starts [stable]. With no overlap at all every word is new. A word that
+  /// starts at or after [coveredEndMs] — past all audio heard before — is
+  /// a new occurrence even with the same text (review N43.1): the overlap
+  /// is a matter of the same sound, not only of the same letters.
+  int _overlapEnd(List<Token> stable, int? coveredEndMs) {
+    bool heardBefore(Token token) {
+      final at = token.atMs;
+      return at == null || coveredEndMs == null || at < coveredEndMs;
+    }
+
     final longest =
         _taken.length < stable.length ? _taken.length : stable.length;
     for (var k = longest; k > 0; k--) {
       var same = true;
       for (var t = 0; t < k && same; t++) {
-        same = _taken[_taken.length - k + t].key == stable[t].key;
+        same = _taken[_taken.length - k + t].key == stable[t].key &&
+            heardBefore(stable[t]);
       }
       if (same) return k;
     }
