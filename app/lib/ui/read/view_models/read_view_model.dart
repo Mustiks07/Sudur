@@ -620,6 +620,7 @@ final class ReadViewModel extends ChangeNotifier {
       hints: _hints,
       checks: announcesMistakes ? _checks.values.toList() : const [],
       unlocked: _unlocked,
+      rated: _release.ratesReading,
     );
   }
 
@@ -717,6 +718,7 @@ final class ReadViewModel extends ChangeNotifier {
       // Without an evaluated check no mistake goes into the plan.
       checks: announcesMistakes ? _checks.values.toList() : const [],
       unlocked: _unlocked,
+      rated: _release.ratesReading,
     );
     _keepScreenOn(on: false);
     final written = await _user.recordReading(result);

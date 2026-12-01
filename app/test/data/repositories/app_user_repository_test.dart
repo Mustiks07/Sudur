@@ -412,9 +412,11 @@ void main() {
     SessionMode mode = SessionMode.test,
     List<CheckEvent> checks = const [],
     Map<HintKind, int> hints = const {},
+    bool rated = true,
   }) {
     final words = index.passagesOf(78).first;
     return ReadingResult(
+      rated: rated,
       stepId: step.id,
       from: step.from!,
       to: step.to!,
@@ -470,6 +472,21 @@ void main() {
       );
     },
   );
+
+  test('mode Г: reading on the visible text gives the plan no rating '
+      '(13.2, owner decision 01.12.2026)', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(
+      await repository.recordReading(
+        reading(step, mode: SessionMode.supported, rated: false),
+      ),
+    );
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rating, isNull);
+  });
 
   test(
     'REVIEW R33 a partial hinted passage must not receive a rating',

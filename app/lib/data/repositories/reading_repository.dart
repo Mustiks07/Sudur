@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/models/reading_models.dart';
+import 'package:sudur/data/services/model_release.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_content_parser.dart';
 import 'package:sudur/data/services/prototype_session.dart';
@@ -31,9 +32,6 @@ abstract interface class ReadingRepository {
     required void Function(PrototypeDownloadProgress progress) onProgress,
   });
 }
-
-/// Rules version written with every event (docs/tz 12.4 values).
-const String readingRulesVersion = 'tz-12.4-v1';
 
 /// Pages with layout in the prototype (ADR 0002).
 const List<int> _layoutPages = [582, 583];
@@ -89,13 +87,8 @@ final class LocalReadingRepository implements ReadingRepository {
                 )
               : null,
           limits: withVoice ? await _limits(model) : null,
-          release: ReleaseGate(
-            mode: withVoice
-                ? releaseModeOf(
-                    await File('$model/eval.json').readAsString(),
-                    rulesVersion: readingRulesVersion,
-                  )
-                : ReleaseMode.d,
+          release: await releaseGateOf(
+            withVoice ? model : null,
             experimental: _experimentalCheck,
           ),
         ),
@@ -163,37 +156,6 @@ final class LocalReadingRepository implements ReadingRepository {
       strictMaxWaitMs: value('strictMaxWaitMs'),
     );
   }
-}
-
-/// The release mode an `eval.json` grants (docs/tz 5.3, review AUD-01).
-///
-/// Only a real evaluation counts: `releaseMode` as the evaluation report
-/// writes it («А»…«Г»), made with [rulesVersion]. Anything else — a model
-/// never evaluated (`status: notEvaluated`), an evaluation of other rules,
-/// a broken file — is mode Г.
-@visibleForTesting
-ReleaseMode releaseModeOf(String evalJson, {required String rulesVersion}) {
-  final Object? json;
-  try {
-    json = jsonDecode(evalJson);
-  } on FormatException {
-    return ReleaseMode.d;
-  }
-  if (json
-      case {
-        'status': 'evaluated',
-        'rulesVersion': final String rules,
-        'releaseMode': final String letter,
-      }
-      when rules == rulesVersion) {
-    return switch (letter) {
-      'А' => ReleaseMode.a,
-      'Б' => ReleaseMode.b,
-      'В' => ReleaseMode.c,
-      _ => ReleaseMode.d,
-    };
-  }
-  return ReleaseMode.d;
 }
 
 /// The words of [from]–[to] from the whole-Quran text JSON (format 2),

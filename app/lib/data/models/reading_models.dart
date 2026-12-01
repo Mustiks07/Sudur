@@ -144,6 +144,14 @@ final class ReleaseGate {
   bool get announcesMistakes =>
       experimental || mode == ReleaseMode.a || mode == ReleaseMode.b;
 
+  /// Whether review steps of «Сегодня» are read with voice: in Г they go
+  /// straight to self-check (13.2, owner decision 01.12.2026).
+  bool get reviewsWithVoice => experimental || mode != ReleaseMode.d;
+
+  /// Whether a reading gives the plan a rating: not without an evaluated
+  /// check in Г (13.2).
+  bool get ratesReading => experimental || mode != ReleaseMode.d;
+
   /// Whether strict behavior is offered (А only).
   bool get strictAllowed => experimental || mode == ReleaseMode.a;
 
@@ -190,6 +198,7 @@ final class ReadingResult {
     required List<CheckEvent> checks,
     required Set<WordKey> unlocked,
     this.stepId,
+    this.rated = true,
   }) : words = List.unmodifiable(words),
        hints = Map.unmodifiable(hints),
        checks = List.unmodifiable(checks),
@@ -197,6 +206,10 @@ final class ReadingResult {
 
   /// Step of “Today” that was read, if any.
   final String? stepId;
+
+  /// Whether the reading gives the plan a rating: false for reading on the
+  /// visible text without an evaluated check (mode Г, 13.2).
+  final bool rated;
 
   /// First word of the passage.
   final WordKey from;
@@ -263,6 +276,7 @@ final class ReadingResult {
         },
     ],
     'unlocked': [for (final w in unlocked) _key(w)],
+    'rated': rated,
   };
 
   /// Reads [toCheckpointJson]; throws [FormatException] on anything else.
@@ -273,6 +287,8 @@ final class ReadingResult {
       final checks = json['checks']! as List<Object?>;
       return ReadingResult(
         stepId: json['stepId'] as String?,
+        // Checkpoints written before 01.12.2026 were all rated.
+        rated: json['rated'] as bool? ?? true,
         from: _parseKey(json['from']),
         to: _parseKey(json['to']),
         mode: SessionMode.values.byName(json['mode']! as String),

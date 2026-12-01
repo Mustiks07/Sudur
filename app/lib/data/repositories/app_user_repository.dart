@@ -19,6 +19,7 @@ import 'package:sudur/data/services/app_canon_service.dart';
 import 'package:sudur/data/services/app_file_service.dart';
 import 'package:sudur/data/services/app_planner_service.dart';
 import 'package:sudur/data/services/app_storage_service.dart';
+import 'package:sudur/data/services/model_release.dart';
 import 'package:sudur/data/services/notification_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 
@@ -171,6 +172,7 @@ final class StorageAppUserRepository implements AppUserRepository {
     NotificationService notifications = const NoNotificationService(),
     ReminderText Function(AppLanguage language, int minutes)? reminderText,
     UserDataChanges? changes,
+    bool experimentalCheck = false,
   }) : _storageService = storage,
        _files = files,
        _modelInstaller = modelInstaller,
@@ -181,7 +183,11 @@ final class StorageAppUserRepository implements AppUserRepository {
        _config = config,
        _notifications = notifications,
        _reminderText = reminderText,
-       _changes = changes;
+       _changes = changes,
+       _experimentalCheck = experimentalCheck;
+
+  /// Development build: checking stays available, marked as an experiment.
+  final bool _experimentalCheck;
 
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
@@ -1093,7 +1099,10 @@ final class StorageAppUserRepository implements AppUserRepository {
     final attempts = _unwrap(await storage.attempts.listForUnit(unit.id));
     final before = await _plannerUnit(storage, canon, unit, state, attempts);
     final hintCount = hints.values.fold(0, (sum, n) => sum + n);
-    final after = complete
+    // Reading on the visible text without an evaluated check gives the plan
+    // no rating (13.2, owner decision 01.12.2026).
+    final rated = complete && result.rated;
+    final after = rated
         ? _planner.applyReading(
             before,
             Attempt(
@@ -1108,7 +1117,7 @@ final class StorageAppUserRepository implements AppUserRepository {
             ),
           )
         : before;
-    final rating = complete ? after.history.last.assessment.rating : null;
+    final rating = rated ? after.history.last.assessment.rating : null;
     _unwrap(
       await storage.attempts.recordPassage(
         PassageWrite(
@@ -2261,6 +2270,14 @@ final class StorageAppUserRepository implements AppUserRepository {
           download.kind == DownloadKind.model &&
           download.state == DownloadState.installed,
     );
+    // Release mode Г (the check has not passed the evaluation, 5.3): review
+    // goes straight to self-check (13.2, owner decision 01.12.2026).
+    final selfCheckReview =
+        !modelMissing &&
+        !(await installedReleaseGate(
+          _modelInstaller,
+          experimental: _experimentalCheck,
+        )).reviewsWithVoice;
     final condition = freeLimitReached
         ? TodayCondition.freeLimitReached
         : modelMissing
@@ -2281,7 +2298,9 @@ final class StorageAppUserRepository implements AppUserRepository {
             from: step.from,
             to: step.to,
             requiresVoice: step.requiresVoice,
-            selfCheck: step.requiresVoice && (freeLimitReached || modelMissing),
+            selfCheck:
+                step.requiresVoice &&
+                (freeLimitReached || modelMissing || selfCheckReview),
             done: step.done,
             // A learning that stopped midway goes on in «Заучивание»
             // whatever the planner's queue says now (review F37.2).

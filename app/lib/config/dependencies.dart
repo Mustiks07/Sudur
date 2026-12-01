@@ -78,6 +78,7 @@ class AppDependencies extends StatelessWidget {
       notifications: notifications,
       reminderText: _reminderText,
       changes: dataChanges,
+      experimentalCheck: config == AppConfig.dev,
     );
     return MultiProvider(
       providers: [

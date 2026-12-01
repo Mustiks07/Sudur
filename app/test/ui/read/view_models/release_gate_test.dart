@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/models/reading_models.dart';
-import 'package:sudur/data/repositories/reading_repository.dart';
+import 'package:sudur/data/services/model_release.dart';
 import 'package:sudur/ui/read/view_models/read_view_model.dart';
 
 import '../../../test_helpers/fake_app_user_repository.dart';
@@ -13,6 +15,41 @@ import '../read_test_helpers.dart';
 // eval.json; a model that did not pass the evaluation announces no
 // mistakes in the working build.
 void main() {
+  group('the installed model → gate (owner decision 01.12.2026)', () {
+    late Directory model;
+    setUp(() => model = Directory.systemTemp.createTempSync('sudur-eval'));
+    tearDown(() => model.deleteSync(recursive: true));
+
+    test('a prototype package: review goes to self-check, no rating', () async {
+      File(
+        '${model.path}/eval.json',
+      ).writeAsStringSync('{"status": "notEvaluated", "stage": "prototype"}');
+      final gate = await releaseGateOf(model.path, experimental: false);
+      expect(gate.mode, ReleaseMode.d);
+      expect(gate.reviewsWithVoice, isFalse);
+      expect(gate.ratesReading, isFalse);
+    });
+
+    test('an evaluated model of these rules: review with voice', () async {
+      File('${model.path}/eval.json').writeAsStringSync(
+        '{"status": "evaluated", "rulesVersion": "$readingRulesVersion", '
+        '"releaseMode": "В"}',
+      );
+      final gate = await releaseGateOf(model.path, experimental: false);
+      expect(gate.mode, ReleaseMode.c);
+      expect(gate.reviewsWithVoice, isTrue);
+      expect(gate.ratesReading, isTrue);
+    });
+
+    test('no eval.json is mode Г; the development build keeps voice', () async {
+      final gate = await releaseGateOf(model.path, experimental: false);
+      expect(gate.mode, ReleaseMode.d);
+      final dev = await releaseGateOf(model.path, experimental: true);
+      expect(dev.reviewsWithVoice, isTrue);
+      expect(dev.ratesReading, isTrue);
+    });
+  });
+
   group('eval.json → release mode', () {
     const rules = 'tz-12.4-v1';
 
@@ -91,6 +128,8 @@ void main() {
       await finishing;
 
       final result = user.readings.single;
+      // Reading on the visible text gives the plan no rating (13.2).
+      expect(result.rated, isFalse);
       // No automatic mistake goes into the plan: the word could not be
       // checked, and no check event is written.
       expect(result.checks, isEmpty);
