@@ -9,14 +9,13 @@ import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/core/widgets/load_state_widgets.dart';
 
 void main() {
-  test('a missing native library: type and the first line of the message', () {
+  test('a missing native library: type and the library from the allowlist', () {
     final reason = technicalReason(
       ArgumentError(
         "Failed to load dynamic library 'libsqlite3.so': dlopen failed",
       ),
     );
-    expect(reason, startsWith('ArgumentError'));
-    expect(reason, contains('libsqlite3.so'));
+    expect(reason, 'ArgumentError: library not loaded: libsqlite3.so');
   });
 
   test('no statement values, no paths, no long text', () {
@@ -38,16 +37,12 @@ void main() {
     );
     expect(file, 'FileSystemException: os error 13');
 
+    // The message of an unknown error is never passed on (review N29.1).
     final path = technicalReason(
       StateError('cannot open /storage/emulated/0/Alice/notes/db.sqlite'),
     );
-    expect(path, isNot(contains('Alice')));
-    expect(path, contains('db.sqlite'));
-
-    expect(
-      technicalReason(StateError('x' * 1000)).length,
-      lessThanOrEqualTo(240),
-    );
+    expect(path, 'StateError');
+    expect(technicalReason(StateError('x' * 1000)), 'StateError');
   });
 
   for (final (config, shown) in [
