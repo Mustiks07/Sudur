@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:asr_sherpa/src/device_benchmark.dart';
 import 'package:asr_sherpa/src/isolate_protocol.dart';
 import 'package:asr_sherpa/src/model_package_source.dart';
+import 'package:asr_sherpa/src/recognition_load.dart';
 import 'package:asr_sherpa/src/recognizer_config.dart';
 import 'package:asr_sherpa/src/recognizer_exception.dart';
 import 'package:asr_sherpa/src/recognizer_worker.dart';
@@ -168,6 +169,7 @@ final class SherpaCtcRecognizer implements SpeechRecognizer {
       'samples': TransferableTypedData.fromList(<TypedData>[bytes]),
       'sampleRateHz': sampleRateHz,
       'startMs': startMs,
+      'sentAtUs': monotonicMicros(),
     });
   }
 
@@ -198,6 +200,7 @@ final class SherpaCtcRecognizer implements SpeechRecognizer {
       'requestId': requestId,
       'operation': 'closeSegment',
       'segmentId': segmentId,
+      'sentAtUs': monotonicMicros(),
     });
   }
 
@@ -230,6 +233,43 @@ final class SherpaCtcRecognizer implements SpeechRecognizer {
       );
     }
     return Result.ok(benchmarkFromMessage(value));
+  }
+
+  /// The recognizer's load in this session (review AUD-09): real-time
+  /// factor, readiness, the oldest wait and whether the phone keeps up.
+  Future<Result<AsrLoadStats>> loadStats() async {
+    final workerFailure = _workerFailure;
+    if (workerFailure != null) return Result.error(workerFailure);
+    if (_disposed || _workerPort == null || _info == null) {
+      return const Result.error(
+        SherpaRecognizerException(
+          'notLoaded',
+          'No recognition model is loaded.',
+        ),
+      );
+    }
+    final response = await _sendAndWait('loadStats', const <String, Object?>{});
+    final error = _errorFromResponse(response);
+    if (error != null) return Result.error(error);
+    final value = response['value'];
+    if (value is! Map<String, Object?>) {
+      return const Result.error(
+        SherpaRecognizerException(
+          'workerProtocol',
+          'The worker returned invalid load statistics.',
+        ),
+      );
+    }
+    try {
+      return Result.ok(AsrLoadStats.fromMessage(value));
+    } on FormatException {
+      return const Result.error(
+        SherpaRecognizerException(
+          'workerProtocol',
+          'The worker returned invalid load statistics.',
+        ),
+      );
+    }
   }
 
   @override
