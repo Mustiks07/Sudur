@@ -493,5 +493,14 @@
       }
     }
   },
-  "readContinueFromStop": "[Нужен перевод]"
+  "readContinueFromStop": "[Нужен перевод]",
+  "remindersValidFor": "[Нужен перевод] {days}",
+  "@remindersValidFor": {
+    "description": "Reminders are scheduled only this many days ahead and renewed when the app is opened (review N39.1).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -241,6 +241,12 @@ final class RemindersScreen extends StatelessWidget {
                     }
                   },
                 ),
+              if (viewModel.times.isNotEmpty && !viewModel.failing)
+                Padding(
+                  key: const ValueKey('reminders-valid-for'),
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: Text(l10n.remindersValidFor(viewModel.daysAhead)),
+                ),
               if (viewModel.failing)
                 Padding(
                   key: const ValueKey('reminders-failing'),
