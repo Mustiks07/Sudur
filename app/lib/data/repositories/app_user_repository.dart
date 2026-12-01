@@ -487,6 +487,13 @@ final class StorageAppUserRepository implements AppUserRepository {
         ? null
         : result.checks.first.versions;
     final written = await storage.transaction(() async {
+      // The step is finished in the same transaction as its reading, in the
+      // plan of the day the reading started on (review N33.4: across
+      // midnight too).
+      final stepId = result.stepId;
+      if (result.completesStep && stepId != null) {
+        await _finishStepOf(storage, stepId, result.startedAt);
+      }
       // The same result delivered again (a retry after a failure between
       // the commit and the next screen) is the same reading: it is not
       // counted twice (review F33.3).
@@ -871,26 +878,51 @@ final class StorageAppUserRepository implements AppUserRepository {
   @override
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId) =>
       _changeToday((plan) {
-        final inSteps = plan.steps.any((step) => step.id == stepId);
-        final inExtra = plan.extraReview.any((step) => step.id == stepId);
-        if (!inSteps && !inExtra) {
+        final done = _withStepDone(plan, stepId);
+        if (done == null) {
           throw const FormatException('The finished step is not in today.');
         }
-        List<TodayStepData> mark(List<TodayStepData> steps) => [
-          for (final step in steps)
-            if (step.id == stepId) step.withDone(done: true) else step,
-        ];
-        final steps = mark(plan.steps);
-        final allDone = steps.every((step) => step.done);
-        return _copyPlan(
-          plan,
-          steps: steps,
-          extraReview: mark(plan.extraReview),
-          condition: allDone ? TodayCondition.completed : plan.condition,
-          inProgress: !allDone,
-          currentStepId: null,
-        );
+        return done;
       });
+
+  /// [plan] with [stepId] finished, or `null` when the step is not in it.
+  TodayDashboardData? _withStepDone(TodayDashboardData plan, String stepId) {
+    final inSteps = plan.steps.any((step) => step.id == stepId);
+    final inExtra = plan.extraReview.any((step) => step.id == stepId);
+    if (!inSteps && !inExtra) return null;
+    List<TodayStepData> mark(List<TodayStepData> steps) => [
+      for (final step in steps)
+        if (step.id == stepId) step.withDone(done: true) else step,
+    ];
+    final steps = mark(plan.steps);
+    final allDone = steps.every((step) => step.done);
+    return _copyPlan(
+      plan,
+      steps: steps,
+      extraReview: mark(plan.extraReview),
+      condition: allDone ? TodayCondition.completed : plan.condition,
+      inProgress: !allDone,
+      currentStepId: null,
+    );
+  }
+
+  /// Finishes [stepId] in the plan of the day [startedAt] falls on, or of
+  /// today; a step in neither (an old plan) is left alone.
+  Future<void> _finishStepOf(
+    StorageService storage,
+    String stepId,
+    DateTime startedAt,
+  ) async {
+    for (final date in {_localDate(startedAt), _localDate(_clock.now())}) {
+      final saved = _unwrap(await storage.dailyPlans.get(date));
+      if (saved == null) continue;
+      final done = _withStepDone(_decodeToday(saved.items.toJson()), stepId);
+      if (done == null) continue;
+      // The plan keeps its own day, not the day of this write.
+      await _saveToday(storage, _copyPlan(done, date: date));
+      return;
+    }
+  }
 
   @override
   Future<Result<TodayDashboardData>> skipTodayStep(String stepId) =>
@@ -912,6 +944,7 @@ final class StorageAppUserRepository implements AppUserRepository {
 
   TodayDashboardData _copyPlan(
     TodayDashboardData plan, {
+    String? date,
     int? approximateMinutes,
     List<TodayStepData>? steps,
     List<TodayStepData>? extraReview,
@@ -919,7 +952,7 @@ final class StorageAppUserRepository implements AppUserRepository {
     bool? inProgress,
     Object? currentStepId = _keep,
   }) => TodayDashboardData(
-    date: plan.date,
+    date: date ?? plan.date,
     approximateMinutes: approximateMinutes ?? plan.approximateMinutes,
     steps: steps ?? plan.steps,
     extraReview: extraReview ?? plan.extraReview,
@@ -1405,9 +1438,13 @@ final class StorageAppUserRepository implements AppUserRepository {
     final bytes = await _files.pickUserData();
     if (bytes == null) return false;
     final storage = await _storageService.storage;
+    // An archive of an older version may carry recognized text: storage
+    // drops it before writing (review N33.5); rows of this database written
+    // by an older version are cleared too.
     _unwrap(await storage.importData(bytes));
-    // An archive of an older version may carry recognized text.
     await _clearHeardTextOnce(storage, force: true);
+    // The picked copy and an older private export may hold it as well.
+    await _files.deleteInternalCopies();
     _changes?.replaced();
     return true;
   });

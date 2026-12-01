@@ -51,7 +51,7 @@ final class _ReadScreenState extends State<ReadScreen> {
   /// «Назад» while reading: the partial reading is written first (ЭЧ-07).
   Future<void> _leave() async {
     _leaving = true;
-    await _viewModel.finish();
+    await _viewModel.finish(partial: true);
     if (!_closed && mounted) {
       _closed = true;
       Navigator.of(context).pop(false);
@@ -416,25 +416,31 @@ final class _TextView extends StatelessWidget {
                 for (final word in ayah.words)
                   if (letterHints.contains(word.key))
                     // First letter of the canonical word, the rest still
-                    // transparent: the layout does not move.
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: word.text.characters.first,
-                            style: TextStyle(
-                              color: theme.colorScheme.secondary,
+                    // transparent: the layout does not move. A screen
+                    // reader gets the shown letter only (review N33.3).
+                    Semantics(
+                      container: true,
+                      label: word.text.characters.first,
+                      excludeSemantics: true,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: word.text.characters.first,
+                              style: TextStyle(
+                                color: theme.colorScheme.secondary,
+                              ),
                             ),
-                          ),
-                          TextSpan(
-                            text: word.text.characters.skip(1).string,
-                            style: const TextStyle(color: Colors.transparent),
-                          ),
-                        ],
+                            TextSpan(
+                              text: word.text.characters.skip(1).string,
+                              style: const TextStyle(color: Colors.transparent),
+                            ),
+                          ],
+                        ),
+                        key: ValueKey('read-word-${word.key}'),
+                        textDirection: TextDirection.rtl,
+                        style: theme.textTheme.headlineSmall,
                       ),
-                      key: ValueKey('read-word-${word.key}'),
-                      textDirection: TextDirection.rtl,
-                      style: theme.textTheme.headlineSmall,
                     )
                   else
                     // A hidden word stays hidden from a screen reader too.

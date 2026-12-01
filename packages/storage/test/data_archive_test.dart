@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -86,6 +87,46 @@ void main() {
 
     expect(result, isA<Error<void>>());
     expect(unwrap(await storage.profiles.list()), hasLength(1));
+  });
+
+  test(
+      'N33.5: heard text of an older archive never reaches the database '
+      'file or its journal', () async {
+    await _seedEveryRepository(storage);
+    const marker = 'N33-5-PRIVATE-MARKER';
+    final exported =
+        ZipDecoder().decodeBytes(unwrap(await storage.exportData()));
+    final rewritten = Archive();
+    for (final file in exported) {
+      var bytes = file.readBytes()!;
+      if (file.name == 'check_event.json') {
+        final rows = jsonDecode(utf8.decode(bytes)) as List<Object?>;
+        expect(rows, isNotEmpty);
+        bytes = utf8.encode(
+          jsonEncode([
+            for (final row in rows)
+              {...row! as Map<String, Object?>, 'heard_text': marker},
+          ]),
+        );
+      }
+      rewritten.addFile(ArchiveFile(file.name, bytes.length, bytes));
+    }
+    final archive = Uint8List.fromList(ZipEncoder().encode(rewritten));
+
+    final directory = Directory.systemTemp.createTempSync('sudur-n33-5');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final path = '${directory.path}/user.sqlite';
+    final file = StorageService.openFile(path);
+    expect(await file.importData(archive), isA<Ok<void>>());
+    await file.close();
+
+    for (final name in directory.listSync().whereType<File>()) {
+      expect(
+        latin1.decode(name.readAsBytesSync()),
+        isNot(contains(marker)),
+        reason: name.path,
+      );
+    }
   });
 
   test('zip-slip archive entry is rejected', () async {

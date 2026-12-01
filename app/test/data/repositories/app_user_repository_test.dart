@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -410,9 +411,11 @@ void main() {
     SessionMode mode = SessionMode.test,
     List<CheckEvent> checks = const [],
     Map<HintKind, int> hints = const {},
+    bool completesStep = false,
   }) {
     final words = index.passagesOf(78).first;
     return ReadingResult(
+      completesStep: completesStep,
       stepId: step.id,
       from: step.from!,
       to: step.to!,
@@ -433,6 +436,45 @@ void main() {
       unlocked: const {},
     );
   }
+
+  group('N33.4 / Q20: the step closes with its reading', () {
+    test('a finished reading closes its step in the same write; a crash '
+        'before «Дальше» does not reopen it', () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      _value(
+        await repository.recordReading(reading(step, completesStep: true)),
+      );
+      // No finishTodayStep: the app was closed before «Дальше».
+      final today = _value(await repository.loadToday());
+      expect(today.steps.singleWhere((s) => s.id == step.id).done, isTrue);
+    });
+
+    test('a partial reading («Назад») leaves the step open', () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      _value(await repository.recordReading(reading(step)));
+      final today = _value(await repository.loadToday());
+      expect(today.steps.singleWhere((s) => s.id == step.id).done, isFalse);
+    });
+
+    test(
+      'a reading started before midnight closes the step of its day',
+      () async {
+        _value(await repository.completeOnboarding(draft()));
+        final step = _value(await repository.loadToday()).steps
+            .firstWhere((s) => s.unitId != null);
+        final result = reading(step, completesStep: true);
+        final day = _localDateOf(clock.now());
+        clock.advance(const Duration(days: 1));
+        _value(await repository.recordReading(result));
+        final plan = _value(await storage.dailyPlans.get(day));
+        expect(jsonEncode(plan!.items.toJson()), contains('"done":true'));
+      },
+    );
+  });
 
   CheckEvent confirmed(WordKey word) => CheckEvent(
     sessionId: 'session',
@@ -842,4 +884,11 @@ final class _FakePlatform implements PrototypePlatformService {
 
   @override
   Future<void> shareFile(String path) async {}
+}
+
+/// The local date key the repository uses for a day's plan.
+String _localDateOf(DateTime value) {
+  final local = value.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${local.year}-${two(local.month)}-${two(local.day)}';
 }
