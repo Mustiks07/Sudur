@@ -1,0 +1,56 @@
+[
+  {
+    "model": "small",
+    "mode": "performance",
+    "wallSeconds": 27.213767489999555,
+    "exitCode": 0,
+    "maxRssKiB": 702476,
+    "userSeconds": 51.827965,
+    "systemSeconds": 1.880993
+  },
+  {
+    "model": "small",
+    "mode": "serial",
+    "wallSeconds": 7.4711310899992895,
+    "exitCode": 0,
+    "maxRssKiB": 587780,
+    "userSeconds": 11.352583,
+    "systemSeconds": 1.159574
+  },
+  {
+    "model": "small",
+    "mode": "realtime",
+    "wallSeconds": 58.44679640100003,
+    "exitCode": 0,
+    "maxRssKiB": 595984,
+    "userSeconds": 14.968772,
+    "systemSeconds": 1.374212
+  },
+  {
+    "model": "tiny",
+    "mode": "performance",
+    "wallSeconds": 21.427621980999902,
+    "exitCode": 0,
+    "maxRssKiB": 655332,
+    "userSeconds": 40.52426,
+    "systemSeconds": 1.634876
+  },
+  {
+    "model": "tiny",
+    "mode": "serial",
+    "wallSeconds": 5.97989372200027,
+    "exitCode": 0,
+    "maxRssKiB": 538244,
+    "userSeconds": 9.353934,
+    "systemSeconds": 0.852837
+  },
+  {
+    "model": "tiny",
+    "mode": "realtime",
+    "wallSeconds": 57.48914322699966,
+    "exitCode": 0,
+    "maxRssKiB": 492648,
+    "userSeconds": 13.519434,
+    "systemSeconds": 0.976213
+  }
+]

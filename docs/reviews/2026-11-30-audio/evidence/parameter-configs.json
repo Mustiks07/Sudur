@@ -1,0 +1,746 @@
+{
+  "ayah-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/sources.json",
+    "output": "/workspace/audio-audit/results/ayah-small.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "ayah-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/sources.json",
+    "output": "/workspace/audio-audit/results/ayah-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "donor-controls-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/donor-controls.json",
+    "output": "/workspace/audio-audit/results/donor-controls-small.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "donor-controls-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/donor-controls.json",
+    "output": "/workspace/audio-audit/results/donor-controls-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "experiments-ayah-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/experiments.json",
+    "output": "/workspace/audio-audit/results/experiments-ayah-small.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-lexical-00-sham",
+      "alafasy-lexical-00-substitution",
+      "alafasy-lexical-00-omission",
+      "alafasy-lexical-00-selfCorrection",
+      "alafasy-lexical-00-repetition",
+      "alafasy-lexical-01-sham",
+      "alafasy-lexical-01-substitution",
+      "alafasy-lexical-01-omission",
+      "alafasy-lexical-01-selfCorrection",
+      "alafasy-lexical-01-repetition",
+      "alafasy-lexical-02-sham",
+      "alafasy-lexical-02-substitution",
+      "alafasy-lexical-02-omission",
+      "alafasy-lexical-02-selfCorrection",
+      "alafasy-lexical-02-repetition",
+      "alafasy-lexical-03-sham",
+      "alafasy-lexical-03-substitution",
+      "alafasy-lexical-03-omission",
+      "alafasy-lexical-03-selfCorrection",
+      "alafasy-lexical-03-repetition",
+      "alafasy-lexical-04-sham",
+      "alafasy-lexical-04-substitution",
+      "alafasy-lexical-04-omission",
+      "alafasy-lexical-04-selfCorrection",
+      "alafasy-lexical-04-repetition",
+      "alafasy-lexical-05-sham",
+      "alafasy-lexical-05-substitution",
+      "alafasy-lexical-05-omission",
+      "alafasy-lexical-05-selfCorrection",
+      "alafasy-lexical-05-repetition",
+      "alafasy-ending-00-sham",
+      "alafasy-ending-00-substitution",
+      "husary-lexical-00-sham",
+      "husary-lexical-00-substitution",
+      "husary-lexical-00-omission",
+      "husary-lexical-00-selfCorrection",
+      "husary-lexical-00-repetition",
+      "husary-lexical-01-sham",
+      "husary-lexical-01-substitution",
+      "husary-lexical-01-omission",
+      "husary-lexical-01-selfCorrection",
+      "husary-lexical-01-repetition",
+      "husary-lexical-02-sham",
+      "husary-lexical-02-substitution",
+      "husary-lexical-02-omission",
+      "husary-lexical-02-selfCorrection",
+      "husary-lexical-02-repetition",
+      "husary-lexical-03-sham",
+      "husary-lexical-03-substitution",
+      "husary-lexical-03-omission",
+      "husary-lexical-03-selfCorrection",
+      "husary-lexical-03-repetition",
+      "husary-lexical-04-sham",
+      "husary-lexical-04-substitution",
+      "husary-lexical-04-omission",
+      "husary-lexical-04-selfCorrection",
+      "husary-lexical-04-repetition",
+      "husary-lexical-05-sham",
+      "husary-lexical-05-substitution",
+      "husary-lexical-05-omission",
+      "husary-lexical-05-selfCorrection",
+      "husary-lexical-05-repetition",
+      "sudais-lexical-00-sham",
+      "sudais-lexical-00-substitution",
+      "sudais-lexical-00-omission",
+      "sudais-lexical-00-selfCorrection",
+      "sudais-lexical-00-repetition",
+      "sudais-lexical-01-sham",
+      "sudais-lexical-01-substitution",
+      "sudais-lexical-01-omission",
+      "sudais-lexical-01-selfCorrection",
+      "sudais-lexical-01-repetition",
+      "sudais-lexical-02-sham",
+      "sudais-lexical-02-substitution",
+      "sudais-lexical-02-omission",
+      "sudais-lexical-02-selfCorrection",
+      "sudais-lexical-02-repetition",
+      "sudais-lexical-03-sham",
+      "sudais-lexical-03-substitution",
+      "sudais-lexical-03-omission",
+      "sudais-lexical-03-selfCorrection",
+      "sudais-lexical-03-repetition",
+      "sudais-lexical-04-sham",
+      "sudais-lexical-04-substitution",
+      "sudais-lexical-04-omission",
+      "sudais-lexical-04-selfCorrection",
+      "sudais-lexical-04-repetition",
+      "sudais-lexical-05-sham",
+      "sudais-lexical-05-substitution",
+      "sudais-lexical-05-omission",
+      "sudais-lexical-05-selfCorrection",
+      "sudais-lexical-05-repetition",
+      "sudais-ending-00-sham",
+      "sudais-ending-00-substitution"
+    ]
+  },
+  "experiments-ayah-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/experiments.json",
+    "output": "/workspace/audio-audit/results/experiments-ayah-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-lexical-00-sham",
+      "alafasy-lexical-00-substitution",
+      "alafasy-lexical-00-omission",
+      "alafasy-lexical-00-selfCorrection",
+      "alafasy-lexical-00-repetition",
+      "alafasy-lexical-01-sham",
+      "alafasy-lexical-01-substitution",
+      "alafasy-lexical-01-omission",
+      "alafasy-lexical-01-selfCorrection",
+      "alafasy-lexical-01-repetition",
+      "alafasy-lexical-02-sham",
+      "alafasy-lexical-02-substitution",
+      "alafasy-lexical-02-omission",
+      "alafasy-lexical-02-selfCorrection",
+      "alafasy-lexical-02-repetition",
+      "alafasy-lexical-03-sham",
+      "alafasy-lexical-03-substitution",
+      "alafasy-lexical-03-omission",
+      "alafasy-lexical-03-selfCorrection",
+      "alafasy-lexical-03-repetition",
+      "alafasy-lexical-04-sham",
+      "alafasy-lexical-04-substitution",
+      "alafasy-lexical-04-omission",
+      "alafasy-lexical-04-selfCorrection",
+      "alafasy-lexical-04-repetition",
+      "alafasy-lexical-05-sham",
+      "alafasy-lexical-05-substitution",
+      "alafasy-lexical-05-omission",
+      "alafasy-lexical-05-selfCorrection",
+      "alafasy-lexical-05-repetition",
+      "alafasy-ending-00-sham",
+      "alafasy-ending-00-substitution",
+      "husary-lexical-00-sham",
+      "husary-lexical-00-substitution",
+      "husary-lexical-00-omission",
+      "husary-lexical-00-selfCorrection",
+      "husary-lexical-00-repetition",
+      "husary-lexical-01-sham",
+      "husary-lexical-01-substitution",
+      "husary-lexical-01-omission",
+      "husary-lexical-01-selfCorrection",
+      "husary-lexical-01-repetition",
+      "husary-lexical-02-sham",
+      "husary-lexical-02-substitution",
+      "husary-lexical-02-omission",
+      "husary-lexical-02-selfCorrection",
+      "husary-lexical-02-repetition",
+      "husary-lexical-03-sham",
+      "husary-lexical-03-substitution",
+      "husary-lexical-03-omission",
+      "husary-lexical-03-selfCorrection",
+      "husary-lexical-03-repetition",
+      "husary-lexical-04-sham",
+      "husary-lexical-04-substitution",
+      "husary-lexical-04-omission",
+      "husary-lexical-04-selfCorrection",
+      "husary-lexical-04-repetition",
+      "husary-lexical-05-sham",
+      "husary-lexical-05-substitution",
+      "husary-lexical-05-omission",
+      "husary-lexical-05-selfCorrection",
+      "husary-lexical-05-repetition",
+      "sudais-lexical-00-sham",
+      "sudais-lexical-00-substitution",
+      "sudais-lexical-00-omission",
+      "sudais-lexical-00-selfCorrection",
+      "sudais-lexical-00-repetition",
+      "sudais-lexical-01-sham",
+      "sudais-lexical-01-substitution",
+      "sudais-lexical-01-omission",
+      "sudais-lexical-01-selfCorrection",
+      "sudais-lexical-01-repetition",
+      "sudais-lexical-02-sham",
+      "sudais-lexical-02-substitution",
+      "sudais-lexical-02-omission",
+      "sudais-lexical-02-selfCorrection",
+      "sudais-lexical-02-repetition",
+      "sudais-lexical-03-sham",
+      "sudais-lexical-03-substitution",
+      "sudais-lexical-03-omission",
+      "sudais-lexical-03-selfCorrection",
+      "sudais-lexical-03-repetition",
+      "sudais-lexical-04-sham",
+      "sudais-lexical-04-substitution",
+      "sudais-lexical-04-omission",
+      "sudais-lexical-04-selfCorrection",
+      "sudais-lexical-04-repetition",
+      "sudais-lexical-05-sham",
+      "sudais-lexical-05-substitution",
+      "sudais-lexical-05-omission",
+      "sudais-lexical-05-selfCorrection",
+      "sudais-lexical-05-repetition",
+      "sudais-ending-00-sham",
+      "sudais-ending-00-substitution"
+    ]
+  },
+  "experiments-pipeline-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/experiments.json",
+    "output": "/workspace/audio-audit/results/experiments-pipeline-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "experiments-pipeline-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/experiments.json",
+    "output": "/workspace/audio-audit/results/experiments-pipeline-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "extra-ayah-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/extra-experiments.json",
+    "output": "/workspace/audio-audit/results/extra-ayah-small.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "extra-ayah-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/extra-experiments.json",
+    "output": "/workspace/audio-audit/results/extra-ayah-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "extra-baseline-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/extra-sources.json",
+    "output": "/workspace/audio-audit/results/extra-baseline-small.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "extra-baseline-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/extra-sources.json",
+    "output": "/workspace/audio-audit/results/extra-baseline-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "extra-pipeline-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/extra-experiments.json",
+    "output": "/workspace/audio-audit/results/extra-pipeline-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "extra-pipeline-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/extra-experiments.json",
+    "output": "/workspace/audio-audit/results/extra-pipeline-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "long-robustness-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/long-robustness.json",
+    "output": "/workspace/audio-audit/results/long-robustness-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "long-robustness-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/long-robustness.json",
+    "output": "/workspace/audio-audit/results/long-robustness-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "oracle-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/oracle-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "oracleAyah": true
+  },
+  "oracle-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/oracle-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "oracleAyah": true
+  },
+  "performance-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/performance-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78"
+    ]
+  },
+  "performance-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/performance-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78"
+    ]
+  },
+  "pipeline-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/pipeline-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "pipeline-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/pipeline-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "realtime-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/realtime-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-112",
+      "husary-112",
+      "sudais-112"
+    ],
+    "realtime": true
+  },
+  "realtime-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/realtime-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-112",
+      "husary-112",
+      "sudais-112"
+    ],
+    "realtime": true
+  },
+  "robustness-ayah-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/robustness-input.json",
+    "output": "/workspace/audio-audit/results/robustness-ayah-small.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "robustness-ayah-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/robustness-input.json",
+    "output": "/workspace/audio-audit/results/robustness-ayah-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx"
+  },
+  "serial-small": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/serial-small.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-112",
+      "husary-112",
+      "sudais-112"
+    ],
+    "realtime": false
+  },
+  "serial-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/serial-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-112",
+      "husary-112",
+      "sudais-112"
+    ],
+    "realtime": false
+  },
+  "smoke-ayah-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/sources.json",
+    "output": "/workspace/audio-audit/results/ayah-tiny.jsonl",
+    "mode": "ayah",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-112-1"
+    ]
+  },
+  "smoke-pipeline-tiny": {
+    "model": "/workspace/review-models/quran-asr-tiny",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/pipeline-tiny.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-112"
+    ]
+  },
+  "sweep-backCost1": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-backCost1.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "follow": {
+      "costBack": 1.0
+    }
+  },
+  "sweep-delay1": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-delay1.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "follow": {
+      "openDelayWords": 1
+    }
+  },
+  "sweep-final-only": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-final-only.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "partialMs": 10000000
+  },
+  "sweep-max8s": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-max8s.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "maxSegmentMs": 8000
+  },
+  "sweep-open-delay0": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-open-delay0.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "follow": {
+      "openDelayWords": 0
+    }
+  },
+  "sweep-open085": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-open085.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "follow": {
+      "openThreshold": 0.85
+    }
+  },
+  "sweep-partial1000": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-partial1000.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "partialMs": 1000
+  },
+  "sweep-pause150": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-pause150.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "pauseMs": 150
+  },
+  "sweep-pause500": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-pause500.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "pauseMs": 500
+  },
+  "sweep-pause700": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-pause700.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "pauseMs": 700
+  },
+  "sweep-preroll500": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-preroll500.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "preRollMs": 500
+  },
+  "sweep-stable3": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-stable3.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "follow": {
+      "stableConfirmations": 3
+    }
+  },
+  "sweep-vad125": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-vad125.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "vadMinSpeechMs": 125
+  },
+  "sweep-window15s": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/corpus.json",
+    "output": "/workspace/audio-audit/results/sweep-window15s.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-78",
+      "husary-78",
+      "sudais-78"
+    ],
+    "windowMs": 15000
+  },
+  "vad-study-silence100": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/robustness-input.json",
+    "output": "/workspace/audio-audit/results/vad-study-silence100.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-robust-clean-control",
+      "alafasy-robust-gain-minus24",
+      "alafasy-robust-telephone",
+      "husary-robust-clean-control",
+      "husary-robust-gain-minus24",
+      "husary-robust-telephone",
+      "sudais-robust-clean-control",
+      "sudais-robust-gain-minus24",
+      "sudais-robust-telephone",
+      "alafasy-robust-long-clean-control",
+      "alafasy-robust-long-gain-minus24",
+      "alafasy-robust-long-telephone",
+      "husary-robust-long-clean-control",
+      "husary-robust-long-gain-minus24",
+      "husary-robust-long-telephone",
+      "sudais-robust-long-clean-control",
+      "sudais-robust-long-gain-minus24",
+      "sudais-robust-long-telephone"
+    ],
+    "vadMinSilenceMs": 100
+  },
+  "vad-study-threshold03": {
+    "model": "/workspace/audio-audit-private/models/quran-asr-small",
+    "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+    "input": "/workspace/audio-audit/results/robustness-input.json",
+    "output": "/workspace/audio-audit/results/vad-study-threshold03.jsonl",
+    "mode": "pipeline",
+    "vad": "/workspace/review-models/silero_vad.onnx",
+    "ids": [
+      "alafasy-robust-clean-control",
+      "alafasy-robust-gain-minus24",
+      "alafasy-robust-telephone",
+      "husary-robust-clean-control",
+      "husary-robust-gain-minus24",
+      "husary-robust-telephone",
+      "sudais-robust-clean-control",
+      "sudais-robust-gain-minus24",
+      "sudais-robust-telephone",
+      "alafasy-robust-long-clean-control",
+      "alafasy-robust-long-gain-minus24",
+      "alafasy-robust-long-telephone",
+      "husary-robust-long-clean-control",
+      "husary-robust-long-gain-minus24",
+      "husary-robust-long-telephone",
+      "sudais-robust-long-clean-control",
+      "sudais-robust-long-gain-minus24",
+      "sudais-robust-long-telephone"
+    ],
+    "vadThreshold": 0.3
+  }
+}

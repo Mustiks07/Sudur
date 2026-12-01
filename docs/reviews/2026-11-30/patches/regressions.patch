@@ -1,0 +1,682 @@
+diff --git a/app/test/data/repositories/app_user_repository_test.dart b/app/test/data/repositories/app_user_repository_test.dart
+index ac87297..7a474d0 100644
+--- a/app/test/data/repositories/app_user_repository_test.dart
++++ b/app/test/data/repositories/app_user_repository_test.dart
+@@ -18,6 +18,7 @@ import 'package:sudur/data/services/app_storage_service.dart';
+ import 'package:sudur/data/services/notification_service.dart';
+ import 'package:sudur/data/services/prototype_asset_installer.dart';
+ import 'package:sudur/data/services/prototype_platform_service.dart';
++import 'package:sudur/ui/start/view_models/start_view_model.dart';
+ 
+ import '../../test_helpers/fixture_canon.dart';
+ 
+@@ -79,6 +80,53 @@ void main() {
+     return list;
+   }
+ 
++  test('REVIEW R29 erase all removes the internal export copy', () async {
++    final root = await Directory.systemTemp.createTemp('sudur-review-erase-');
++    addTearDown(() => root.delete(recursive: true));
++    final platform = _FakePlatform(root: root.path);
++    final local = StorageAppUserRepository(
++      storage: AppStorageService.fromStorage(storage),
++      files: AppFileService(platform),
++      modelInstaller: PrototypeAssetInstaller(platform),
++      canon: canon,
++      planner: AppPlannerService(clock: clock, random: Random(1)),
++      clock: clock,
++      createId: () =>
++          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
++      config: const E01Config(),
++    );
++    _value(await local.completeOnboarding(draft()));
++    _value(await local.exportUserData());
++    final internalCopy = File('${root.path}/user-data/sudur-user-data.zip');
++    expect(internalCopy.existsSync(), isTrue);
++    _value(await local.eraseAllUserData());
++    expect(_value(await storage.profiles.list()), isEmpty);
++    expect(
++      internalCopy.existsSync(),
++      isFalse,
++      reason: 'Only an external copy explicitly saved by the user may remain.',
++    );
++  });
++
++  test(
++    'REVIEW R29 failed onboarding leaves a resumable visible step',
++    () async {
++      final vm = StartViewModel(repository, const E01Config());
++      addTearDown(vm.dispose);
++      await vm.initialize();
++      await vm.chooseLanguage(AppLanguage.ru);
++      await vm.choosePath(AppLearningPath.restore);
++      await vm.toggleSurah(78);
++      await vm.finishSurahs();
++      await vm.chooseMinutes(10);
++      canon.fail = true;
++      await vm.chooseModel(downloadNow: false);
++      expect(vm.completed, isFalse);
++      final saved = _value(await repository.loadOnboardingDraft());
++      expect(saved.step, isNot(OnboardingStep.completed));
++    },
++  );
++
+   test('profile, draft, and daily plan survive repository reloads', () async {
+     final start = draft();
+     expect(await repository.saveOnboardingDraft(start), isA<Ok<void>>());
+@@ -358,6 +406,218 @@ void main() {
+     ),
+   );
+ 
++  test(
++    'REVIEW R33 replaying one result must not duplicate an attempt',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      final result = reading(step);
++      _value(await repository.recordReading(result));
++      _value(await repository.recordReading(result));
++      expect(
++        _value(await storage.attempts.listForUnit(step.unitId!)),
++        hasLength(1),
++      );
++    },
++  );
++
++  test(
++    'REVIEW R33 a partial hinted passage must not receive a rating',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      final original = reading(step);
++      final partial = ReadingResult(
++        stepId: step.id,
++        from: original.from,
++        to: original.to,
++        mode: SessionMode.test,
++        behavior: original.behavior,
++        startedAt: original.startedAt,
++        duration: original.duration,
++        words: [
++          for (final (i, w) in original.words.indexed)
++            SessionWordResult(
++              wordKey: w.wordKey,
++              outcome: i == 0
++                  ? SessionWordOutcome.readWithHint
++                  : SessionWordOutcome.notRead,
++            ),
++        ],
++        hints: const {HintKind.word: 1},
++        checks: const [],
++        unlocked: const {},
++      );
++      _value(await repository.recordReading(partial));
++      expect(
++        _value(await storage.attempts.listForUnit(step.unitId!)).single.rating,
++        isNull,
++      );
++    },
++  );
++
++  test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
++    _value(await repository.completeOnboarding(draft()));
++    final step = _value(await repository.loadToday()).steps
++        .firstWhere((s) => s.unitId != null);
++    final saved = _value(
++      await repository.recordReading(
++        reading(step, checks: [confirmed(step.from!)]),
++      ),
++    );
++    _value(
++      await repository.disputeCheck(
++        saved.eventIds['e1']!,
++        unitId: saved.unitId,
++      ),
++    );
++    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
++        .single;
++    expect(attempt.rating, isNull);
++    expect(attempt.outcome, AttemptOutcome.disputed);
++  });
++
++  test(
++    'REVIEW R33 a reading crossing midnight still belongs to its unit',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      final result = reading(step);
++      clock.advance(const Duration(days: 1));
++      _value(await repository.recordReading(result));
++      expect(
++        _value(await storage.attempts.listForUnit(step.unitId!)),
++        hasLength(1),
++      );
++    },
++  );
++
++  test(
++    'REVIEW R39 repeat from progress without Today step updates the unit',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      final original = reading(step);
++      final repeat = ReadingResult(
++        from: original.from,
++        to: original.to,
++        mode: original.mode,
++        behavior: original.behavior,
++        startedAt: original.startedAt,
++        duration: original.duration,
++        words: original.words,
++        hints: const {},
++        checks: const [],
++        unlocked: const {},
++      );
++      _value(await repository.recordReading(repeat));
++      expect(
++        _value(await storage.attempts.listForUnit(step.unitId!)),
++        hasLength(1),
++      );
++    },
++  );
++
++  test(
++    'REVIEW R36 a confirmed error creates a hard spot before exercise',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      _value(
++        await repository.recordReading(
++          reading(step, checks: [confirmed(step.from!)]),
++        ),
++      );
++      expect(
++        (await units()).where((u) => u.kind == UnitKind.hardSpot),
++        isNotEmpty,
++      );
++    },
++  );
++
++  test(
++    'REVIEW R33 recognized text must not enter persistent storage',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      final saved = _value(
++        await repository.recordReading(
++          reading(step, checks: [confirmed(step.from!)]),
++        ),
++      );
++      final events = _value(
++        await storage.checkEvents.listForSession(saved.sessionId),
++      );
++      expect(
++        events.single.heardText,
++        isEmpty,
++        reason: 'Keep recognized text only in the live review, not SQLite/export/backup.',
++      );
++    },
++  );
++
++  test(
++    'REVIEW R29 no due material must not create a step with no range',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      for (final unit in await units()) {
++        final state = _value(await storage.units.getState(unit.id))!;
++        _value(
++          await storage.units.putState((
++            unitId: state.unitId,
++            queue: UnitQueue.closed,
++            memoryState: state.memoryState,
++            fsrsCard: state.fsrsCard,
++            dueAt: state.dueAt,
++            recentSince: state.recentSince,
++            lastAttemptAt: state.lastAttemptAt,
++            lastMethod: state.lastMethod,
++            updatedAt: state.updatedAt,
++          )),
++        );
++      }
++      final today = _value(await repository.loadToday());
++      expect(
++        today.steps.where(
++          (s) => s.kind == TodayStepKind.passage && s.from == null,
++        ),
++        isEmpty,
++      );
++    },
++  );
++
++  test(
++    'REVIEW R33 passage transaction rolls back after a late write failure',
++    () async {
++      _value(await repository.completeOnboarding(draft()));
++      final step = _value(await repository.loadToday()).steps
++          .firstWhere((s) => s.unitId != null);
++      final before = _value(await storage.units.getState(step.unitId!));
++      final failAt =
++          nextId + 2; // Session, check event, then attempt identifier.
++      brokenId = (n) => n == failAt ? 'broken' : null;
++      expect(
++        await repository.recordReading(
++          reading(step, checks: [confirmed(step.from!)]),
++        ),
++        isA<Error<RecordedReading>>(),
++      );
++      expect(_value(await storage.attempts.listForUnit(step.unitId!)), isEmpty);
++      final profile = _value(await storage.profiles.list()).single;
++      expect(
++        _value(await storage.sessions.listForProfile(profile.id)),
++        isEmpty,
++      );
++      expect(_value(await storage.units.getState(step.unitId!)), before);
++    },
++  );
++
+   test('a clean check of a known passage moves its unit to recent', () async {
+     _value(await repository.completeOnboarding(draft()));
+     final step = _value(await repository.loadToday()).steps
+@@ -799,10 +1059,12 @@ T _value<T>(Result<T> result) => switch (result) {
+ };
+ 
+ final class _FakePlatform implements PrototypePlatformService {
+-  const new();
++  const new({this.root = '/tmp/sudur-e01-test'});
++
++  final String root;
+ 
+   @override
+-  Future<String> applicationDirectory() async => '/tmp/sudur-e01-test';
++  Future<String> applicationDirectory() async => root;
+ 
+   @override
+   Future<String?> pickUserDataArchive() async => null;
+diff --git a/app/test/ui/course/course_test.dart b/app/test/ui/course/course_test.dart
+index 3f52613..e1e5072 100644
+--- a/app/test/ui/course/course_test.dart
++++ b/app/test/ui/course/course_test.dart
+@@ -25,6 +25,25 @@ StepAnswer _rightAnswer(LessonStep step) => switch (step) {
+ };
+ 
+ void main() {
++  test('REVIEW R38 reopening a lesson resumes the saved step', () async {
++    final repository = FakeCourseRepository();
++    final course = CourseViewModel(repository);
++    await course.load();
++    const engine = LessonEngine(
++      params: LessonParams.defaults,
++      clock: DateTime.now,
++    );
++    final first = LessonViewModel(repository, engine);
++    await first.start(course.data!, 'test-stage1-01');
++    await first.answer(_rightAnswer(first.run!.current!));
++    await first.answer(_rightAnswer(first.run!.current!));
++    final expectedStep = first.run!.current!.id;
++    await course.load();
++    final reopened = LessonViewModel(repository, engine);
++    await reopened.start(course.data!, 'test-stage1-01');
++    expect(reopened.run!.current!.id, expectedStep);
++  });
++
+   test('the course: lessons of the stage, the first one is next', () async {
+     final viewModel = CourseViewModel(FakeCourseRepository());
+     await viewModel.load();
+diff --git a/app/test/ui/learn/learn_view_model_test.dart b/app/test/ui/learn/learn_view_model_test.dart
+index 058bcd4..d5f82c8 100644
+--- a/app/test/ui/learn/learn_view_model_test.dart
++++ b/app/test/ui/learn/learn_view_model_test.dart
+@@ -23,6 +23,23 @@ LearnPlan _plan({int start = 0}) => LearnPlan(
+ );
+ 
+ void main() {
++  test('REVIEW R37 failed junction check must not finish learning', () async {
++    final user = FakeAppUserRepository()
++      ..learn = LearnPlan(
++        startIndex: 0,
++        unitId: 'u1',
++        from: w1,
++        to: w3,
++        steps: const [
++          LearnStep(kind: LearnStepKind.junction, from: w1, to: w3),
++        ],
++      );
++    final vm = LearnViewModel(user);
++    await vm.open('step-1');
++    await vm.stepFinished(clean: false);
++    expect(vm.state, isNot(LearnState.learned));
++  });
++
+   test('ЗН-01: listen can be skipped; recall repeats until clean; a failed '
+       'check goes back to recall; then the passage is learned', () async {
+     final user = FakeAppUserRepository()..learn = _plan();
+diff --git a/app/test/ui/read/view_models/read_view_model_test.dart b/app/test/ui/read/view_models/read_view_model_test.dart
+index 0d8e929..a4f90eb 100644
+--- a/app/test/ui/read/view_models/read_view_model_test.dart
++++ b/app/test/ui/read/view_models/read_view_model_test.dart
+@@ -35,6 +35,84 @@ void main() {
+ 
+   tearDown(() => viewModel.dispose());
+ 
++  test('REVIEW R33 finishing settles when the session worker fails', () async {
++    await viewModel.start();
++    var settled = false;
++    final finishing = viewModel.finish().then((_) => settled = true);
++    sessions.session.emitFailure(Exception('worker-exited'));
++    await Future<void>.delayed(const Duration(milliseconds: 50));
++    expect(viewModel.state, ReadState.error);
++    expect(
++      settled,
++      isTrue,
++      reason: 'The Stop waiter must be cancelled on failure.',
++    );
++    await finishing;
++  });
++
++  test(
++    'REVIEW R34 no speech must not pass the learning or exercise check',
++    () async {
++      await viewModel.start();
++      final finishing = viewModel.finish();
++      sessions.session.emit(
++        const SessionFinished(
++          sessionId: 's',
++          atMs: 100,
++          words: [
++            SessionWordResult(wordKey: w1, outcome: SessionWordOutcome.notRead),
++            SessionWordResult(wordKey: w2, outcome: SessionWordOutcome.notRead),
++            SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.notRead),
++          ],
++          eventIds: [],
++          durationMs: 100,
++          audioWasSuitable: false,
++        ),
++      );
++      await finishing;
++      expect(viewModel.cleanWithoutHints, isFalse);
++      expect(viewModel.clean, isFalse);
++    },
++  );
++
++  test(
++    'REVIEW R33 position tracking must not reveal a word in test mode',
++    () async {
++      viewModel.setMode(ReadMode.test);
++      await viewModel.start();
++      sessions.session.emit(at(w2));
++      expect(viewModel.wordStates[w2], MushafWordState.hidden);
++    },
++  );
++
++  test('REVIEW R33 first-letter hint must not reveal the whole word', () async {
++    await viewModel.start();
++    sessions.session.emit(
++      const HintGiven(
++        sessionId: 's',
++        atMs: 10,
++        kind: HintKind.firstLetter,
++        wordKey: w2,
++      ),
++    );
++    expect(
++      viewModel.wordStates[w2],
++      isNot(MushafWordState.revealedByHint),
++      reason: 'The view paints the entire canonical word for this state.',
++    );
++  });
++
++  test(
++    'REVIEW R36 downloading a model must preserve an exercise fixed mode',
++    () async {
++      reading.voice = false;
++      await viewModel.open(from: w1, to: w3, mode: ReadMode.test);
++      await viewModel.downloadModel();
++      expect(viewModel.exercise, isTrue);
++      expect(viewModel.mode, ReadMode.test);
++    },
++  );
++
+   test(
+     'recall hides all but the first word; support shows all (ЭЧ-01, 13)',
+     () {
+diff --git a/app/test/ui/self_check/self_check_test.dart b/app/test/ui/self_check/self_check_test.dart
+index 6794fe5..034d90a 100644
+--- a/app/test/ui/self_check/self_check_test.dart
++++ b/app/test/ui/self_check/self_check_test.dart
+@@ -13,6 +13,18 @@ import '../../test_helpers/fake_app_user_repository.dart';
+ import '../read/read_test_helpers.dart';
+ 
+ void main() {
++  test('REVIEW R35 rapid answer taps must save only once', () async {
++    final user = FakeAppUserRepository();
++    final vm = SelfCheckViewModel(reading: FakeReadingRepository(), user: user);
++    await vm.open(from: w1, to: w3, stepId: 'step-1');
++    vm.reveal();
++    await Future.wait([
++      vm.rate(SelfCheckAnswer.remembered),
++      vm.rate(SelfCheckAnswer.forgotten),
++    ]);
++    expect(user.selfChecks, hasLength(1));
++  });
++
+   test('recall, reveal, rate: the answer is written (СП-01)', () async {
+     final user = FakeAppUserRepository();
+     final viewModel = SelfCheckViewModel(
+diff --git a/packages/audio_capture/test/src/audio_capture_service_test.dart b/packages/audio_capture/test/src/audio_capture_service_test.dart
+index a60ce07..a383ba9 100644
+--- a/packages/audio_capture/test/src/audio_capture_service_test.dart
++++ b/packages/audio_capture/test/src/audio_capture_service_test.dart
+@@ -9,6 +9,52 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:record/record.dart';
+ 
+ void main() {
++  test('REVIEW R27 worker death must release the microphone immediately',
++      () async {
++    final recorder = _FakeRecorder();
++    final service = AudioCaptureService(
++      sessionId: 'review-exit',
++      recorderPort: recorder,
++      workerEntrypoint: _reviewWorker,
++    );
++    addTearDown(service.dispose);
++    final failed = service.events.firstWhere((r) => r is Error<Object>);
++    expect(
++      await service.startMicrophone(
++        vadModelPath: 'unused',
++        permissionExplanationShown: true,
++      ),
++      isA<Ok<void>>(),
++    );
++    recorder.addPcm(Uint8List(640));
++    await failed.timeout(const Duration(seconds: 2));
++    await service.stop();
++    expect(recorder.stopCalls, greaterThan(0));
++  });
++
++  test('REVIEW R27 an in-flight snippet must not survive closing review',
++      () async {
++    final service = AudioCaptureService(
++      sessionId: 'review-snippet',
++      recorderPort: _FakeRecorder(),
++      workerEntrypoint: _reviewWorker,
++    );
++    addTearDown(service.dispose);
++    expect(
++      await service.startMicrophone(
++        vadModelPath: 'unused',
++        permissionExplanationShown: true,
++      ),
++      isA<Ok<void>>(),
++    );
++    final pending =
++        service.retainReviewSnippet(eventId: 'e', startMs: 0, endMs: 100);
++    service.closeReview();
++    await pending;
++    expect(service.reviewSnippet('e'), isNull);
++    expect(service.reviewSnippetBytes, 0);
++  });
++
+   test('does not request microphone before the UI explanation', () async {
+     final service = AudioCaptureService(
+       sessionId: 'permission-test',
+@@ -261,6 +307,7 @@ final class _FakeRecorder implements AudioRecorderPort {
+   final StreamController<RecordState> _states =
+       StreamController<RecordState>.broadcast();
+   int startCalls = 0;
++  int stopCalls = 0;
+   int pauseCalls = 0;
+   int resumeCalls = 0;
+ 
+@@ -295,7 +342,10 @@ final class _FakeRecorder implements AudioRecorderPort {
+   }
+ 
+   @override
+-  Future<String?> stop() async => null;
++  Future<String?> stop() async {
++    stopCalls++;
++    return null;
++  }
+ }
+ 
+ void _runFakeWorker(SendPort ownerPort) {
+@@ -333,3 +383,31 @@ void _runFakeWorker(SendPort ownerPort) {
+     if (operation == 'dispose') requests.close();
+   });
+ }
++
++void _reviewWorker(SendPort owner) {
++  final requests = ReceivePort();
++  owner.send(requests.sendPort);
++  requests.listen((raw) async {
++    if (raw is! Map<String, Object?>) return;
++    if (raw['operation'] == 'audio') {
++      Isolate.exit();
++    }
++    Object? value;
++    if (raw['operation'] == 'snippet') {
++      await Future<void>.delayed(const Duration(milliseconds: 10));
++      value = <String, Object?>{
++        'samples': TransferableTypedData.fromList([Float32List(1600)]),
++        'sampleRate': 16000,
++        'startMs': 0,
++        'endMs': 100,
++      };
++    }
++    owner.send(<String, Object?>{
++      'type': 'response',
++      'requestId': raw['requestId'],
++      'ok': true,
++      'value': value,
++    });
++    if (raw['operation'] == 'dispose') requests.close();
++  });
++}
+diff --git a/packages/content/test/config_test.dart b/packages/content/test/config_test.dart
+index 81c7aed..8fbdb68 100644
+--- a/packages/content/test/config_test.dart
++++ b/packages/content/test/config_test.dart
+@@ -1,3 +1,4 @@
++import 'dart:async';
+ import 'dart:convert';
+ import 'dart:io';
+ 
+@@ -114,6 +115,31 @@ void main() {
+   Map<String, Object?> copy() =>
+       jsonDecode(jsonEncode(fixture)) as Map<String, Object?>;
+ 
++  test('REVIEW R24 invalid UTF-8 store falls back rather than throwing',
++      () async {
++    final directory =
++        await Directory.systemTemp.createTemp('sudur-config-review-');
++    addTearDown(() => directory.delete(recursive: true));
++    final file = File('${directory.path}/config.json');
++    await file.writeAsBytes([0xff, 0xfe]);
++    final state =
++        await ConfigLoader(keys: trust, store: FileConfigStore(file.path))
++            .current();
++    expect(state.source, ConfigSource.builtIn);
++    expect(state.storeError ?? state.refused, isNotNull);
++  });
++
++  test('REVIEW R24 concurrent accepts must not roll back a newer config',
++      () async {
++    final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
++    final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
++    final store = _ReviewRacingStore(older);
++    final loader = ConfigLoader(keys: trust, store: store);
++    await Future.wait([loader.accept(older), loader.accept(newer)]);
++    final current = await loader.current();
++    expect(current.verified?.issuedAt, DateTime.utc(2026, 11, 21));
++  });
++
+   group('built-in values match docs/tz 12.4', () {
+     test('every parameter of the spec tables, with its value', () {
+       final tables = specTables();
+@@ -457,3 +483,28 @@ final class MemoryConfigStore implements ConfigStore {
+     return const Result.ok(null);
+   }
+ }
++
++final class _ReviewRacingStore implements ConfigStore {
++  _ReviewRacingStore(this.older);
++  final String older;
++  String? value;
++  int reads = 0;
++  final bothRead = Completer<void>();
++  final newerWritten = Completer<void>();
++  @override
++  Future<Result<String?>> read() async {
++    final snapshot = value;
++    reads++;
++    if (reads == 2) bothRead.complete();
++    if (reads <= 2) await bothRead.future;
++    return Result.ok(snapshot);
++  }
++
++  @override
++  Future<Result<void>> write(String source) async {
++    if (source == older) await newerWritten.future;
++    value = source;
++    if (source != older) newerWritten.complete();
++    return const Result.ok(null);
++  }
++}
+diff --git a/packages/storage/test/data_archive_test.dart b/packages/storage/test/data_archive_test.dart
+index 34d5f63..83efba8 100644
+--- a/packages/storage/test/data_archive_test.dart
++++ b/packages/storage/test/data_archive_test.dart
+@@ -37,6 +37,28 @@ void main() {
+ 
+   tearDown(() => storage.close());
+ 
++  test('REVIEW R28 corrupted v1 relationships must be rejected atomically',
++      () async {
++    await _seedEveryRepository(storage);
++    final before = unwrap(await storage.units.listForProfile(profileId));
++    final corrupt = _rewrite(unwrap(await storage.exportData()), {
++      'manifest.json': <String, Object?>{
++        'format': 'sudur-user-data',
++        'schemaVersion': 1,
++      },
++      'unit.json': (Object? rows) => <Object?>[
++            for (final row in rows! as List<Object?>)
++              <String, Object?>{
++                ...row! as Map<String, Object?>,
++                'profile_id': '11111111-1111-4111-8111-111111111111',
++              },
++          ],
++    });
++    final result = await storage.importData(corrupt);
++    expect(result, isA<Error<void>>());
++    expect(unwrap(await storage.units.listForProfile(profileId)), before);
++  });
++
+   test('export, erase and import restores user data from every table file',
+       () async {
+     await _seedEveryRepository(storage);

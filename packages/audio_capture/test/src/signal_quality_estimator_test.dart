@@ -59,4 +59,67 @@ void main() {
     expect(bad.endSample, 8000);
     expect(bad.sinceSample, 5000);
   });
+
+  group('QA4 / AUD-14: input activity the VAD does not pick out', () {
+    Float32List level(double amplitude) =>
+        Float32List.fromList(List<double>.filled(1000, amplitude));
+    final room = level(0.000316); // about −70 dBFS
+    final quietReading = level(0.00316); // about −50 dBFS, under quietDbfs
+
+    test('lasting activity without VAD speech is too quiet, not ok', () {
+      final estimator = SignalQualityEstimator(config);
+      for (var i = 0; i < 2; i++) {
+        expect(
+          estimator.add(room, isSpeech: false).single.level,
+          SignalQualityLevel.ok,
+        );
+      }
+      expect(
+        estimator.add(quietReading, isSpeech: false).single.level,
+        SignalQualityLevel.ok,
+      );
+      expect(
+        estimator.add(quietReading, isSpeech: false).single.level,
+        SignalQualityLevel.ok,
+      );
+      final bad = estimator.add(quietReading, isSpeech: false).single;
+      expect(bad.level, SignalQualityLevel.tooQuiet);
+      expect(bad.sinceSample, 2000);
+    });
+
+    test('a pause in a steady room never reads as too quiet', () {
+      final estimator = SignalQualityEstimator(config);
+      final steady = level(0.00316);
+      for (var i = 0; i < 12; i++) {
+        expect(
+          estimator.add(steady, isSpeech: false).single.level,
+          SignalQualityLevel.ok,
+        );
+      }
+    });
+
+    test('a muted microphone at the start is no noise floor', () {
+      final estimator = SignalQualityEstimator(config)
+        ..add(Float32List(1000), isSpeech: false)
+        ..add(Float32List(1000), isSpeech: false);
+      for (var i = 0; i < 6; i++) {
+        expect(
+          estimator.add(room, isSpeech: false).single.level,
+          SignalQualityLevel.ok,
+        );
+      }
+    });
+
+    test('speech heard by the VAD ends the activity stretch', () {
+      final estimator = SignalQualityEstimator(config)
+        ..add(room, isSpeech: false)
+        ..add(quietReading, isSpeech: false)
+        ..add(quietReading, isSpeech: false)
+        ..add(level(0.05), isSpeech: true);
+      expect(
+        estimator.add(quietReading, isSpeech: false).single.level,
+        SignalQualityLevel.ok,
+      );
+    });
+  });
 }
