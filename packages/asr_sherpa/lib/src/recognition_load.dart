@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 
 /// Monotonic microseconds shared by the isolates of the process: when a
 /// request was sent and when the worker took it.

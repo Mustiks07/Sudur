@@ -33,6 +33,16 @@ final class SherpaCtcRecognizer implements SpeechRecognizer {
   final Map<int, Completer<Map<String, Object?>>> _pending =
       <int, Completer<Map<String, Object?>>>{};
   final Set<int> _outstandingOutcomes = <int>{};
+
+  // Audio sent to the worker and not answered yet, per request (review
+  // N49.1): bounded before it crosses to the isolate.
+  final Map<int, int> _pendingAudioMs = {};
+  var _overloaded = false;
+
+  /// Whether audio waiting for the worker went past the bound and the
+  /// recognizer stopped taking more (review N49.1): the phone does not keep
+  /// up, the caller stops listening and offers self-check.
+  bool get overloaded => _overloaded;
   final Completer<SendPort> _workerReady = Completer<SendPort>();
 
   ReceivePort? _responses;
@@ -158,10 +168,29 @@ final class SherpaCtcRecognizer implements SpeechRecognizer {
       );
       return;
     }
+    // The queue is bounded before the isolate (review N49.1): audio still
+    // waiting may not exceed the partial window (`maxPartialWindowMs`). Past
+    // it the recognizer is overloaded: it takes no more audio, so the queue,
+    // its memory and the delay stop growing, and says so once.
+    final audioMs = samples.length * 1000 ~/ sampleRateHz;
+    final waiting = _pendingAudioMs.values.fold(0, (sum, ms) => sum + ms);
+    if (_overloaded || waiting + audioMs > _config.maxPartialWindowMs) {
+      final first = !_overloaded;
+      _overloaded = true;
+      _publishLocalError(
+        requestId,
+        'deviceTooSlow',
+        first
+            ? 'The phone does not keep up with recognition.'
+            : 'Recognition stopped: the phone does not keep up.',
+      );
+      return;
+    }
     final bytes = samples.buffer.asUint8List(
       samples.offsetInBytes,
       samples.lengthInBytes,
     );
+    _pendingAudioMs[requestId] = audioMs;
     _outstandingOutcomes.add(requestId);
     worker.send(<String, Object?>{
       'requestId': requestId,
@@ -381,6 +410,7 @@ final class SherpaCtcRecognizer implements SpeechRecognizer {
       return;
     }
     _outstandingOutcomes.remove(requestId);
+    _pendingAudioMs.remove(requestId);
     final error = _errorFromResponse(message);
     if (error != null) {
       _outcomes.add(
