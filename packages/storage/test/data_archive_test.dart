@@ -75,6 +75,16 @@ void main() {
           ],
     ),
     (
+      'a unit that is its own parent (N28.1)',
+      (rows) => [
+            for (final row in rows! as List<Object?>)
+              {
+                ...row! as Map<String, Object?>,
+                'parent_unit_id': (row as Map<String, Object?>)['id'],
+              },
+          ],
+    ),
+    (
       'a word range out of order',
       (rows) => [
             for (final row in rows! as List<Object?>)
@@ -96,6 +106,20 @@ void main() {
       expect(unwrap(await storage.units.listForProfile(profileId)), before);
     });
   }
+
+  test('DEC01 R28 archive cannot contain orphan error event ids', () async {
+    await _seedEveryRepository(storage);
+    final corrupt = _rewrite(unwrap(await storage.exportData()), {
+      'attempt.json': (Object? rows) => <Object?>[
+            for (final row in rows! as List<Object?>)
+              <String, Object?>{
+                ...row! as Map<String, Object?>,
+                'error_event_ids': ['11111111-1111-4111-8111-111111111111'],
+              },
+          ],
+    });
+    expect(await storage.importData(corrupt), isA<Error<void>>());
+  });
 
   test('export, erase and import restores user data from every table file',
       () async {

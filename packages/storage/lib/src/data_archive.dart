@@ -169,6 +169,58 @@ final class UserDataArchiveService {
         }
       }
     }
+    // Links inside typed JSON and between owners (review N28.1): an
+    // attempt's error events exist and belong to its own session, the unit
+    // and the session of an attempt belong to one profile, a parent unit
+    // belongs to the same profile and parents never form a cycle.
+    final eventSession = {
+      for (final event in rows('check_event')) event['id']: event['session_id'],
+    };
+    final unitProfile = {
+      for (final unit in rows('unit')) unit['id']: unit['profile_id'],
+    };
+    final sessionProfile = {
+      for (final session in rows('session'))
+        session['id']: session['profile_id'],
+    };
+    for (final attempt in rows('attempt')) {
+      final ids = attempt['error_event_ids'];
+      for (final id in ids is List<Object?> ? ids : const <Object?>[]) {
+        if (!eventSession.containsKey(id)) {
+          throw const FormatException(
+            'attempt.json: error_event_ids points at no check_event row.',
+          );
+        }
+        if (eventSession[id] != attempt['session_id']) {
+          throw const FormatException(
+            'attempt.json: an error event belongs to another session.',
+          );
+        }
+      }
+      if (unitProfile[attempt['unit_id']] !=
+          sessionProfile[attempt['session_id']]) {
+        throw const FormatException(
+          'attempt.json: its unit and session belong to different profiles.',
+        );
+      }
+    }
+    final parentOf = {
+      for (final unit in rows('unit')) unit['id']: unit['parent_unit_id'],
+    };
+    for (final unit in rows('unit')) {
+      final parent = unit['parent_unit_id'];
+      if (parent != null && unitProfile[parent] != unit['profile_id']) {
+        throw const FormatException(
+          'unit.json: a parent unit belongs to another profile.',
+        );
+      }
+      final seen = <Object?>{unit['id']};
+      for (var at = parent; at != null; at = parentOf[at]) {
+        if (!seen.add(at)) {
+          throw const FormatException('unit.json: parent units form a cycle.');
+        }
+      }
+    }
     for (final table in const ['unit', 'session']) {
       for (final row in rows(table)) {
         final from = row['from_word_index'];
