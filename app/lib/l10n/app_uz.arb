@@ -152,5 +152,18 @@
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
   "readPausedBackground": "[Нужен перевод]",
-  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}"
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}",
+  "prototypeStrict": "[Нужен перевод]",
+  "checkOmission": "[Нужен перевод]",
+  "checkSubstitution": "[Нужен перевод]",
+  "checkInsertion": "[Нужен перевод]",
+  "checkJump": "[Нужен перевод]",
+  "checkRepetition": "[Нужен перевод]",
+  "checkHesitation": "[Нужен перевод]",
+  "checkPreliminary": "[Нужен перевод]",
+  "checkConfirmed": "[Нужен перевод]",
+  "checkCorrected": "[Нужен перевод]",
+  "checkUnverified": "[Нужен перевод]",
+  "checkDisputed": "[Нужен перевод]",
+  "prototypeCheckTexts": "[Нужен перевод] {expected} {heard}"
 }

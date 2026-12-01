@@ -1,0 +1,67 @@
+00:00 +0: loading /workspace/Sudur-review-dec01/app/test/data/repositories/app_user_repository_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: DEC01 R34 dispute rebuild respects unrated partial: false
+00:00 +1: DEC01 R34 dispute rebuild respects unrated partial: true
+00:00 +1 -1: DEC01 R34 dispute rebuild respects unrated partial: true [E]
+  Expected: {
+              'cardId': 1,
+              'stage': 'learning',
+              'step': 0,
+              'stability': null,
+              'difficulty': null,
+              'due': 1795075200000,
+              'lastReview': null
+            }
+    Actual: {
+              'cardId': 1,
+              'stage': 'review',
+              'step': null,
+              'stability': 1.1771,
+              'difficulty': 6.243132948566265,
+              'due': 1795161600000,
+              'lastReview': 1795075200000
+            }
+     Which: at location ['stage'] is 'review' instead of 'learning'
+  
+  package:matcher                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18          expect
+  test/data/repositories/app_user_repository_test.dart 780:9  main.<fn>
+  
+00:00 +1 -1: DEC01 R38 demo lessons must not feed real skill planning
+00:00 +1 -2: DEC01 R38 demo lessons must not feed real skill planning [E]
+  Expected: empty
+    Actual: WhereIterable<({int createdAt, int? fromWordIndex, String id, UnitKind kind, UnitOrigin origin, String? parentUnitId, String profileId, String? skillId, int? surah, int? toWordIndex})>:[
+              ({int createdAt, Null fromWordIndex, String id, UnitKind kind, UnitOrigin origin, Null parentUnitId, String profileId, String skillId, Null surah, Null toWordIndex}):(createdAt: 1795075200000, fromWordIndex: null, id: 00000000-0000-4000-8000-000000000009, kind: UnitKind.skill, origin: UnitOrigin.lesson, parentUnitId: null, profileId: 00000000-0000-4000-8000-000000000000, skillId: test-skill, surah: null, toWordIndex: null)
+            ]
+  
+  package:matcher                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18          expect
+  test/data/repositories/app_user_repository_test.dart 812:5  main.<fn>
+  
+00:00 +1 -2: DEC01 R36 disputed sole error leaves no active hard spot
+00:00 +1 -3: DEC01 R36 disputed sole error leaves no active hard spot [E]
+  Expected: UnitQueue:<UnitQueue.closed>
+    Actual: UnitQueue:<UnitQueue.learning>
+  
+  package:matcher                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18          expect
+  test/data/repositories/app_user_repository_test.dart 833:7  main.<fn>
+  
+00:00 +1 -3: DEC01 R34 dispute preserves the originally familiar queue
+00:00 +2 -3: DEC01 QA5 clean reading retains the actual rules version
+00:00 +2 -4: DEC01 QA5 clean reading retains the actual rules version [E]
+  Expected: not 'unknown'
+    Actual: 'unknown'
+  
+  package:matcher                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18          expect
+  test/data/repositories/app_user_repository_test.dart 864:5  main.<fn>
+  
+00:00 +2 -4: (tearDownAll)
+00:00 +2 -4: Some tests failed.
+
+Failing tests:
+  /workspace/Sudur-review-dec01/app/test/data/repositories/app_user_repository_test.dart: DEC01 QA5 clean reading retains the actual rules version
+  /workspace/Sudur-review-dec01/app/test/data/repositories/app_user_repository_test.dart: DEC01 R34 dispute rebuild respects unrated partial: true
+  /workspace/Sudur-review-dec01/app/test/data/repositories/app_user_repository_test.dart: DEC01 R36 disputed sole error leaves no active hard spot
+  /workspace/Sudur-review-dec01/app/test/data/repositories/app_user_repository_test.dart: DEC01 R38 demo lessons must not feed real skill planning

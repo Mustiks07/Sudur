@@ -1,0 +1,37 @@
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Merge made by the 'ort' strategy.
+ app/lib/data/models/reading_models.dart            |  43 ++++
+ app/lib/data/repositories/app_user_repository.dart | 148 ++++++++++++-
+ app/lib/data/repositories/reading_repository.dart  |  14 +-
+ app/lib/l10n/app_en.arb                            |  23 +-
+ app/lib/l10n/app_kk.arb                            |  10 +-
+ app/lib/l10n/app_localizations.dart                |  48 +++++
+ app/lib/l10n/app_localizations_en.dart             |  26 +++
+ app/lib/l10n/app_localizations_kk.dart             |  26 +++
+ app/lib/l10n/app_localizations_ru.dart             |  26 +++
+ app/lib/l10n/app_localizations_uz.dart             |  26 +++
+ app/lib/l10n/app_ru.arb                            |  10 +-
+ app/lib/l10n/app_uz.arb                            |  10 +-
+ app/lib/routing/app_router.dart                    |  48 ++++-
+ app/lib/ui/read/view_models/read_view_model.dart   |   3 +
+ app/lib/ui/read/views/passage_view.dart            | 209 ++++++++++++++++++
+ app/lib/ui/read/views/read_screen.dart             | 237 ++++-----------------
+ .../view_models/self_check_view_model.dart         | 115 ++++++++++
+ app/lib/ui/self_check/views/self_check_screen.dart | 129 +++++++++++
+ .../repositories/app_user_repository_test.dart     |  58 +++++
+ .../test_helpers/fake_app_user_repository.dart     |  15 ++
+ app/test/ui/read/read_test_helpers.dart            |  12 +-
+ app/test/ui/self_check/self_check_test.dart        | 135 ++++++++++++
+ 22 files changed, 1162 insertions(+), 209 deletions(-)
+ create mode 100644 app/lib/ui/read/views/passage_view.dart
+ create mode 100644 app/lib/ui/self_check/view_models/self_check_view_model.dart
+ create mode 100644 app/lib/ui/self_check/views/self_check_screen.dart
+ create mode 100644 app/test/ui/self_check/self_check_test.dart

@@ -1,0 +1,8 @@
+{
+  "model": "/workspace/audio-audit-private/models/quran-asr-small",
+  "canon": "/workspace/Sudur-audio-dec01/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-rerun-2026-12-01/results/extra-sources.json",
+  "output": "/workspace/audio-rerun-2026-12-01/results/extra-baseline-small.jsonl",
+  "mode": "ayah",
+  "vad": "/workspace/review-models/silero_vad.onnx"
+}
