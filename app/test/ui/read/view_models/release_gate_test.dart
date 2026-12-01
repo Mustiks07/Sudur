@@ -199,6 +199,14 @@ void main() {
       expect(mode, claimed);
     });
 
+    test('N47.3: a report marked not release evidence opens nothing', () {
+      final marked = jsonEncode({
+        ...jsonDecode(evalJson('А', rules: rules)) as Map<String, Object?>,
+        'notReleaseEvidence': true,
+      });
+      expect(releaseModeOf(marked, rulesVersion: rules), ReleaseMode.d);
+    });
+
     // Review 01.12, Astra's regression (format only).
     test('DEC01 QA7 evaluated label without group evidence fails closed', () {
       expect(

@@ -53,7 +53,11 @@ ReleaseMode releaseModeOf(String evalJson, {required String rulesVersion}) {
         'metrics': final Map<String, Object?> metrics,
         'groups': final Map<String, Object?> groups,
       }
-      when rules == rulesVersion && groups.isNotEmpty) {
+      when rules == rulesVersion &&
+          groups.isNotEmpty &&
+          // A run that is not a replay of the reading session says so and
+          // is no ground for А–В (review N47.3).
+          json['notReleaseEvidence'] != true) {
     String? status(String name) => switch (metrics[name]) {
       {'status': final String value} => value,
       _ => null,
