@@ -1,0 +1,178 @@
+[
+  {
+    "config": "ayah-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "ayah-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "donor-controls-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "donor-controls-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "experiments-ayah-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "experiments-ayah-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "experiments-pipeline-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "experiments-pipeline-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "extra-ayah-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "extra-ayah-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "extra-baseline-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "extra-baseline-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "extra-pipeline-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "extra-pipeline-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "long-robustness-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "long-robustness-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "oracle-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "oracle-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "performance-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "performance-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "pipeline-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "pipeline-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "realtime-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "realtime-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "robustness-ayah-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "robustness-ayah-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "serial-small.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "serial-tiny.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-backCost1.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-delay1.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-final-only.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-max8s.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-open-delay0.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-open085.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-partial1000.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-pause150.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-pause500.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-pause700.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-preroll500.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-stable3.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-vad125.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "sweep-window15s.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "vad-study-silence100.json",
+    "equalExceptLocalPaths": true
+  },
+  {
+    "config": "vad-study-threshold03.json",
+    "equalExceptLocalPaths": true
+  }
+]
