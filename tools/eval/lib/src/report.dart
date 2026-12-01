@@ -38,6 +38,7 @@ final class Report {
   /// Creates a report.
   const Report({
     required this.model,
+    required this.rulesVersion,
     required this.recordings,
     required this.people,
     required this.metrics,
@@ -60,6 +61,10 @@ final class Report {
 
   /// Model id the recognition results came from.
   final String model;
+
+  /// Version of the following and check rules the evaluation ran with: the
+  /// app takes the release mode only for its own rules (docs/tz 12.3).
+  final String rulesVersion;
 
   /// Number of recordings.
   final int recordings;
@@ -129,6 +134,9 @@ final class Report {
   /// JSON form; [baselineValuesFromJson] reads it back for comparisons.
   Map<String, Object?> toJson() => {
         'format': reportFormat,
+        // The fields of eval.json in the model package (docs/tz 12.3).
+        'status': 'evaluated',
+        'rulesVersion': rulesVersion,
         'model': model,
         'recordings': recordings,
         'people': people,
@@ -296,6 +304,7 @@ typedef EvaluatedRecording = ({
 /// Builds the report from evaluated recordings (docs/tz 5.3, 12.6).
 Report buildReport({
   required String model,
+  required String rulesVersion,
   required List<EvaluatedRecording> recordings,
   required AcceptanceConfig config,
   Map<Metric, double?>? baseline,
@@ -374,6 +383,7 @@ Report buildReport({
 
   return Report(
     model: model,
+    rulesVersion: rulesVersion,
     recordings: recordings.length,
     people: people.length,
     metrics: metrics,

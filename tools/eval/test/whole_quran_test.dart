@@ -128,6 +128,7 @@ void main() {
       Error(:final error) => throw error,
     };
     return buildReport(
+      rulesVersion: 'test',
       model: model,
       config: config,
       recordings: [

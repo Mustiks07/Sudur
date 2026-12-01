@@ -81,6 +81,7 @@ void main() {
       Error(:final error) => throw error,
     };
     final report = buildReport(
+      rulesVersion: 'test',
       model: referenceModel,
       config: config,
       baseline: baselineValuesFromJson(

@@ -134,6 +134,7 @@ void main() {
         recording('p3', correct: 20, revealed: 17),
       ];
       String run() => buildReport(
+            rulesVersion: 'test',
             model: 'm',
             recordings: recs,
             config: config,
@@ -143,8 +144,23 @@ void main() {
   });
 
   group('report', () {
+    test(
+        'owner decision 01.12: the report is eval.json — status, '
+        'rulesVersion, releaseMode (docs/tz 12.3)', () {
+      final json = buildReport(
+        rulesVersion: 'tz-12.4-v1',
+        model: 'm',
+        recordings: [recording('p1', correct: 50, revealed: 50)],
+        config: config,
+      ).toJson();
+      expect(json['status'], 'evaluated');
+      expect(json['rulesVersion'], 'tz-12.4-v1');
+      expect(json['releaseMode'], isIn(['А', 'Б', 'В', 'Г']));
+    });
+
     test('groups, statuses, and check metrics without data', () {
       final report = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [
           recording('p1', correct: 50, revealed: 50),
@@ -180,6 +196,7 @@ void main() {
 
     test('compares with a baseline and catches regressions (5.5)', () {
       final before = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 100)],
         config: config,
@@ -189,6 +206,7 @@ void main() {
       expect(baseline[Metric.precision], isNull);
 
       final slightlyWorse = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 99)],
         config: config,
@@ -201,6 +219,7 @@ void main() {
       expect(slightlyWorse.regressions(config), isEmpty); // 1 p.p. allowed
 
       final worse = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 97)],
         config: config,
@@ -212,6 +231,7 @@ void main() {
       // A metric with data in the baseline and none now is a regression:
       // precision had a value, and check did not run this time.
       final lost = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 100)],
         config: config,

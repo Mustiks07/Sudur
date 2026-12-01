@@ -42,7 +42,8 @@ Future<void> main(List<String> arguments) async {
     )
     ..addOption(
       'rules-version',
-      help: 'Version of the check rules, written into every check event. '
+      help: 'Version of the following and check rules, written into every '
+          'check event and into the report (eval.json, docs/tz 12.3). '
           'Default: "version" of thresholds.json, or "builtin".',
     )
     ..addOption('baseline', help: 'Previous report.json to compare with.')
@@ -93,14 +94,15 @@ Future<void> main(List<String> arguments) async {
     final checkParams = CheckParams.fromJson(thresholds);
     final content = _read(args.option('content'));
     final words = _unwrap(loadContentWords(content));
+    final rulesVersion = args.option('rules-version') ??
+        switch (thresholds['version']) {
+          final String v => v,
+          _ => 'builtin',
+        };
     final check = args.flag('check')
         ? CheckSetup(
             params: checkParams,
-            rulesVersion: args.option('rules-version') ??
-                switch (thresholds['version']) {
-                  final String v => v,
-                  _ => 'builtin',
-                },
+            rulesVersion: rulesVersion,
             textVersion: contentTextVersion(content),
           )
         : null;
@@ -128,6 +130,7 @@ Future<void> main(List<String> arguments) async {
     final baselinePath = args.option('baseline');
     final report = buildReport(
       model: model,
+      rulesVersion: rulesVersion,
       recordings: evaluated,
       config: config,
       window: CorrectionWindow.of(checkParams),
