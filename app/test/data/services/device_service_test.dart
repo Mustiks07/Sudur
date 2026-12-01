@@ -1,70 +1,49 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sudur/data/services/device_service.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 
-// Review F34.1 (Q18): on iOS «Послушать себя» plays from an in-memory
-// buffer through the app's own channel — no audioplayers, no file.
+final class _FakePlayer implements MemoryBytesPlayer {
+  final List<Uint8List> played = [];
+  int stops = 0;
+  bool disposed = false;
+
+  @override
+  Future<void> play(Uint8List wav) async => played.add(wav);
+
+  @override
+  Future<void> stop() async => stops++;
+
+  @override
+  Future<void> dispose() async => disposed = true;
+}
+
+// Review N34.4: closing «Разбор» drops the player and its copy of the
+// audio, not only the sound.
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final calls = <MethodCall>[];
+  setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);
+  tearDown(() => debugDefaultTargetPlatformOverride = null);
 
-  setUp(() {
-    calls.clear();
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-  });
-
-  tearDown(() {
-    debugDefaultTargetPlatformOverride = null;
-    messenger.setMockMethodCallHandler(
-      PluginDeviceService.memoryPlayerChannel,
-      null,
+  test('N34.4: release drops the player; stop only stops it', () async {
+    final players = <_FakePlayer>[];
+    final device = PluginDeviceService(
+      createPlayer: () => (players..add(_FakePlayer())).last,
     );
-  });
-
-  test('Q18 / F34.1: iOS plays the samples from memory', () async {
-    messenger.setMockMethodCallHandler(
-      PluginDeviceService.memoryPlayerChannel,
-      (call) async {
-        calls.add(call);
-        return null;
-      },
+    final audio = ReviewAudio(
+      samples: Float32List.fromList([0, 0.5]),
+      sampleRate: 16000,
     );
-    final device = PluginDeviceService();
-    expect(device.playsFromMemory, isTrue);
-    final samples = Float32List.fromList([0, 0.5, -0.5]);
 
-    await device.play(ReviewAudio(samples: samples, sampleRate: 16000));
+    await device.play(audio);
     await device.stopPlaying();
+    expect(players.single.stops, 1);
+    expect(players.single.disposed, isFalse);
 
-    expect(calls.map((c) => c.method), ['play', 'stop']);
-    final arguments = calls.first.arguments as Map<Object?, Object?>;
-    expect(arguments['samples'], samples);
-    expect(arguments['sampleRate'], 16000);
-  });
+    await device.releasePlayback();
+    expect(players.single.disposed, isTrue);
 
-  test(
-    'Q18 / F34.1: a failing iOS player turns «Послушать себя» off',
-    () async {
-      messenger.setMockMethodCallHandler(
-        PluginDeviceService.memoryPlayerChannel,
-        (call) async => throw PlatformException(code: 'playFailed'),
-      );
-      final device = PluginDeviceService();
-
-      await device.play(
-        ReviewAudio(samples: Float32List(10), sampleRate: 16000),
-      );
-
-      expect(device.playsFromMemory, isFalse);
-    },
-  );
-
-  test('other desktop platforms never play (the player would use a file)', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    expect(PluginDeviceService().playsFromMemory, isFalse);
+    // The next «Послушать себя» gets a new player.
+    await device.play(audio);
+    expect(players, hasLength(2));
   });
 }

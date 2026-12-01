@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:provider/provider.dart';
+import 'package:sudur/data/models/failure_reason.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/reading/view_models/reading_view_model.dart';
@@ -133,7 +134,11 @@ final class _ErrorBody extends StatelessWidget {
             Text(localizations.prototypeError, textAlign: TextAlign.center),
             if (viewModel.error case final error?) ...<Widget>[
               const SizedBox(height: 8),
-              SelectableText(error.toString(), textAlign: TextAlign.center),
+              // Type and allowlisted detail only (review N29.1).
+              SelectableText(
+                technicalReason(error),
+                textAlign: TextAlign.center,
+              ),
             ],
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -282,12 +287,16 @@ final class _ReadyBody extends StatelessWidget {
                       'sans-serif',
                   controller: controller,
                   wordStates: viewModel.wordStates,
-                  semanticsLabelBuilder: (ayah) =>
-                      localizations.mushafAyahSemantics(
-                        ayah.surah,
-                        ayah.ayah,
-                        ayah.canonicalText,
-                      ),
+                  semanticsLabelBuilder: (ayah) => ayah.textHidden
+                      ? localizations.mushafAyahHiddenSemantics(
+                          ayah.surah,
+                          ayah.ayah,
+                        )
+                      : localizations.mushafAyahSemantics(
+                          ayah.surah,
+                          ayah.ayah,
+                          ayah.canonicalText,
+                        ),
                 ),
               );
             },

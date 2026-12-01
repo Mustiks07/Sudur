@@ -26,14 +26,54 @@ abstract interface class DeviceService {
   /// Stops what [play] started.
   Future<void> stopPlaying();
 
+  /// Stops and drops the player with its copy of the audio («Разбор»
+  /// closed, review N34.4); the next [play] starts a new one.
+  Future<void> releasePlayback();
+
   /// Opens the share sheet with [text] («Поделиться итогом», РБ-06).
   Future<void> shareText(String text);
 }
 
+/// What «Послушать себя» needs from a player of WAV bytes in memory.
+abstract interface class MemoryBytesPlayer {
+  /// Plays [wav] from memory.
+  Future<void> play(Uint8List wav);
+
+  /// Stops playing; the source may stay loaded.
+  Future<void> stop();
+
+  /// Drops the loaded source and the player itself.
+  Future<void> dispose();
+}
+
+/// audioplayers 6.8.1: `stop` keeps the `BytesSource` (the WAV copy) in
+/// Dart, `release` and `dispose` drop it.
+final class _AudioPlayersBytesPlayer implements MemoryBytesPlayer {
+  final AudioPlayer _player = AudioPlayer();
+
+  @override
+  Future<void> play(Uint8List wav) async {
+    await _player.stop();
+    await _player.play(BytesSource(wav, mimeType: 'audio/wav'));
+  }
+
+  @override
+  Future<void> stop() => _player.stop();
+
+  @override
+  Future<void> dispose() async {
+    await _player.release();
+    await _player.dispose();
+  }
+}
+
 /// `wakelock_plus` and `app_settings`.
 final class PluginDeviceService implements DeviceService {
-  /// Creates the service.
-  new();
+  /// Creates the service; [createPlayer] is the test seam of the player.
+  new({MemoryBytesPlayer Function()? createPlayer})
+    : _createPlayer = createPlayer ?? _AudioPlayersBytesPlayer.new;
+
+  final MemoryBytesPlayer Function() _createPlayer;
 
   @override
   Future<void> keepScreenOn({required bool on}) =>
@@ -75,9 +115,9 @@ final class PluginDeviceService implements DeviceService {
     }
   }
 
-  // Created on first «Послушать себя», not at start-up.
-  AudioPlayer? _audioPlayer;
-  AudioPlayer get _player => _audioPlayer ??= AudioPlayer();
+  // Created on first «Послушать себя», not at start-up, and dropped when
+  // «Разбор» closes.
+  MemoryBytesPlayer? _player;
 
   @override
   Future<void> play(ReviewAudio audio) async {
@@ -89,8 +129,7 @@ final class PluginDeviceService implements DeviceService {
       });
       return;
     }
-    await _player.stop();
-    await _player.play(BytesSource(wavBytes(audio), mimeType: 'audio/wav'));
+    await (_player ??= _createPlayer()).play(wavBytes(audio));
   }
 
   @override
@@ -99,7 +138,19 @@ final class PluginDeviceService implements DeviceService {
       await _callMemoryPlayer('stop');
       return;
     }
-    await _audioPlayer?.stop();
+    await _player?.stop();
+  }
+
+  @override
+  Future<void> releasePlayback() async {
+    // iOS keeps no copy in Dart; the native buffer goes with the stop.
+    if (_ios) {
+      await _callMemoryPlayer('stop');
+      return;
+    }
+    final player = _player;
+    _player = null;
+    await player?.dispose();
   }
 
   @override
