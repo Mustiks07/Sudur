@@ -49,6 +49,8 @@ final class SignalQualityEstimator {
   var _processedSamples = 0;
   var _quietHoldMs = 0;
   var _noisyHoldMs = 0;
+  var _activityHoldMs = 0;
+  final List<double> _recentLevels = [];
 
   /// Adds samples labelled by the VAD and returns any completed windows.
   List<SignalQualityReading> add(
@@ -98,6 +100,8 @@ final class SignalQualityEstimator {
     _processedSamples = startSample;
     _quietHoldMs = 0;
     _noisyHoldMs = 0;
+    _activityHoldMs = 0;
+    _recentLevels.clear();
   }
 
   SignalQualityReading _finishWindow() {
@@ -115,18 +119,20 @@ final class SignalQualityEstimator {
     } else {
       _noisyHoldMs = 0;
     }
+    _trackActivity(dbfs);
 
     final level = clippedRatio > _config.clippingRatio
         ? SignalQualityLevel.clipping
-        : _quietHoldMs >= _config.signalHoldMs
+        : _quietHoldMs >= _config.signalHoldMs ||
+                _activityHoldMs >= _config.signalHoldMs
             ? SignalQualityLevel.tooQuiet
             : _noisyHoldMs >= _config.signalHoldMs
                 ? SignalQualityLevel.noisy
                 : SignalQualityLevel.ok;
     final sinceSample = switch (level) {
       SignalQualityLevel.clipping => _processedSamples - _windowSamples,
-      SignalQualityLevel.tooQuiet =>
-        _processedSamples - _msToSamples(_quietHoldMs),
+      SignalQualityLevel.tooQuiet => _processedSamples -
+          _msToSamples(math.max(_quietHoldMs, _activityHoldMs)),
       SignalQualityLevel.noisy =>
         _processedSamples - _msToSamples(_noisyHoldMs),
       SignalQualityLevel.ok => null,
@@ -146,6 +152,30 @@ final class SignalQualityEstimator {
     _silenceSamples = 0;
     _silenceSquareSum = 0;
     return reading;
+  }
+
+  /// Input activity apart from the VAD (review AUD-14): a window where the
+  /// VAD heard no speech but the level stands clearly above the recent
+  /// noise floor is something the VAD could not pick out — quiet or
+  /// muffled speech. Kept for [AudioCaptureConfig.signalHoldMs], it is
+  /// reported honestly as too quiet instead of a good signal. Steady noise
+  /// is the floor itself and never counts; loud noise is reported as noisy.
+  void _trackActivity(double dbfs) {
+    final windows = math.max(
+      1,
+      _config.noiseFloorWindowMs ~/ _config.signalWindowMs,
+    );
+    final floor = _recentLevels.isEmpty ? null : _recentLevels.reduce(math.min);
+    final active = _speechSamples == 0 &&
+        floor != null &&
+        dbfs >= floor + _config.activityAboveFloorDb &&
+        dbfs <= _config.noisyDbfs;
+    _activityHoldMs = active ? _activityHoldMs + _config.signalWindowMs : 0;
+    // Digital silence (a muted or starting microphone) is no noise floor.
+    if (_windowSquareSum > 0) {
+      _recentLevels.add(dbfs);
+      if (_recentLevels.length > windows) _recentLevels.removeAt(0);
+    }
   }
 
   double _dbfs(double squareSum, int count) {

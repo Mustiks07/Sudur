@@ -1,0 +1,122 @@
+[
+  [
+    "REVIEW R37 failed junction check must not finish learning",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R35 rapid answer taps must save only once",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R38 reopening a lesson resumes the saved step",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 finishing settles when the session worker fails",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R34 no speech must not pass the learning or exercise check",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 position tracking must not reveal a word in test mode",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 first-letter hint must not reveal the whole word",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R36 downloading a model must preserve an exercise fixed mode",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R29 erase all removes the internal export copy",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R29 failed onboarding leaves a resumable visible step",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 replaying one result must not duplicate an attempt",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 a partial hinted passage must not receive a rating",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R34 disputing a mistake must remove its FSRS rating",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 a reading crossing midnight still belongs to its unit",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R39 repeat from progress without Today step updates the unit",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R36 a confirmed error creates a hard spot before exercise",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 recognized text must not enter persistent storage",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R29 no due material must not create a step with no range",
+    "FAIL",
+    "regression-app"
+  ],
+  [
+    "REVIEW R33 passage transaction rolls back after a late write failure",
+    "PASS",
+    "regression-app"
+  ],
+  [
+    "REVIEW R27 worker death must release the microphone immediately",
+    "FAIL",
+    "regression-audio"
+  ],
+  [
+    "REVIEW R27 an in-flight snippet must not survive closing review",
+    "FAIL",
+    "regression-audio"
+  ],
+  [
+    "REVIEW R24 invalid UTF-8 store falls back rather than throwing",
+    "PASS",
+    "regression-config"
+  ],
+  [
+    "REVIEW R24 concurrent accepts must not roll back a newer config",
+    "FAIL",
+    "regression-config"
+  ],
+  [
+    "REVIEW R28 corrupted v1 relationships must be rejected atomically",
+    "FAIL",
+    "regression-storage"
+  ]
+]
