@@ -202,5 +202,18 @@
   "readPausedBackground": "Пауза: приложение было свёрнуто. Прочитанное сохранено.",
   "reviewListenNotHere": "На этом телефоне пока недоступно: звук остаётся только в памяти",
   "selfSaveFailed": "Не удалось сохранить ответ. Выберите ещё раз.",
-  "exerciseSaveFailed": "Не удалось сохранить результат упражнения."
+  "exerciseSaveFailed": "Не удалось сохранить результат упражнения.",
+  "prototypeStrict": "Строгий режим",
+  "checkOmission": "Пропуск",
+  "checkSubstitution": "Замена",
+  "checkInsertion": "Лишнее слово",
+  "checkJump": "Перескок",
+  "checkRepetition": "Повтор",
+  "checkHesitation": "Запинка",
+  "checkPreliminary": "предварительно",
+  "checkConfirmed": "подтверждено",
+  "checkCorrected": "исправлено",
+  "checkUnverified": "не удалось проверить",
+  "checkDisputed": "оспорено",
+  "prototypeCheckTexts": "ожидалось: {expected} · услышано: {heard}"
 }

@@ -338,5 +338,28 @@
   "readPausedBackground": "[Нужен перевод]",
   "reviewListenNotHere": "[Нужен перевод]",
   "selfSaveFailed": "[Нужен перевод]",
-  "exerciseSaveFailed": "[Нужен перевод]"
+  "exerciseSaveFailed": "[Нужен перевод]",
+  "prototypeStrict": "[Нужен перевод]",
+  "checkOmission": "[Нужен перевод]",
+  "checkSubstitution": "[Нужен перевод]",
+  "checkInsertion": "[Нужен перевод]",
+  "checkJump": "[Нужен перевод]",
+  "checkRepetition": "[Нужен перевод]",
+  "checkHesitation": "[Нужен перевод]",
+  "checkPreliminary": "[Нужен перевод]",
+  "checkConfirmed": "[Нужен перевод]",
+  "checkCorrected": "[Нужен перевод]",
+  "checkUnverified": "[Нужен перевод]",
+  "checkDisputed": "[Нужен перевод]",
+  "prototypeCheckTexts": "[Нужен перевод] {expected} {heard}",
+  "@prototypeCheckTexts": {
+    "placeholders": {
+      "expected": {
+        "type": "String"
+      },
+      "heard": {
+        "type": "String"
+      }
+    }
+  }
 }

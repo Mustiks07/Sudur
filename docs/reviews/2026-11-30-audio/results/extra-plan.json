@@ -1,0 +1,96 @@
+{
+  "endings": [
+    {
+      "reciter": "alafasy",
+      "targetKey": "78:18:2",
+      "donorKey": "26:88:3"
+    },
+    {
+      "reciter": "alafasy",
+      "targetKey": "78:20:2",
+      "donorKey": "59:23:14"
+    },
+    {
+      "reciter": "alafasy",
+      "targetKey": "78:24:2",
+      "donorKey": "38:8:14"
+    },
+    {
+      "reciter": "alafasy",
+      "targetKey": "78:35:2",
+      "donorKey": "7:198:6"
+    },
+    {
+      "reciter": "husary",
+      "targetKey": "78:18:2",
+      "donorKey": "26:88:3"
+    },
+    {
+      "reciter": "husary",
+      "targetKey": "78:20:2",
+      "donorKey": "59:23:14"
+    },
+    {
+      "reciter": "husary",
+      "targetKey": "78:24:2",
+      "donorKey": "38:8:14"
+    },
+    {
+      "reciter": "husary",
+      "targetKey": "78:35:2",
+      "donorKey": "7:198:6"
+    },
+    {
+      "reciter": "sudais",
+      "targetKey": "78:18:2",
+      "donorKey": "26:88:3"
+    },
+    {
+      "reciter": "sudais",
+      "targetKey": "78:20:2",
+      "donorKey": "59:23:14"
+    },
+    {
+      "reciter": "sudais",
+      "targetKey": "78:24:2",
+      "donorKey": "38:8:14"
+    },
+    {
+      "reciter": "sudais",
+      "targetKey": "78:35:2",
+      "donorKey": "7:198:6"
+    }
+  ],
+  "jumps": [
+    {
+      "indexes": [
+        39793,
+        39797,
+        75251,
+        75255
+      ],
+      "expectedKey": "78:37:1",
+      "donorKey": "19:65:1"
+    },
+    {
+      "indexes": [
+        41097,
+        41101,
+        75268,
+        75272
+      ],
+      "expectedKey": "78:38:8",
+      "donorKey": "20:109:5"
+    },
+    {
+      "indexes": [
+        68974,
+        68978,
+        75240,
+        75244
+      ],
+      "expectedKey": "78:35:1",
+      "donorKey": "56:25:1"
+    }
+  ]
+}

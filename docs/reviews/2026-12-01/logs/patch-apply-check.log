@@ -1,0 +1,4 @@
+Clean independently reconstructed tree 56f729de6172e1c0e4813a842e00d492b310650c
+git apply --check patches/regressions.patch: exit 0
+git apply --check --unidiff-zero patches/spec-clarifications.patch: exit 0
+git apply --check patches/host-compatibility.patch: exit 0

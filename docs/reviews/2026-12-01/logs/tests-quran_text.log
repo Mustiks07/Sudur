@@ -1,0 +1,48 @@
+00:00 +0: loading test/normalizer_test.dart
+00:00 +0: test/whole_quran_test.dart: (setUpAll)
+00:00 +1: test/whole_quran_test.dart: (setUpAll)
+00:00 +2: test/whole_quran_test.dart: (setUpAll)
+00:00 +3: test/whole_quran_test.dart: (setUpAll)
+00:00 +4: test/whole_quran_test.dart: (setUpAll)
+00:00 +5: test/whole_quran_test.dart: (setUpAll)
+00:00 +6: test/whole_quran_test.dart: (setUpAll)
+00:00 +7: test/whole_quran_test.dart: (setUpAll)
+00:00 +8: test/whole_quran_test.dart: (setUpAll)
+00:00 +9: test/whole_quran_test.dart: (setUpAll)
+00:00 +10: test/whole_quran_test.dart: (setUpAll)
+00:00 +11: test/whole_quran_test.dart: (setUpAll)
+00:00 +12: test/whole_quran_test.dart: (setUpAll)
+00:00 +13: test/whole_quran_test.dart: (setUpAll)
+00:00 +14: test/whole_quran_test.dart: (setUpAll)
+00:00 +15: test/whole_quran_test.dart: (setUpAll)
+00:00 +16: test/whole_quran_test.dart: (setUpAll)
+00:00 +17: test/whole_quran_test.dart: (setUpAll)
+00:00 +18: test/whole_quran_test.dart: (setUpAll)
+00:00 +19: test/whole_quran_test.dart: (setUpAll)
+00:00 +20: test/whole_quran_test.dart: (setUpAll)
+00:00 +21: test/whole_quran_test.dart: (setUpAll)
+00:00 +22: test/whole_quran_test.dart: (setUpAll)
+00:00 +23: test/whole_quran_test.dart: (setUpAll)
+00:00 +24: test/whole_quran_test.dart: (setUpAll)
+00:00 +25: test/whole_quran_test.dart: (setUpAll)
+00:00 +26: test/whole_quran_test.dart: (setUpAll)
+00:00 +27: test/whole_quran_test.dart: (setUpAll)
+00:00 +28: test/whole_quran_test.dart: (setUpAll)
+00:00 +29: test/whole_quran_test.dart: (setUpAll)
+00:00 +30: test/whole_quran_test.dart: (setUpAll)
+00:00 +31: test/whole_quran_test.dart: (setUpAll)
+00:00 +32: test/whole_quran_test.dart: (setUpAll)
+00:00 +33: test/whole_quran_test.dart: (setUpAll)
+00:00 +34: test/whole_quran_test.dart: (setUpAll)
+00:00 +35: test/whole_quran_test.dart: (setUpAll)
+00:00 +36: test/whole_quran_test.dart: (setUpAll)
+00:00 +36: test/whole_quran_test.dart: loads the whole Quran in order: 6236 ayahs, 77 433 words
+00:00 +37: test/whole_quran_test.dart: rejects other formats
+00:00 +38: test/whole_quran_test.dart: findSimilar: exact words of a far surah are found there
+00:00 +39: test/whole_quran_test.dart: findSimilar: a letter lost in every word still finds the place
+00:00 +40: test/whole_quran_test.dart: findSimilar: a 5-letter word with one wrong letter at 0.8 (boundary)
+00:00 +41: test/whole_quran_test.dart: findSimilar: a repeated ayah gives several places, best first
+00:00 +42: test/whole_quran_test.dart: findSimilar: words not from the Quran find nothing
+00:00 +43: test/whole_quran_test.dart: cached keys are used as they are; a wrong count is refused
+00:01 +44: test/whole_quran_test.dart: (tearDownAll)
+00:01 +44: All tests passed!

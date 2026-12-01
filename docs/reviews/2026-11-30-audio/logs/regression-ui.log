@@ -1,0 +1,36 @@
+00:00 +0: loading /workspace/Sudur-audio-audit/app/test/ui/read/view_models/audio_audit_regression_test.dart
+00:00 +0: AUD-13: a position update alone must not expose text in recall
+00:00 +0 -1: AUD-13: a position update alone must not expose text in recall [E]
+  Expected: MushafWordState:<MushafWordState.hidden>
+    Actual: MushafWordState:<MushafWordState.current>
+  current is painted visibly; no WordRevealed or hint was received.
+  
+  package:matcher                                                 expect
+  package:flutter_test/src/widget_tester.dart 473:18              expect
+  test/ui/read/view_models/audio_audit_regression_test.dart 29:7  main.<fn>
+  
+00:00 +0 -1: AUD-13: a position update alone must not expose text in test
+00:00 +0 -2: AUD-13: a position update alone must not expose text in test [E]
+  Expected: MushafWordState:<MushafWordState.hidden>
+    Actual: MushafWordState:<MushafWordState.current>
+  current is painted visibly; no WordRevealed or hint was received.
+  
+  package:matcher                                                 expect
+  package:flutter_test/src/widget_tester.dart 473:18              expect
+  test/ui/read/view_models/audio_audit_regression_test.dart 29:7  main.<fn>
+  
+00:00 +0 -2: AUD-03 UI: a repetition must not repaint a correct word as error
+00:00 +0 -3: AUD-03 UI: a repetition must not repaint a correct word as error [E]
+  Expected: MushafWordState:<MushafWordState.correct>
+    Actual: MushafWordState:<MushafWordState.error>
+  
+  package:matcher                                                 expect
+  package:flutter_test/src/widget_tester.dart 473:18              expect
+  test/ui/read/view_models/audio_audit_regression_test.dart 51:7  main.<fn>
+  
+00:00 +0 -3: Some tests failed.
+
+Failing tests:
+  /workspace/Sudur-audio-audit/app/test/ui/read/view_models/audio_audit_regression_test.dart: AUD-03 UI: a repetition must not repaint a correct word as error
+  /workspace/Sudur-audio-audit/app/test/ui/read/view_models/audio_audit_regression_test.dart: AUD-13: a position update alone must not expose text in recall
+  /workspace/Sudur-audio-audit/app/test/ui/read/view_models/audio_audit_regression_test.dart: AUD-13: a position update alone must not expose text in test

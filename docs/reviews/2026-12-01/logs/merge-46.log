@@ -1,0 +1,9 @@
+Auto-merging app/lib/config/prototype_real_session.dart
+Auto-merging app/lib/data/repositories/reading_repository.dart
+CONFLICT (content): Merge conflict in app/lib/data/repositories/reading_repository.dart
+Auto-merging app/lib/data/services/prototype_session.dart
+Auto-merging app/pubspec.yaml
+CONFLICT (content): Merge conflict in app/pubspec.yaml
+Auto-merging app/test/ui/read/read_test_helpers.dart
+Auto-merging app/test/ui/reading/test_helpers.dart
+Automatic merge failed; fix conflicts and then commit the result.
