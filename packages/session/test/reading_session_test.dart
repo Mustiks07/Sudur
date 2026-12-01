@@ -534,6 +534,32 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(h.strictSignals.whereType<OfferHint>(), hasLength(1));
   });
+
+  test(
+      'N33.1: in «test myself» the checkpoint keeps the heard words that '
+      'are not revealed', () async {
+    final words = ayahs(78, 1, 2);
+    final store = _FakeCheckpointStore();
+    final h = _harness(checkpointStore: store);
+    addTearDown(h.session.dispose);
+    await h.session.execute(
+      StartSession(
+        fromWordKey: words.first.key,
+        toWordKey: words.last.key,
+        mode: SessionMode.test,
+        behavior: SessionBehavior.gentle,
+      ),
+    );
+    _emitScript(h, RecognitionScript()..segment(heard(words)));
+
+    expect(h.events.whereType<WordRevealed>(), isEmpty);
+    expect(store.saved, isNotEmpty);
+    expect(store.saved.last.heardWords, isNotEmpty);
+    expect(
+      words.map((w) => w.key),
+      containsAll(store.saved.last.heardWords),
+    );
+  });
 }
 
 final class _FakeCheckpointStore implements SessionCheckpointStore {

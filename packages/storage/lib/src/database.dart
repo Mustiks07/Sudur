@@ -540,8 +540,17 @@ final class SudurDatabase extends _$SudurDatabase {
   SudurDatabase(super.e);
 
   /// Opens a file-backed database on drift's background isolate.
+  ///
+  /// `secure_delete` overwrites deleted content in the file, so text that an
+  /// older version stored and this one removed is not left in free pages
+  /// (review N33.5).
   factory SudurDatabase.openFile(String path) {
-    return SudurDatabase(NativeDatabase.createInBackground(File(path)));
+    return SudurDatabase(
+      NativeDatabase.createInBackground(
+        File(path),
+        setup: (database) => database.execute('PRAGMA secure_delete = ON'),
+      ),
+    );
   }
 
   /// Opens an in-memory database for tests.
