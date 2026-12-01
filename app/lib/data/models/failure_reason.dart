@@ -1,36 +1,36 @@
 import 'dart:io';
 
-/// Longest technical reason shown or sent; enough for a library error.
-const _maxReasonLength = 240;
+/// Native libraries whose failure to load may be named in a reason: the
+/// libraries the app ships, nothing taken from the message itself.
+const _knownLibraries = [
+  'libsqlite3.so',
+  'libsqlite3.dylib',
+  'libsherpa-onnx-c-api.so',
+  'libonnxruntime.so',
+];
 
 /// A short technical reason of [error] for the development build and for
-/// «Сообщить о проблеме»: the error type and, where it is safe, the first
-/// line of its message. Never a statement with its values, a recognized
-/// text or a file path, so no personal data leaves the phone with it.
+/// «Сообщить о проблеме» (review N29.1): the error type and, only for known
+/// failures, a detail from an allowlist — an OS error code, or the name of
+/// a native library of the app that could not be loaded. The message of
+/// an error is never passed on: it may carry a value, a recognized text or
+/// a path, and no personal data leaves the phone with a reason.
 String technicalReason(Object error) {
   final type = error.runtimeType.toString();
   final detail = switch (error) {
-    // A file error: only the OS code, the path may name the user.
     FileSystemException(:final osError) =>
-      osError == null ? '' : 'os error ${osError.errorCode}',
-    _ => _firstLine(error.toString()),
+      osError == null ? null : 'os error ${osError.errorCode}',
+    _ => _libraryNotLoaded('$error'),
   };
-  final reason = detail.isEmpty || detail == type ? type : '$type: $detail';
-  return reason.length <= _maxReasonLength
-      ? reason
-      : reason.substring(0, _maxReasonLength);
+  return detail == null ? type : '$type: $detail';
 }
 
-/// The first line of [text] without a database statement or its values.
-String _firstLine(String text) {
-  var line = text.split('\n').first.trim();
-  for (final marker in const ['Causing statement', 'parameters:', 'args:']) {
-    final at = line.indexOf(marker);
-    if (at >= 0) line = line.substring(0, at).trim();
+/// `library not loaded: <name>` when [message] is a failure to load one of
+/// the app's own native libraries; otherwise nothing.
+String? _libraryNotLoaded(String message) {
+  if (!message.contains('Failed to load dynamic library')) return null;
+  for (final library in _knownLibraries) {
+    if (message.contains(library)) return 'library not loaded: $library';
   }
-  // A path of the phone may contain a name; keep only its last part.
-  return line.replaceAllMapped(
-    RegExp(r'(/[^\s/:]+)+/([^\s/:]+)'),
-    (match) => '…/${match.group(2)}',
-  );
+  return 'library not loaded';
 }
