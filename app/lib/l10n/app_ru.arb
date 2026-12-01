@@ -290,5 +290,14 @@
   "readContinueFromStop": "Продолжить с места остановки",
   "@readContinueFromStop": {
     "description": "Reading screen before the start: continue a reading of this passage that stopped midway (ЭЧ-07)."
+  },
+  "remindersValidFor": "Напоминания запланированы на {days} дн. вперёд. Чтобы они не закончились, открывайте приложение хотя бы раз за это время.",
+  "@remindersValidFor": {
+    "description": "Reminders are scheduled only this many days ahead and renewed when the app is opened (review N39.1).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -1771,6 +1771,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get readContinueFromStop;
+
+  /// Reminders are scheduled only this many days ahead and renewed when the app is opened (review N39.1).
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод] {days}'**
+  String remindersValidFor(int days);
 }
 
 class _AppLocalizationsDelegate

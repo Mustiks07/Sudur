@@ -35,7 +35,7 @@ final class CourseData {
   /// Only the test package is installed: its steps show how lessons work,
   /// there is no learning content in them yet (review F38.4, TODO_CONTENT).
   bool get demoOnly =>
-      packages.isNotEmpty && packages.every((p) => p.version.endsWith('-test'));
+      packages.isNotEmpty && packages.every((p) => isDemoVersion(p.version));
 
   /// Lessons available in the app (УЧ-08).
   int get lessonCount => packages.fold(0, (n, p) => n + p.lessons.length);
@@ -150,8 +150,12 @@ final class LocalCourseRepository implements CourseRepository {
             )),
           );
         }
+        // A demonstration lesson (the test package) teaches nothing yet:
+        // its progress is kept, but its «skills» never reach the real plan
+        // (review N38.1, F38.4).
+        final demo = progress != null && isDemoVersion(progress.contentVersion);
         for (final event in events) {
-          if (event is lessons.SkillsLearned) {
+          if (event is lessons.SkillsLearned && !demo) {
             await _addSkills(db, event.skills, now);
           }
         }
@@ -222,3 +226,7 @@ T _unwrap<T>(Result<T> result) => switch (result) {
   Ok<T>(:final value) => value,
   Error<T>(:final error) => throw error,
 };
+
+/// Whether a lesson package version is the demonstration (test) package,
+/// with no learning content yet (TODO_CONTENT).
+bool isDemoVersion(String version) => version.endsWith('-test');
