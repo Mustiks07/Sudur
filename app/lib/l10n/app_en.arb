@@ -212,6 +212,18 @@
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
   "readPausedBackground": "[Нужен перевод]",
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
   "prototypeStrict": "[Нужен перевод]",
   "checkOmission": "[Нужен перевод]",
   "checkSubstitution": "[Нужен перевод]",
@@ -234,5 +246,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "readContinueFromStop": "[Нужен перевод]"
 }

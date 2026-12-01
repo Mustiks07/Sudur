@@ -503,6 +503,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
 
   @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return 'Сура $surah, аят $ayah. Текст скрыт';
+  }
+
+  @override
   String get prototypeStrict => 'Строгий режим';
 
   @override
@@ -542,4 +547,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return 'ожидалось: $expected · услышано: $heard';
   }
+
+  @override
+  String get readContinueFromStop => 'Продолжить с места остановки';
 }

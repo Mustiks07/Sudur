@@ -171,6 +171,18 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   }
 
   void _onDiagnosticMessage(Object? message) {
+    if (message case ['checkpoint', final List<Object?> heard]) {
+      _diagnostics.add(
+        PrototypeSessionDiagnostic(
+          PrototypeDiagnosticKind.checkpoint,
+          heardWords: [
+            for (final key in heard)
+              if (key is String) WordKey.parse(key),
+          ],
+        ),
+      );
+      return;
+    }
     if (message case ['recognition', final bool isFinal, final int decodeMs]) {
       _diagnostics.add(
         PrototypeSessionDiagnostic(
@@ -397,6 +409,7 @@ SessionIsolateWorker buildPrototypeSessionWorker(
     createSessionId: () => sessionId,
     followParams: params.follow,
     checkParams: params.check,
+    checkpointStore: _PortCheckpointStore(diagnosticPort),
   );
 }
 
@@ -454,6 +467,23 @@ final class SessionParamsSnapshot {
 
   /// The rules version with [sha256]: what the session's events carry.
   final String rulesVersion;
+}
+
+/// Sends the session's checkpoints to the screen, which keeps them durably
+/// with the reading (review N33.1): the word keys heard so far only.
+final class _PortCheckpointStore implements SessionCheckpointStore {
+  new(this._port);
+
+  final SendPort _port;
+
+  @override
+  Future<Result<void>> save(SessionCheckpoint checkpoint) async {
+    _port.send(<Object?>[
+      'checkpoint',
+      [for (final word in checkpoint.heardWords) '$word'],
+    ]);
+    return const Result.ok(null);
+  }
 }
 
 Map<String, Object?> _workerConfiguration(

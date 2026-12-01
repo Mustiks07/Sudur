@@ -1,3 +1,4 @@
+import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -79,6 +80,27 @@ void main() {
     expect(hidden.style?.color, Colors.transparent);
     expect(find.bySemanticsLabel(RegExp('test-2')), findsNothing);
     expect(find.bySemanticsLabel(RegExp('test-1')), findsWidgets);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+    viewModel.dispose();
+  });
+
+  testWidgets('N33.3: a first-letter hint gives a screen reader the shown '
+      'letter only, not the whole word', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final viewModel = await pump(tester);
+    await viewModel.start();
+    sessions.session.emit(
+      const HintGiven(
+        sessionId: 's',
+        atMs: 10,
+        kind: HintKind.firstLetter,
+        wordKey: w2,
+      ),
+    );
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('test-2')), findsNothing);
+    expect(find.bySemanticsLabel('t'), findsOneWidget);
     semantics.dispose();
     await tester.pumpWidget(const SizedBox());
     viewModel.dispose();

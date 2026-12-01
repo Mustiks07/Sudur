@@ -491,6 +491,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readPausedBackground => '[Нужен перевод]';
 
   @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return '[Нужен перевод] $surah $ayah';
+  }
+
+  @override
   String get prototypeStrict => '[Нужен перевод]';
 
   @override
@@ -530,4 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return '[Нужен перевод] $expected $heard';
   }
+
+  @override
+  String get readContinueFromStop => '[Нужен перевод]';
 }

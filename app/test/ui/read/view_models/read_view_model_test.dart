@@ -350,4 +350,48 @@ void main() {
     await viewModel.openSettings();
     expect(device.settingsOpened, 1);
   });
+
+  test('Q19 / F33.6: «Продолжить с места остановки» starts at the kept '
+      'word; the words before stay open', () async {
+    user.resumeAt = w2;
+    await viewModel.open(from: w1, to: w3, stepId: 'step-1');
+    expect(viewModel.resumeAt, w2);
+
+    viewModel.continueFromStop();
+    expect(viewModel.resumeAt, isNull);
+    expect(viewModel.continueFrom, w2);
+    expect(viewModel.wordStates[w1], MushafWordState.correct);
+
+    await viewModel.start();
+    final started = sessions.session.commands.whereType<StartSession>().single;
+    expect(started.fromWordKey, w2);
+    expect(started.toWordKey, w3);
+
+    final finishing = viewModel.finish();
+    sessions.session.emit(
+      const SessionFinished(
+        sessionId: 's',
+        atMs: 100,
+        words: [
+          SessionWordResult(wordKey: w2, outcome: SessionWordOutcome.read),
+          SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.read),
+        ],
+        eventIds: [],
+        durationMs: 100,
+        audioWasSuitable: true,
+      ),
+    );
+    await finishing;
+    // Only the continued part is written: the first part was written last
+    // time and is not rated twice.
+    expect(user.readings.single.from, w2);
+  });
+
+  test('Q19 / F33.6: without a kept place the reading starts at the '
+      'beginning', () async {
+    expect(viewModel.resumeAt, isNull);
+    await viewModel.start();
+    final started = sessions.session.commands.whereType<StartSession>().single;
+    expect(started.fromWordKey, w1);
+  });
 }

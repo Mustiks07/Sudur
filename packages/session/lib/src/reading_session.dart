@@ -474,7 +474,11 @@ final class ReadingSession implements SessionIsolateWorker {
       }
       if (event case WordRevealed(:final word)) {
         _revealed.add(word);
-        if (_start?.mode == SessionMode.test) continue;
+        if (_start?.mode == SessionMode.test) {
+          // Not shown until the end, but kept (review N33.1).
+          unawaited(_saveCheckpoint());
+          continue;
+        }
         final wait = _strictWaitWord;
         if (wait != null && word.compareTo(wait) > 0) {
           _heldReveals.putIfAbsent(word, () => event);
@@ -667,6 +671,7 @@ final class ReadingSession implements SessionIsolateWorker {
         phase: _state.phase,
         atMs: _atMs,
         lastPosition: _lastPosition,
+        heardWords: List.unmodifiable(_revealed),
       ),
     );
   }
