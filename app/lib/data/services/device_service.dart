@@ -1,6 +1,7 @@
 import 'package:app_settings/app_settings.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -41,11 +42,38 @@ final class PluginDeviceService implements DeviceService {
   @override
   Future<void> openAppSettings() => AppSettings.openAppSettings();
 
+  /// The iOS player of `AppDelegate.swift` (review F34.1).
+  static const MethodChannel memoryPlayerChannel = MethodChannel(
+    'kz.sudur/memory_player',
+  );
+
+  bool get _ios => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   // audioplayers 6.8.1 plays bytes from memory on Android only; on iOS,
-  // macOS and Linux it writes them to a temporary file first.
+  // macOS and Linux it writes them to a temporary file first. iOS plays
+  // through its own channel from an in-memory buffer instead.
   @override
   bool get playsFromMemory =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          (_ios && !_memoryPlayerFailed));
+
+  // The iOS player failed once (no channel on this build, or the audio
+  // engine refused): «Послушать себя» turns off instead of failing again.
+  var _memoryPlayerFailed = false;
+
+  Future<void> _callMemoryPlayer(
+    String method, [
+    Map<String, Object?>? arguments,
+  ]) async {
+    try {
+      await memoryPlayerChannel.invokeMethod<void>(method, arguments);
+    } on PlatformException {
+      _memoryPlayerFailed = true;
+    } on MissingPluginException {
+      _memoryPlayerFailed = true;
+    }
+  }
 
   // Created on first «Послушать себя», not at start-up.
   AudioPlayer? _audioPlayer;
@@ -54,12 +82,23 @@ final class PluginDeviceService implements DeviceService {
   @override
   Future<void> play(ReviewAudio audio) async {
     if (!playsFromMemory) return;
+    if (_ios) {
+      await _callMemoryPlayer('play', {
+        'samples': audio.samples,
+        'sampleRate': audio.sampleRate,
+      });
+      return;
+    }
     await _player.stop();
     await _player.play(BytesSource(wavBytes(audio), mimeType: 'audio/wav'));
   }
 
   @override
   Future<void> stopPlaying() async {
+    if (_ios) {
+      await _callMemoryPlayer('stop');
+      return;
+    }
     await _audioPlayer?.stop();
   }
 

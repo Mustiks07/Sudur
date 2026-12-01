@@ -451,6 +451,12 @@ void main() {
     },
   );
 
+  test('Q18 / F34.1: starting to read stops «Послушать себя» first', () async {
+    expect(device.stops, 0);
+    await viewModel.start();
+    expect(device.stops, 1);
+  });
+
   test('a WAV in memory: 16-bit mono PCM with the right header', () {
     final wav = wavBytes(
       ReviewAudio(samples: Float32List.fromList([0, 1, -1]), sampleRate: 16000),

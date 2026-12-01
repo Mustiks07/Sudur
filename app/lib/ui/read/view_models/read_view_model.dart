@@ -493,6 +493,8 @@ final class ReadViewModel extends ChangeNotifier {
     }
     _state = ReadState.starting;
     notifyListeners();
+    // «Послушать себя» and the microphone never run together (F34.1).
+    await _device.stopPlaying();
     final session = _sessionFactory.create(configuration);
     _session = session;
     _events = session.events.listen(_onEvent);
