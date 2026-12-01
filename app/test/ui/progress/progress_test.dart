@@ -135,6 +135,39 @@ void main() {
     expect(device.settingsOpened, 1);
   });
 
+  testWidgets('N39.1: reminders say how far ahead they are scheduled', (
+    tester,
+  ) async {
+    final viewModel = RemindersViewModel(
+      FakeAppUserRepository(),
+      _Notifications(),
+      FakeDevice(),
+      const E01Config(),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<RemindersViewModel>.value(
+        value: viewModel,
+        child: const MaterialApp(
+          locale: Locale('ru'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RemindersScreen(),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('reminders-valid-for')), findsNothing);
+    await viewModel.add(600);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('reminders-valid-for')), findsOneWidget);
+    expect(
+      find.textContaining('${const E01Config().reminderDaysAhead} дн.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the grid shows 114 surahs and the legend', (tester) async {
     final user = FakeAppUserRepository()
       ..progress = [

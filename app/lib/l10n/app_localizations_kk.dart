@@ -888,4 +888,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get readContinueFromStop => '[Нужен перевод]';
+
+  @override
+  String remindersValidFor(int days) {
+    return '[Нужен перевод] $days';
+  }
 }
