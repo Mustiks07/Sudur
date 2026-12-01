@@ -134,6 +134,7 @@ final class ReadingResult {
     required List<CheckEvent> checks,
     required Set<WordKey> unlocked,
     this.stepId,
+    this.completesStep = false,
   }) : words = List.unmodifiable(words),
        hints = Map.unmodifiable(hints),
        checks = List.unmodifiable(checks),
@@ -141,6 +142,12 @@ final class ReadingResult {
 
   /// Step of “Today” that was read, if any.
   final String? stepId;
+
+  /// Whether this reading finishes its «Сегодня» step: written together
+  /// with the reading, so a crash before «Дальше» does not reopen the step
+  /// (review N33.4, Q20). A partial reading («Назад», a checkpoint) does
+  /// not.
+  final bool completesStep;
 
   /// First word of the passage.
   final WordKey from;

@@ -153,6 +153,7 @@ class _MushafPageState extends State<MushafPage> {
           maximumFontSize: widget.maximumFontSize,
         );
         widget.controller?._update(geometry.wordRects);
+        final hiddenAyahs = _hiddenAyahs(widget.wordStates);
 
         return SizedBox.fromSize(
           size: pageSize,
@@ -205,7 +206,13 @@ class _MushafPageState extends State<MushafPage> {
                           Expanded(
                             child: Semantics(
                               container: true,
-                              label: widget.semanticsLabelBuilder(ayah),
+                              // Hidden words are hidden from a screen
+                              // reader too.
+                              label: widget.semanticsLabelBuilder(
+                                hiddenAyahs.contains((ayah.surah, ayah.ayah))
+                                    ? ayah.withTextHidden()
+                                    : ayah,
+                              ),
                               child: const SizedBox.expand(),
                             ),
                           ),
@@ -220,6 +227,12 @@ class _MushafPageState extends State<MushafPage> {
     );
   }
 }
+
+/// Ayahs (surah, ayah) with at least one hidden word.
+Set<(int, int)> _hiddenAyahs(Map<WordKey, MushafWordState> states) => {
+      for (final MapEntry(key: word, value: state) in states.entries)
+        if (state == MushafWordState.hidden) (word.surah, word.ayah),
+    };
 
 Map<WordKey, MushafWordState> _statesForLine(
   MushafLineData line,

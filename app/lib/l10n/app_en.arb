@@ -480,5 +480,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "readContinueFromStop": "[Нужен перевод]"
 }
