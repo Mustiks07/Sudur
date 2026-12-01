@@ -106,6 +106,16 @@ final class UserDataArchiveService {
           final name = '${table.name}.json';
           decoded[table] = _decodeRows(entries[name], table);
         }
+        // What an older version heard is dropped in memory, before anything
+        // is written: it never reaches the database or its journal (review
+        // N33.5, AGENTS rule 3).
+        for (final table in _tables) {
+          if (table.name != 'check_event') continue;
+          decoded[table] = [
+            for (final row in decoded[table] ?? const <Map<String, Object?>>[])
+              {...row, 'heard_text': ''},
+          ];
+        }
 
         await _database.transaction(() async {
           for (final table in _tables.reversed) {

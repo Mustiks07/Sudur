@@ -1,0 +1,4 @@
+/* [Нужен перевод] NSMicrophoneUsageDescription: until a translator adds it
+   here, iOS shows the Russian text from Info.plist (review F29.3).
+"NSMicrophoneUsageDescription" = "";
+*/
