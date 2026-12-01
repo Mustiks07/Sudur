@@ -1,0 +1,8 @@
+{
+  "model": "/workspace/audio-audit-private/models/quran-asr-small",
+  "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-audit/results/extra-experiments.json",
+  "output": "/workspace/audio-audit/results/extra-pipeline-small.jsonl",
+  "mode": "pipeline",
+  "vad": "/workspace/review-models/silero_vad.onnx"
+}

@@ -1,0 +1,9 @@
+00:00 +0: loading test/model_output_test.dart
+00:00 +0: test/model_output_test.dart: (setUpAll)
+00:00 +0: test/model_output_test.dart: every canonical word becomes non-empty model output
+00:00 +1: test/model_output_test.dart: model output has no harakat, small alif or tatweel
+00:00 +2: test/model_output_test.dart: a canonical key with harakat is not model output
+00:00 +3: test/model_output_test.dart: the recognition script and the fake recognizer refuse it
+00:00 +4: test/model_output_test.dart: the alphabet has 29 letters, all Arabic
+00:00 +5: test/model_output_test.dart: (tearDownAll)
+00:00 +5: All tests passed!

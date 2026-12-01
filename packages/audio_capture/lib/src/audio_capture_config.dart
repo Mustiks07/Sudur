@@ -15,6 +15,8 @@ final class AudioCaptureConfig {
     this.clippingRatio = 0.01,
     this.signalHoldMs = 3000,
     this.signalWindowMs = 1000,
+    this.activityAboveFloorDb = 10,
+    this.noiseFloorWindowMs = 30000,
     this.vadThreshold = 0.5,
     this.vadMinSpeechMs = 250,
     this.vadMinSilenceMs = 10,
@@ -41,6 +43,11 @@ final class AudioCaptureConfig {
         ),
         assert(signalHoldMs > 0, 'signalHoldMs must be positive.'),
         assert(signalWindowMs > 0, 'signalWindowMs must be positive.'),
+        assert(
+          activityAboveFloorDb > 0,
+          'activityAboveFloorDb must be positive.',
+        ),
+        assert(noiseFloorWindowMs > 0, 'noiseFloorWindowMs must be positive.'),
         assert(vadThreshold > 0 && vadThreshold < 1, 'Invalid VAD threshold.'),
         assert(vadMinSpeechMs >= 0, 'VAD minimum speech must not be negative.'),
         assert(
@@ -70,6 +77,8 @@ final class AudioCaptureConfig {
         clippingRatio: _double(value, 'clippingRatio'),
         signalHoldMs: _int(value, 'signalHoldMs'),
         signalWindowMs: _int(value, 'signalWindowMs'),
+        activityAboveFloorDb: _double(value, 'activityAboveFloorDb'),
+        noiseFloorWindowMs: _int(value, 'noiseFloorWindowMs'),
         vadThreshold: _double(value, 'vadThreshold'),
         vadMinSpeechMs: _int(value, 'vadMinSpeechMs'),
         vadMinSilenceMs: _int(value, 'vadMinSilenceMs'),
@@ -117,6 +126,14 @@ final class AudioCaptureConfig {
   /// Signal quality measurement window.
   final int signalWindowMs;
 
+  /// How far above the recent noise floor a window without VAD speech
+  /// counts as input activity (review AUD-14). [Г] candidate for 12.4.
+  final double activityAboveFloorDb;
+
+  /// How far back the noise floor (the quietest window) is looked for.
+  /// [Г] candidate for 12.4.
+  final int noiseFloorWindowMs;
+
   /// Silero speech probability threshold.
   final double vadThreshold;
 
@@ -153,6 +170,8 @@ final class AudioCaptureConfig {
         'clippingRatio': clippingRatio,
         'signalHoldMs': signalHoldMs,
         'signalWindowMs': signalWindowMs,
+        'activityAboveFloorDb': activityAboveFloorDb,
+        'noiseFloorWindowMs': noiseFloorWindowMs,
         'vadThreshold': vadThreshold,
         'vadMinSpeechMs': vadMinSpeechMs,
         'vadMinSilenceMs': vadMinSilenceMs,
