@@ -1,0 +1,14 @@
+[
+  {
+    "test": "real ASR load/decode in worker",
+    "passed": 1,
+    "exit": 0,
+    "log": "logs/native-asr.log"
+  },
+  {
+    "test": "real Silero worker and 20 accelerated synthetic minutes queue",
+    "passed": 2,
+    "exit": 0,
+    "log": "logs/native-vad.log"
+  }
+]

@@ -1,0 +1,82 @@
+00:00 +0: loading test/assembler_test.dart
+00:00 +0: test/assembler_test.dart: assembleContent words carry verbatim text, global index and glyph place
+00:00 +1: test/assembler_test.dart: assembleContent words carry verbatim text, global index and glyph place
+00:00 +2: test/assembler_test.dart: assembleContent words carry verbatim text, global index and glyph place
+00:00 +3: test/assembler_test.dart: assembleContent words carry verbatim text, global index and glyph place
+00:00 +4: test/assembler_test.dart: assembleContent words carry verbatim text, global index and glyph place
+00:00 +5: test/assembler_test.dart: assembleContent words carry verbatim text, global index and glyph place
+00:00 +6: test/text_test.dart: parseTanzilXml reads surahs, ayahs, basmala and the notice verbatim
+00:00 +7: test/text_test.dart: parseTanzilXml reads surahs, ayahs, basmala and the notice verbatim
+00:00 +8: test/text_test.dart: parseTanzilXml reads surahs, ayahs, basmala and the notice verbatim
+00:00 +9: test/assembler_test.dart: assembleContent pages know their first and last word
+00:00 +10: test/assembler_test.dart: assembleContent pages know their first and last word
+00:00 +11: test/text_test.dart: parseTanzilXml refuses out-of-order ayahs and malformed XML
+00:00 +12: test/assembler_test.dart: assembleContent refuses empty lines that are not a surah header
+00:00 +13: test/text_test.dart: canonChecksum ignores the notice but sees every character of the text
+00:00 +14: test/text_test.dart: canonChecksum ignores the notice but sees every character of the text
+00:00 +15: test/text_test.dart: canonChecksum ignores the notice but sees every character of the text
+00:00 +16: test/assembler_test.dart: writers SQLite keeps text and layout apart (ADR 0004)
+00:00 +17: test/assembler_test.dart: writers SQLite holds derived passages and unverified similar pairs
+00:00 +18: test/assembler_test.dart: writers prototype pages JSON keeps the table form
+00:00 +19: test/assembler_test.dart: writers text JSON: one ayah per line, words join back to the source
+00:00 +20: test/manifest_signer_test.dart: rebuilding the test manifest gives the committed file byte for byte
+00:00 +21: test/manifest_signer_test.dart: rebuilding the test manifest gives the committed file byte for byte
+00:00 +22: test/manifest_signer_test.dart: rebuilding the test manifest gives the committed file byte for byte
+00:00 +23: test/manifest_signer_test.dart: rebuilding the test manifest gives the committed file byte for byte
+00:00 +24: test/manifest_signer_test.dart: the signature verifies with the public key of the key file
+00:00 +25: test/manifest_signer_test.dart: size and SHA-256 come from the archive
+00:00 +26: test/manifest_signer_test.dart: the private key stays outside the repository (8.10) a real key file inside the repository is refused
+00:00 +27: test/manifest_signer_test.dart: the private key stays outside the repository (8.10) a real key file outside is used
+00:00 +28: test/manifest_signer_test.dart: the private key stays outside the repository (8.10) the key from the environment
+00:00 +29: test/manifest_signer_test.dart: the private key stays outside the repository (8.10) a new key is created outside and only there
+00:00 +30: test/manifest_signer_test.dart: the private key stays outside the repository (8.10) a test key needs --allow-test-key
+00:00 +31: test/manifest_signer_test.dart: the private key stays outside the repository (8.10) a seed that is not 32 bytes, or no key: refused
+00:00 +32: test/manifest_signer_test.dart: a bad spec is refused url = http://cdn.example/x.zip
+00:00 +33: test/manifest_signer_test.dart: a bad spec is refused version = 1.0
+00:00 +34: test/manifest_signer_test.dart: a bad spec is refused kind = virus
+00:00 +35: test/manifest_signer_test.dart: a bad spec is refused dependsOn = [nothing]
+00:00 +36: test/manifest_signer_test.dart: a bad spec is refused file = missing.zip
+00:00 +37: test/manifest_signer_test.dart: a bad spec is refused id = Bad Id
+00:00 +38: test/manifest_signer_test.dart: canonical JSON: sorted keys, no spaces, finite numbers
+00:00 +39: test/fixture_test.dart: (setUpAll)
+00:00 +39: test/fixture_test.dart: was built from the pinned canon with a license (ПР-02, ПР-04)
+00:00 +40: test/fixture_test.dart: surah 78 is complete: 40 ayahs, word counts match rows
+00:00 +41: test/fixture_test.dart: every word has a page, a line and a glyph code (ПР-04)
+00:00 +42: test/fixture_test.dart: word indexes are contiguous and words are canon slices
+00:00 +43: test/fixture_test.dart: whole-Quran text fixture (ADR 0004) (setUpAll)
+00:00 +43: test/fixture_test.dart: whole-Quran text fixture (ADR 0004) is the pinned canon: checksum of the words joined back
+00:00 +44: test/fixture_test.dart: whole-Quran text fixture (ADR 0004) holds the whole Quran: 114 surahs, 6236 ayahs, 77 433 words
+00:00 +45: test/checks_test.dart: BuildConfig refuses a source without a license identifier (ПР-02)
+00:00 +46: test/checks_test.dart: BuildConfig refuses a source without a license identifier (ПР-02)
+00:00 +47: test/checks_test.dart: checkCanon (ПР-04) passes on matching counts and checksum
+00:00 +48: test/checks_test.dart: checkCanon (ПР-04) reports wrong surah and ayah counts
+00:00 +49: test/checks_test.dart: checkCanon (ПР-04) reports a changed canon checksum
+00:00 +50: test/checks_test.dart: checkLayout (ПР-04) passes on the synthetic layout
+00:00 +51: test/checks_test.dart: checkLayout (ПР-04) reports an ayah missing from the layout source
+00:00 +52: test/checks_test.dart: checkLayout (ПР-04) reports a scope that does not start or end at a page edge
+00:00 +53: test/checks_test.dart: checkLayout (ПР-04) reports a dropped last ayah that shared a line with the previous
+00:00 +54: test/checks_test.dart: checkLayout (ПР-04) config needs the pinned first and last ayah
+00:00 +55: test/checks_test.dart: checkLayout (ПР-04) reports a word count that differs from the text
+00:00 +56: test/checks_test.dart: checkLayout (ПР-04) reports glyphs outside the scope pages or lines
+00:00 +57: test/checks_test.dart: checkLayout (ПР-04) reports a missing ayah-end marker
+00:00 +58: test/checks_test.dart: checkLayout (ПР-04) reports an ayah count that differs from the chapter source
+00:00 +59: test/checks_test.dart: parseLayoutPage refuses unknown glyph kinds and paginated responses
+00:00 +60: test/derived_test.dart: (setUpAll)
+00:00 +61: test/derived_test.dart: (setUpAll)
+00:00 +62: test/derived_test.dart: (setUpAll)
+00:01 +62: test/derived_test.dart: default passages cover all 6236 ayahs without gaps or overlaps
+00:01 +63: test/derived_test.dart: default passages never across a surah, at most passageMaxAyahs ayahs
+00:01 +64: test/derived_test.dart: default passages without layout: at most half a page in words, a long ayah alone
+00:01 +65: test/derived_test.dart: default passages with layout (pages 582–583): one page, at most half of its lines
+00:01 +66: test/derived_test.dart: default passages a short surah is split evenly, not 5 + 1
+00:01 +67: test/derived_test.dart: similar places every repeat of the refrain of surah 55 is paired
+00:01 +68: test/derived_test.dart: similar places every repeat of the refrain of surah 77 is paired
+00:01 +69: test/derived_test.dart: similar places pairs are ordered, unique and do not overlap
+00:01 +70: test/derived_test.dart: similar places no place runs across a surah boundary (review #23)
+00:01 +71: test/derived_test.dart: similar places a phrase at the end of one surah does not glue onto the next
+00:01 +72: test/derived_test.dart: similar places places start and end on equal keys and are long enough
+00:01 +73: test/derived_test.dart: similar places text that never repeats gives no pairs
+00:01 +74: test/derived_test.dart: the committed derived.json is what the build gives
+00:01 +75: test/derived_test.dart: a broken derived.json config is a clear error
+00:01 +76: test/derived_test.dart: (tearDownAll)
+00:01 +76: All tests passed!

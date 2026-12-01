@@ -1,0 +1,13 @@
+diff --git a/packages/asr_sherpa/lib/src/recognition_load.dart b/packages/asr_sherpa/lib/src/recognition_load.dart
+index ff36c7d..e19dcea 100644
+--- a/packages/asr_sherpa/lib/src/recognition_load.dart
++++ b/packages/asr_sherpa/lib/src/recognition_load.dart
+@@ -1,7 +1,7 @@
+ import 'dart:developer';
+ import 'dart:math' as math;
+ 
+-import 'package:flutter/foundation.dart';
++import 'package:meta/meta.dart';
+ 
+ /// Monotonic microseconds shared by the isolates of the process: when a
+ /// request was sent and when the worker took it.

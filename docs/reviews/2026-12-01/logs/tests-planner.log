@@ -1,0 +1,46 @@
+00:00 +0: loading test/grading_test.dart
+00:00 +0: test/grading_test.dart: grading table clean voice reading is Good
+00:00 +1: test/exercises_test.dart: УП-06: the exercise for each event, as in the table of 3.3
+00:00 +2: test/grading_test.dart: grading table two interval clean readings faster than average are Easy
+00:00 +3: test/exercises_test.dart: every exercise ends with a check of the place (УП-07)
+00:00 +4: test/exercises_test.dart: every exercise ends with a check of the place (УП-07)
+00:00 +5: test/exercises_test.dart: every exercise ends with a check of the place (УП-07)
+00:00 +6: test/grading_test.dart: grading table self-report has no Easy rating
+00:00 +7: test/exercises_test.dart: УП-01 goes from support to hidden and widens to the ayah
+00:00 +8: test/exercises_test.dart: УП-01 goes from support to hidden and widens to the ayah
+00:00 +9: test/exercises_test.dart: УП-02 reads the junction hidden as often as the parameter says
+00:00 +10: test/exercises_test.dart: УП-04 help fades: supported, recall, hidden
+00:00 +11: test/transitions_test.dart: unrated attempt keeps card and due unchanged
+00:00 +12: test/transitions_test.dart: one clean self-check learns a passage (ZN-02)
+00:00 +13: test/transitions_test.dart: recent becomes old after 30 days and two strong attempts
+00:00 +14: test/transitions_test.dart: two consecutive Again ratings in old start relearning
+00:00 +15: test/transitions_test.dart: hard spot closes after two clean readings a day apart
+00:00 +16: test/transitions_test.dart: course skill graduates to FSRS review
+00:00 +17: test/simulation_test.dart: 90-day deterministic learner stays feasible and debt stays bounded
+00:00 +18: test/learning_recovery_memory_test.dart: planner models defensively copy input collections
+00:00 +19: test/learning_recovery_memory_test.dart: learning sequence uses configured repetitions
+00:00 +20: test/learning_recovery_memory_test.dart: accelerated recovery starts directly with recall
+00:00 +21: test/learning_recovery_memory_test.dart: second passage adds junction and combined reading
+00:00 +22: test/learning_recovery_memory_test.dart: default new order starts from the end of the Quran
+00:00 +23: test/learning_recovery_memory_test.dart: simple recovery samples 2–3 passages
+00:00 +24: test/learning_recovery_memory_test.dart: recovery clean goes recent; error uses accelerated learning
+00:00 +25: test/learning_recovery_memory_test.dart: memory map unproven attempts do not become independent
+00:00 +26: test/learning_recovery_memory_test.dart: memory map no-decision attempts preserve an independently proven state
+00:00 +27: test/learning_recovery_memory_test.dart: memory map confirmed error revokes an independently proven state
+00:00 +28: test/learning_recovery_memory_test.dart: memory map listening and supported attempts derive their states
+00:00 +29: test/learning_recovery_memory_test.dart: memory map two clean interval attempts derive confirmedLater
+00:00 +30: test/learning_recovery_memory_test.dart: memory map open hard spot overrides other memory states
+00:00 +31: test/learning_recovery_memory_test.dart: memory map overdue reviewed unit is long unchecked
+00:00 +32: test/learning_recovery_memory_test.dart: range over 2.5 passages creates two attempts (PL-12)
+00:00 +33: test/params_test.dart: defaults match docs/tz 12.4 plan group
+00:00 +34: test/params_test.dart: fromJson overrides selected values and keeps defaults
+00:00 +35: test/params_test.dart: fromJson rejects a wrong value type
+00:00 +36: test/today_plan_test.dart: five-minute budget and large debt contains no new passage (PL-02)
+00:00 +37: test/today_plan_test.dart: review debt larger than budget reduces new work (PL-09)
+00:00 +38: test/today_plan_test.dart: hard spots use no more than configured budget share
+00:00 +39: test/today_plan_test.dart: yesterday unfinished passage is first and every step has a reason
+00:00 +40: test/today_plan_test.dart: break produces 3–5 passage diagnostic from varied surahs
+00:00 +41: test/today_plan_test.dart: new target is halved for the first week after diagnosis
+00:00 +42: test/today_plan_test.dart: multiple goals filter units and preserve chosen order
+00:00 +43: test/today_plan_test.dart: today plan can be edited by removing and adding a step (PL-11)
+00:00 +44: All tests passed!

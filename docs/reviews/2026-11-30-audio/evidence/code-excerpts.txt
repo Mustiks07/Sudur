@@ -1,0 +1,804 @@
+
+--- packages/follow/lib/src/stable_words.dart:33 ---
+  33   List<Token> accept(RecognitionResult result) {
+  34     if (result.segmentId != _segmentId) {
+  35       _segmentId = result.segmentId;
+  36       _segmentStartMs = result.audioStartMs;
+  37       _segmentClosed = false;
+  38       _taken.clear();
+  39       _partials.clear();
+  40     }
+  41     if (_segmentClosed) return const [];
+  42 
+  43     final tokens = tokenize(result.text);
+  44     final slid = result.audioStartMs > _segmentStartMs;
+  45     if (result.isFinal) {
+  46       _segmentClosed = true;
+  47       return _take(tokens, slid: slid);
+  48     }
+  49 
+  50     _partials.add((tokens: tokens, startMs: result.audioStartMs));
+  51     if (_partials.length > _confirmations) _partials.removeAt(0);
+  52     if (_partials.length < _confirmations) return const [];
+  53 
+  54     var stableLength = tokens.length;
+  55     for (final other in _partials.take(_partials.length - 1)) {
+  56       final agreed = _agreedPrefix(
+  57         other.tokens,
+  58         tokens,
+  59         sameWindow: other.startMs == result.audioStartMs,
+  60       );
+  61       if (agreed < stableLength) stableLength = agreed;
+  62     }
+  63     return _take(tokens.sublist(0, stableLength), slid: slid);
+  64   }
+  65 
+  66   /// Splits recognized text by the model's separator, keeping each
+  67   /// non-empty token as recognized next to its key.
+  68   List<Token> tokenize(String text) => [
+  69         for (final part in text.split(_normalizer.wordSeparator))
+  70           if (_normalizer.keyOf(part) case final key when !key.isEmpty)
+  71             (text: part, key: key),
+  72       ];
+  73 
+  74   List<Token> _take(List<Token> stable, {required bool slid}) {
+  75     final start = slid ? _overlapEnd(stable) : _taken.length;
+  76     if (start >= stable.length) return const [];
+  77     final fresh = stable.sublist(start);
+  78     _taken.addAll(fresh);
+  79     return fresh;
+  80   }
+  81 
+  82   /// Index in [stable] right after the longest tail of the taken words that
+  83   /// starts [stable]. With no overlap at all every word is new.
+  84   int _overlapEnd(List<Token> stable) {
+  85     final longest =
+  86         _taken.length < stable.length ? _taken.length : stable.length;
+  87     for (var k = longest; k > 0; k--) {
+  88       var same = true;
+  89       for (var t = 0; t < k && same; t++) {
+  90         same = _taken[_taken.length - k + t].key == stable[t].key;
+  91       }
+  92       if (same) return k;
+  93     }
+  94     return 0;
+  95   }
+  96 
+  97   /// Number of leading words of [current] that [previous] also has. For
+  98   /// results of the same audio window this is the common prefix; when the
+  99   /// window slid, the start of [current] is first aligned somewhere inside
+ 100   /// [previous], because the window dropped words at the front.
+ 101   static int _agreedPrefix(
+ 102     List<Token> previous,
+ 103     List<Token> current, {
+ 104     required bool sameWindow,
+ 105   }) {
+ 106     var best = 0;
+ 107     final offsets = sameWindow ? 1 : previous.length;
+ 108     for (var offset = 0; offset < offsets; offset++) {
+ 109       var n = 0;
+ 110       while (offset + n < previous.length &&
+ 111           n < current.length &&
+ 112           previous[offset + n].key == current[n].key) {
+ 113         n++;
+
+--- packages/follow/lib/src/follower.dart:76 ---
+  76       _heard.add(heard);
+  77       _onWord(heard, out);
+  78     }
+  79     if (result.isFinal && !_searching) {
+  80       final ambiguous = _ambiguousPositions().isNotEmpty;
+  81       if (!ambiguous) _commit(out, flush: true);
+  82     }
+  83     return out.build();
+  84   }
+  85 
+  86   /// Ends the session (docs/tz 10.6, `finishing`): no more words will come,
+  87   /// so the rest of the best path becomes final unless the place is
+  88   /// ambiguous. Words heard while the position was lost stay unaligned.
+  89   FollowUpdate finish({required String sessionId, required int atMs}) {
+  90     final out = _Output(sessionId, atMs);
+  91     if (!_searching && _ambiguousPositions().isEmpty) {
+  92       _commit(out, flush: true, finishing: true);
+  93     }
+  94     return out.build();
+  95   }
+  96 
+  97   /// Applies [accept] to a stream, dropping empty updates.
+  98   Stream<FollowUpdate> bind(Stream<RecognitionResult> results) =>
+  99       results.map(accept).where((u) => !u.isEmpty);
+ 100 
+ 101   void _onWord(HeardWord heard, _Output out) {
+ 102     if (_searching) {
+ 103       _search(out);
+ 104       return;
+ 105     }
+ 106     _beam = _expand(heard);
+ 107     if (_isLost()) {
+ 108       _searching = true;
+ 109       _beam = const [];
+ 110       _reportedPos = null;
+
+--- packages/follow/lib/src/follower.dart:282 ---
+ 282     bool ambiguous = false,
+ 283     bool finishing = false,
+ 284   }) {
+ 285     if (_beam.isEmpty) return;
+ 286     final best = _beam.first;
+ 287     final lastHeard = _heard.length - 1;
+ 288 
+ 289     var target = _consensusHeard(best);
+ 290     if (!ambiguous) {
+ 291       final int delayed;
+ 292       if (finishing) {
+ 293         delayed = lastHeard;
+ 294       } else if (flush) {
+ 295         delayed = _confidentHeard(best);
+ 296       } else {
+ 297         delayed = lastHeard - _params.openDelayWords;
+ 298       }
+ 299       if (delayed > target) target = delayed;
+ 300     }
+ 301     if (target <= _committedHeard) return;
+ 302 
+ 303     final steps = <_Node>[];
+ 304     for (var n = best.last; n != null && n != _committed; n = n.parent) {
+ 305       if (n.step.heard.index <= target) steps.add(n);
+ 306     }
+ 307     for (final node in steps.reversed) {
+ 308       out.path.add(node.step);
+ 309       final pos = node.expectedPos;
+ 310       final sim = node.step.similarity;
+ 311       if (pos != null && sim != null && sim >= _params.openThreshold) {
+ 312         _lastConfident = _passage[pos].key;
+ 313         if (_revealed.add(pos)) {
+ 314           out.events.add(
+ 315             WordRevealed(
+ 316               sessionId: out.sessionId,
+ 317               atMs: out.atMs,
+ 318               word: _passage[pos].key,
+ 319               reason: RevealReason.heard,
+ 320             ),
+ 321           );
+ 322         }
+ 323       }
+ 324     }
+ 325     _committed = steps.first;
+
+--- packages/check/lib/src/checker.dart:272 ---
+ 272   void _onMatch(AlignmentStep step, _Output out, {required bool isBack}) {
+ 273     _lastMatchHeard = step.heard.index;
+ 274     final pos = _pos(step.expected!); // Match, skip and back have one.
+ 275     final sim = step.similarity ?? 0;
+ 276     final heard = step.heard;
+ 277     final strong = sim >= _params.strongMatch;
+ 278 
+ 279     if (strong) {
+ 280       for (final c in List.of(_open)) {
+ 281         if ((c.kind == CheckKind.omission ||
+ 282                 c.kind == CheckKind.substitution) &&
+ 283             c.positions.contains(pos) &&
+ 284             c.createdHeard < heard.index &&
+ 285             _windowOpen(c, heard.index, heard.atMs)) {
+ 286           _move(c, CheckState.corrected, out);
+ 287         }
+ 288       }
+ 289     }
+ 290     _strictTry(matchedPos: pos, strong: strong, out: out);
+ 291 
+ 292     if (isBack) {
+ 293       if (!strong) _resetContext();
+ 294     } else if (strong) {
+ 295       for (final c in _open) {
+ 296         c.context++;
+ 297       }
+ 298     } else {
+ 299       _resetContext();
+ 300       _create(
+ 301         CheckKind.substitution,
+ 302         [pos],
+ 303         heard: heard.text,
+ 304         startMs: heard.atMs,
+ 305         endMs: heard.atMs,
+ 306         createdHeard: heard.index,
+ 307         medium: sim >= _params.substitutionMax,
+ 308         out: out,
+ 309       );
+ 310     }
+ 311     _nextPos = pos + 1;
+ 312   }
+ 313 
+ 314   void _onJump(JumpCandidate jump, _Output out) {
+ 315     if (jump.matchedNgrams < 1 || jump.heard.length < _params.jumpMinWords) {
+ 316       return;
+ 317     }
+ 318     // Words heard after the last word read in the passage and before the
+ 319     // words that showed the jump are the start of the reading elsewhere,
+ 320     // not extra words: an extra-word candidate there would report the same
+ 321     // place twice. With real model output (bare letters) the first words
+ 322     // of a jump are often short and common, so the jump is seen a few
+ 323     // words late (found with model-output tests, docs/tz 12.3).
+ 324     final start = jump.heard.first.index;
+
+--- packages/check/lib/src/checker.dart:471 ---
+ 471   }) {
+ 472     final c = _Candidate(
+ 473       id: '$_sessionId-c${_ids++}',
+ 474       kind: kind,
+ 475       positions: positions,
+ 476       heard: heard,
+ 477       startMs: startMs,
+ 478       endMs: endMs,
+ 479       createdHeard: _lastHeardIndex,
+ 480       createdMs: endMs,
+ 481       state: CheckState.confirmed,
+ 482     );
+ 483     _all[c.id] = c;
+ 484     _emit(c, out);
+ 485   }
+ 486 
+ 487   void _move(_Candidate c, CheckState to, _Output out) {
+ 488     if (!canMove(c.state, to)) {
+ 489       throw StateError('Forbidden ${c.state.name} → ${to.name} for ${c.id}');
+ 490     }
+ 491     c.state = to;
+ 492     if (to != CheckState.preliminary) _open.remove(c);
+ 493     _emit(c, out);
+ 494     if (to == CheckState.confirmed &&
+ 495         _strict &&
+ 496         _waitPos == null &&
+ 497         (c.kind == CheckKind.omission || c.kind == CheckKind.substitution) &&
+ 498         c.positions.isNotEmpty) {
+ 499       _waitPos = c.positions.first;
+ 500       _waitStartMs = out.atMs;
+ 501       _waitFails = 0;
+ 502       _hintOffered = false;
+ 503       out.strict.add(
+ 504         WaitForWord(word: _passage[c.positions.first].key, atMs: out.atMs),
+ 505       );
+ 506     }
+ 507   }
+ 508 
+ 509   /// Confirms (or leaves unverified) candidates with enough context whose
+ 510   /// self-correction window is closed.
+ 511   void _resolveReady(_Output out, {int? nowMs}) {
+ 512     final now = nowMs ?? _lastHeardMs;
+ 513     for (final c in List.of(_open)) {
+ 514       if (c.context < _params.confirmContextWords) continue;
+ 515       if (_windowOpen(c, _lastHeardIndex, now)) continue;
+
+--- packages/session/lib/src/reading_session.dart:190 ---
+ 190         toWordKey: command.toWordKey,
+ 191         mode: command.mode,
+ 192         versions: versions,
+ 193       ),
+ 194     );
+ 195     _setState(const ReadingSessionState(ReadingSessionPhase.ready));
+ 196     _checkpointTimer = Timer.periodic(
+ 197       _checkpointInterval,
+ 198       (_) => unawaited(_saveCheckpoint()),
+ 199     );
+ 200     if (command.behavior == SessionBehavior.strict) {
+ 201       _strictTickTimer = Timer.periodic(
+ 202         _strictTickInterval,
+ 203         (_) => _tickStrict(),
+ 204       );
+ 205     }
+ 206     return const Result<void>.ok(null);
+
+--- packages/session/lib/src/reading_session.dart:416 ---
+ 416   void _onRecognition(RecognitionResult result) {
+ 417     if (result.sessionId != _sessionId ||
+ 418         _state.phase == ReadingSessionPhase.finished) {
+ 419       return;
+ 420     }
+ 421     _atMs = result.audioEndMs > _atMs ? result.audioEndMs : _atMs;
+ 422     final audioDuration = result.audioEndMs - result.audioStartMs;
+ 423     if (audioDuration > 0 &&
+ 424         result.decodeMs > audioDuration * _maximumDecodeRatio) {
+ 425       _audioWasSuitable = false;
+ 426       _processCheck(
+ 427         _checker!.markUnreliable(
+ 428           UnreliableSpan(
+ 429             startMs: result.audioStartMs,
+ 430             endMs: result.audioEndMs,
+ 431             reason: UnreliableReason.deviceTooSlow,
+ 432           ),
+ 433         ),
+ 434         reason: 'deviceTooSlow',
+ 435       );
+ 436       _setError(ReadingSessionError.deviceTooSlow);
+ 437     }
+ 438     _processFollow(_follower!.accept(result));
+ 439     if (result.isFinal) {
+ 440       _finalSegments.add(result.segmentId);
+
+--- packages/session/lib/src/reading_session.dart:500 ---
+ 500   }
+ 501 
+ 502   SessionFinished _buildFinished() {
+ 503     final byWord = <WordKey, CheckState>{};
+ 504     for (final event in _checks.values) {
+ 505       for (final word in event.words) {
+ 506         final known = byWord[word];
+ 507         if (known == null ||
+ 508             _outcomePriority(event.state) > _outcomePriority(known)) {
+ 509           byWord[word] = event.state;
+ 510         }
+ 511       }
+ 512     }
+ 513     return SessionFinished(
+ 514       sessionId: _sessionId!, // A finishing session always has an id.
+ 515       atMs: _atMs,
+ 516       words: [
+ 517         for (final word in _passage)
+ 518           SessionWordResult(
+ 519             wordKey: word.key,
+ 520             outcome: _wordOutcome(word.key, byWord[word.key]),
+ 521           ),
+ 522       ],
+ 523       eventIds: List<String>.unmodifiable(_checks.keys),
+ 524       durationMs: _atMs,
+ 525       audioWasSuitable: _audioWasSuitable,
+ 526     );
+ 527   }
+ 528 
+ 529   SessionWordOutcome _wordOutcome(WordKey word, CheckState? check) {
+ 530     if (_hinted.contains(word)) return SessionWordOutcome.readWithHint;
+ 531     return switch (check) {
+ 532       CheckState.confirmed => SessionWordOutcome.error,
+ 533       CheckState.corrected => SessionWordOutcome.corrected,
+ 534       CheckState.unverified ||
+ 535       CheckState.disputed =>
+ 536         SessionWordOutcome.unverified,
+ 537       CheckState.preliminary => SessionWordOutcome.unverified,
+ 538       null => _revealed.contains(word)
+ 539           ? SessionWordOutcome.read
+ 540           : SessionWordOutcome.notRead,
+ 541     };
+ 542   }
+ 543 
+ 544   int _outcomePriority(CheckState state) => switch (state) {
+ 545         CheckState.confirmed => 4,
+ 546         CheckState.unverified || CheckState.disputed => 3,
+ 547         CheckState.corrected => 2,
+ 548         CheckState.preliminary => 1,
+ 549       };
+ 550 
+ 551   WordKey? _hintTarget(HintKind kind) {
+ 552     final strictWaitWord = _strictWaitWord;
+ 553     if (strictWaitWord != null) return strictWaitWord;
+ 554     var next = 0;
+
+--- packages/session/lib/src/reading_session.dart:580 ---
+ 580     }
+ 581     _recognizer.closeSegment(segmentId);
+ 582   }
+ 583 
+ 584   void _tickStrict() {
+ 585     if (_checker == null ||
+ 586         (_state.phase != ReadingSessionPhase.ready &&
+ 587             _state.phase != ReadingSessionPhase.listening)) {
+ 588       return;
+ 589     }
+ 590     _atMs += _strictTickInterval.inMilliseconds;
+ 591     _processCheck(_checker!.tick(_atMs), reason: 'strictTick');
+ 592   }
+
+--- packages/audio_capture/lib/src/audio_worker.dart:376 ---
+ 376   void _emitSegmentStream(
+ 377     AudioPipelineOutput output,
+ 378     Float32List frame,
+ 379     AudioCaptureConfig config,
+ 380   ) {
+ 381     final openedAt = output.openedAtSample;
+ 382     if (!output.wasSegmentOpen && openedAt != null) {
+ 383       _openStreamSegment(openedAt, config.sampleRate);
+ 384     }
+ 385     final activeSegmentId = _openSegmentId;
+ 386     if (activeSegmentId != null && output.wasSegmentOpen) {
+ 387       _emitSegmentAudio(
+ 388         activeSegmentId,
+ 389         frame,
+ 390         output.frameStart,
+ 391         output.frameEnd,
+ 392         config.sampleRate,
+ 393       );
+ 394     }
+ 395     for (final segment in output.segments) {
+ 396       final segmentId = _openSegmentId ?? _nextSegmentId++;
+ 397       _emitSegment(segment, config, segmentId);
+ 398       _emitSegmentClosed(segmentId, output.frameEnd, config.sampleRate);
+ 399       _openSegmentId = null;
+ 400     }
+ 401     final openedSamples = output.openedSamples;
+ 402     final openedAudioStart = output.openedAudioStartSample;
+ 403     if (output.isSegmentOpen &&
+ 404         openedAt != null &&
+ 405         openedSamples != null &&
+ 406         openedAudioStart != null) {
+ 407       final segmentId =
+ 408           _openSegmentId ?? _openStreamSegment(openedAt, config.sampleRate);
+ 409       _emitSegmentAudio(
+ 410         segmentId,
+ 411         openedSamples,
+ 412         openedAudioStart,
+ 413         output.frameEnd,
+ 414         config.sampleRate,
+ 415       );
+ 416     }
+ 417   }
+ 418 
+ 419   int _openStreamSegment(int openedAt, int sampleRate) {
+
+--- packages/audio_capture/lib/src/audio_capture_session_source.dart:163 ---
+ 163 final class AudioCaptureSessionEventMapper {
+ 164   int? _previousSpeechEndMs;
+ 165 
+ 166   /// Converts one capture event; internal-only events return `null`.
+ 167   SessionAudioEvent? map(Object event) => switch (event) {
+ 168         capture.SpeechSegmentOpened() => SessionAudioSegmentOpened(
+ 169             atMs: event.atMs,
+ 170             segmentId: event.segmentId,
+ 171             pauseBeforeMs: _pauseBefore(event.atMs),
+ 172           ),
+ 173         capture.SpeechSegmentAudioFrame() => SessionAudioFrame(
+ 174             atMs: event.atMs,
+ 175             segmentId: event.segmentId,
+ 176             samples: event.samples,
+ 177             sampleRateHz: event.sampleRate,
+ 178             startMs: event.startMs,
+ 179             endMs: event.endMs,
+ 180           ),
+ 181         capture.SpeechSegmentClosed() => SessionAudioSegmentClosed(
+ 182             atMs: event.atMs,
+ 183             segmentId: event.segmentId,
+ 184           ),
+ 185         SignalQuality() => event,
+ 186         capture.SpeechSegmentReady() => _rememberSpeechEnd(event),
+ 187         capture.CapturePaused() || capture.FileInputFinished() => null,
+ 188         _ => null,
+ 189       };
+ 190 
+ 191   int _pauseBefore(int speechStartMs) {
+ 192     final previousEnd = _previousSpeechEndMs;
+ 193     if (previousEnd == null || speechStartMs <= previousEnd) return 0;
+ 194     return speechStartMs - previousEnd;
+
+--- packages/asr_sherpa/lib/src/device_benchmark.dart:40 ---
+  40   required double smallSpeedRatio,
+  41   required double tinySpeedRatio,
+  42   double smallMax = 0.3,
+  43   double tinyMax = 0.6,
+  44 }) {
+  45   if (smallSpeedRatio <= smallMax) {
+  46     return AsrDeviceDecision.small;
+  47   }
+  48   if (smallSpeedRatio <= tinyMax) {
+  49     return tinySpeedRatio <= smallMax
+  50         ? AsrDeviceDecision.tiny
+  51         : AsrDeviceDecision.smallWithSlowPartials;
+  52   }
+  53   return tinySpeedRatio <= tinyMax
+  54       ? AsrDeviceDecision.tiny
+  55       : AsrDeviceDecision.selfCheck;
+  56 }
+
+--- packages/asr_sherpa/lib/src/recognizer_worker.dart:180 ---
+ 180     if (endMs == null) {
+ 181       _success(requestId, null);
+ 182       return;
+ 183     }
+ 184     final previousPartial = _lastPartialEndMs ?? _segment.startMs ?? endMs;
+ 185     if (endMs - previousPartial < _config.partialIntervalMs) {
+ 186       _success(requestId, null);
+ 187       return;
+ 188     }
+ 189     _lastPartialEndMs = endMs;
+ 190     final windowSamples =
+ 191         package.sampleRate * _config.maxPartialWindowMs ~/ 1000;
+ 192     final samplesToDecode = _segment.tail(windowSamples);
+ 193     final windowDurationMs =
+ 194         samplesToDecode.length * 1000 ~/ package.sampleRate;
+ 195     try {
+ 196       final result = _decode(
+ 197         samples: samplesToDecode,
+ 198         segmentId: _currentSegmentId,
+ 199         isFinal: false,
+ 200         audioStartMs: endMs - windowDurationMs,
+ 201         audioEndMs: endMs,
+ 202       );
+ 203       _success(requestId, recognitionToMessage(result));
+ 204     } on Object {
+ 205       _error(
+ 206         requestId,
+ 207         'decodeFailed',
+ 208         'sherpa-onnx could not decode the partial window.',
+ 209       );
+ 210     }
+ 211   }
+ 212 
+ 213   void _closeSegment(int requestId, Map<String, Object?> message) {
+ 214     final package = _package;
+ 215     if (package == null || _recognizer == null) {
+ 216       _error(requestId, 'notLoaded', 'No recognition model is loaded.');
+ 217       return;
+ 218     }
+ 219     final segmentId = message['segmentId'];
+ 220     final startMs = _segment.startMs;
+ 221     final endMs = _segment.endMs;
+ 222     if (segmentId is! int || startMs == null || endMs == null) {
+ 223       _error(
+ 224         requestId,
+ 225         'emptySegment',
+
+--- packages/asr_sherpa/lib/src/recognizer_worker.dart:285 ---
+ 285     required bool isFinal,
+ 286     required int audioStartMs,
+ 287     required int audioEndMs,
+ 288   }) {
+ 289     final package = _package;
+ 290     if (package == null) {
+ 291       throw StateError('No model package is loaded.');
+ 292     }
+ 293     final stopwatch = Stopwatch()..start();
+ 294     final nativeResult = _decodeNative(samples, package.sampleRate);
+ 295     stopwatch.stop();
+ 296     final tokens = <AsrToken>[];
+ 297     for (var index = 0; index < nativeResult.tokens.length; index++) {
+ 298       final timestamp = index < nativeResult.timestamps.length
+ 299           ? audioStartMs + (nativeResult.timestamps[index] * 1000).round()
+ 300           : null;
+ 301       tokens
+ 302           .add(AsrToken(text: nativeResult.tokens[index], startMs: timestamp));
+ 303     }
+ 304     return RecognitionResult(
+ 305       sessionId: _sessionId,
+ 306       segmentId: segmentId,
+ 307       isFinal: isFinal,
+ 308       text: nativeResult.text,
+ 309       tokens: tokens,
+ 310       audioStartMs: audioStartMs,
+ 311       audioEndMs: audioEndMs,
+ 312       decodeMs: stopwatch.elapsedMilliseconds,
+
+--- app/lib/config/prototype_real_session.dart:409 ---
+ 409     params: SearchParams.defaults,
+ 410   );
+ 411   return ReadingSession(
+ 412     recognizer: _DiagnosticSpeechRecognizer(
+ 413       SherpaCtcRecognizer(sessionId: sessionId),
+ 414       diagnosticPort,
+ 415     ),
+ 416     audioSource: audioSource,
+ 417     text: text,
+ 418     normalizer: normalizer,
+ 419     versions: ReadingVersions(
+ 420       modelId: 'pending',
+ 421       modelVersion: 'pending',
+ 422       rulesVersion: _requiredString(rawConfiguration, 'rulesVersion'),
+ 423       textVersion: _requiredString(rawConfiguration, 'textVersion'),
+ 424     ),
+ 425     modelDirectory: _requiredString(rawConfiguration, 'modelDirectory'),
+ 426     createSessionId: () => sessionId,
+ 427   );
+ 428 }
+ 429 
+ 430 Map<String, Object?> _workerConfiguration(
+ 431   PrototypeSessionConfiguration configuration,
+ 432   String sessionId,
+ 433   SendPort diagnosticPort,
+ 434 ) => <String, Object?>{
+ 435   'contentJson': configuration.contentJson,
+ 436   'wholeQuranText': configuration.wholeQuranText,
+ 437   'normalizerJson': configuration.normalizerJson,
+ 438   'modelDirectory': configuration.modelDirectory,
+ 439   'textVersion': configuration.textVersion,
+ 440   'rulesVersion': configuration.rulesVersion,
+ 441   'sessionId': sessionId,
+ 442   'diagnosticPort': diagnosticPort,
+ 443 };
+ 444 
+ 445 final class _DiagnosticSpeechRecognizer implements SpeechRecognizer {
+ 446   new(this._delegate, this._diagnosticPort);
+ 447 
+ 448   final SpeechRecognizer _delegate;
+ 449   final SendPort _diagnosticPort;
+
+--- tools/eval/lib/src/counts.dart:109 ---
+ 109     final unclear = {
+ 110       for (final w in annotation.words)
+ 111         if (w.status == WordStatus.unclear) w.key,
+ 112     };
+ 113     final revealed = outcome.revealed.difference(unclear);
+ 114 
+ 115     final counts = Counts(
+ 116       readCleanly: words.values.where((w) => w.readCleanly).length,
+ 117       revealedReadCleanly: words.values
+ 118           .where((w) => w.readCleanly && revealed.contains(w.key))
+ 119           .length,
+ 120       revealed: revealed.length,
+ 121       revealedNotRead:
+ 122           revealed.where((k) => !(words[k]?.wasRead ?? false)).length,
+ 123     );
+ 124 
+ 125     final events = outcome.checkEvents;
+ 126     if (events == null) return counts;
+ 127 
+ 128     // The last state of every event counts.
+ 129     final finals = <String, CheckEvent>{};
+ 130     for (final e in events) {
+ 131       finals[e.eventId] = e;
+ 132     }
+ 133     final judged = [
+ 134       for (final e in finals.values)
+ 135         if (!e.words.any(unclear.contains)) e,
+ 136     ];
+ 137     final confirmed = judged
+ 138         .where(
+ 139           (e) =>
+ 140               mistakeKinds.contains(e.kind) &&
+ 141               (e.state == CheckState.confirmed ||
+ 142                   e.state == CheckState.disputed),
+ 143         )
+ 144         .toList();
+ 145 
+ 146     bool overlaps(CheckEvent e, List<AnnotatedSpan> spans) => spans.any(
+ 147           (s) =>
+ 148               s.startMs <= e.audioEndMs + timeToleranceMs &&
+ 149               e.audioStartMs <= s.endMs + timeToleranceMs,
+ 150         );
+ 151 
+ 152     bool isTrue(CheckEvent e) => switch (e.kind) {
+ 153           CheckKind.omission || CheckKind.substitution => e.words.any(
+ 154               (k) => switch (words[k]) {
+ 155                 null => false,
+
+--- tools/eval/lib/src/counts.dart:157 ---
+ 157                 // confirmed mistake stands (docs/tz 10.5).
+ 158                 final w when w.status == WordStatus.selfCorrected =>
+ 159                   !within.contains(w),
+ 160                 final w => w.isMistake,
+ 161               },
+ 162             ),
+ 163           CheckKind.insertion => overlaps(e, annotation.insertions),
+ 164           CheckKind.jump => overlaps(e, annotation.jumps),
+ 165           CheckKind.repetition || CheckKind.hesitation => false,
+ 166         };
+ 167 
+ 168     // КЧ-04 counts a mistake as found only by an event of the same kind.
+ 169     Set<WordKey> flaggedAs(CheckKind kind) => {
+ 170           for (final e in confirmed)
+ 171             if (e.kind == kind) ...e.words,
+ 172         };
+ 173     final flaggedOmission = flaggedAs(CheckKind.omission);
+ 174     final flaggedSubstitution = flaggedAs(CheckKind.substitution);
+ 175     Set<WordKey> inState(CheckState state) => {
+ 176           for (final e in judged)
+ 177             if (e.state == state) ...e.words,
+ 178         };
+ 179     final unverified = inState(CheckState.unverified);
+ 180     final corrected = inState(CheckState.corrected);
+ 181     final normal = normalNoise.contains(annotation.noise);
+ 182 
+ 183     List<AnnotatedWord> withStatus(WordStatus s) =>
+ 184         words.values.where((w) => w.status == s).toList();
+ 185     final omitted = withStatus(WordStatus.omitted);
+ 186     final substituted = withStatus(WordStatus.substituted);
+ 187     // КЧ-07: only corrections inside the window can be caught as such.
+ 188     final selfCorrected = withStatus(
+ 189       WordStatus.selfCorrected,
+ 190     ).where(within.contains).toList();
+ 191 
+ 192     return Counts(
+ 193       readCleanly: counts.readCleanly,
+ 194       revealedReadCleanly: counts.revealedReadCleanly,
+ 195       revealed: counts.revealed,
+ 196       revealedNotRead: counts.revealedNotRead,
+ 197       hasCheck: true,
+ 198       confirmed: confirmed.length,
+ 199       confirmedTrue: confirmed.where(isTrue).length,
+ 200       omitted: omitted.length,
+ 201       omittedFound:
+ 202           omitted.where((w) => flaggedOmission.contains(w.key)).length,
+ 203       substituted: substituted.length,
+ 204       substitutedFound:
+ 205           substituted.where((w) => flaggedSubstitution.contains(w.key)).length,
+
+--- tools/eval/lib/src/runner.dart:116 ---
+ 116             modelId: results.first.info.modelId,
+ 117             modelVersion: results.first.info.modelVersion,
+ 118             rulesVersion: check.rulesVersion,
+ 119             textVersion: check.textVersion,
+ 120           ),
+ 121         );
+ 122 
+ 123   final revealed = <WordKey>{};
+ 124   final events = <CheckEvent>[];
+ 125   void take(FollowUpdate u) {
+ 126     for (final e in u.events) {
+ 127       if (e is WordRevealed && e.reason == RevealReason.heard) {
+ 128         revealed.add(e.word);
+ 129       }
+ 130     }
+ 131     if (checker != null) {
+ 132       events.addAll(checker.accept(path: u.path, jumps: u.jumps).events);
+ 133     }
+ 134   }
+ 135 
+ 136   RecognitionResult? lastFinal;
+ 137   for (final r in results) {
+ 138     final previous = lastFinal;
+
+--- tools/eval/lib/src/runner.dart:156 ---
+ 156   take(follower.finish(sessionId: sessionId, atMs: endMs));
+ 157   if (checker != null) events.addAll(checker.finish(endMs).events);
+ 158 
+ 159   return RecordingOutcome(
+ 160     revealed: revealed,
+ 161     // With check on, a recording without results is checked and has no
+ 162     // events; only --no-check leaves check metrics without data.
+ 163     checkEvents: check == null ? null : events,
+ 164   );
+ 165 }
+
+--- tools/eval/lib/src/bootstrap.dart:1 ---
+   1 import 'dart:math';
+   2 
+   3 import 'package:eval/src/counts.dart';
+   4 import 'package:eval/src/metrics.dart';
+   5 
+   6 /// Confidence intervals by resampling **people**, not words
+   7 /// (docs/tz КЧ-09): each sample draws as many people as there are, with
+   8 /// replacement, sums their counts and computes every metric.
+   9 ///
+  10 /// Returns `(low, high)` per metric; a metric that has no value in any
+  11 /// sample is left out. [random] is injected so a seed gives the same report
+  12 /// every run.
+  13 Map<Metric, (double, double)> bootstrapByPeople(
+  14   List<Counts> perPerson, {
+  15   required int samples,
+  16   required double confidence,
+  17   required Random random,
+  18 }) {
+  19   if (perPerson.isEmpty || samples <= 0) return const {};
+  20   final values = {for (final m in Metric.values) m: <double>[]};
+  21   for (var s = 0; s < samples; s++) {
+  22     var sum = const Counts(hasCheck: true);
+  23     for (var i = 0; i < perPerson.length; i++) {
+  24       sum += perPerson[random.nextInt(perPerson.length)];
+  25     }
+  26     for (final m in Metric.values) {
+  27       if (m.valueIn(sum) case final v?) values[m]!.add(v);
+  28     } // Every metric has a list.
+  29   }
+  30   final tail = (1 - confidence) / 2;
+  31   return {
+  32     for (final MapEntry(key: m, value: v) in values.entries)
+  33       if (v.isNotEmpty) m: _interval(v..sort(), tail),
+  34   };
+  35 }
+  36 
+  37 (double, double) _interval(List<double> sorted, double tail) {
+  38   final last = sorted.length - 1;
+  39   return (
+  40     sorted[(tail * last).floor()],
+  41     sorted[((1 - tail) * last).ceil()],
+  42   );
+  43 }
+
+--- packages/quran_text/lib/src/similarity.dart:29 ---
+  29 /// 1 for equal strings, 0 for nothing in common. Two empty strings are
+  30 /// equal, so their similarity is 1.
+  31 double similarity(String a, String b) {
+  32   final longest =
+  33       a.runes.length > b.runes.length ? a.runes.length : b.runes.length;
+  34   if (longest == 0) return 1;
+  35   return 1 - levenshtein(a, b) / longest;
+  36 }
+  37 
+  38 /// The most edits two words may differ by when the longer has [longer]
+  39 /// code points and their similarity must be at least [minSimilarity].
+  40 ///
+  41 /// It is the largest `d` with `1 − d / longer ≥ minSimilarity` — tested
+  42 /// with the same expression [similarity] uses, so the bound and the

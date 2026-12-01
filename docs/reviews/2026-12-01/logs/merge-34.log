@@ -1,0 +1,42 @@
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Auto-merging packages/storage/test/repositories_test.dart
+Merge made by the 'ort' strategy.
+ app/lib/config/dependencies.dart                   |   2 +-
+ app/lib/config/prototype_real_session.dart         |  56 ++-
+ app/lib/data/models/reading_models.dart            |  19 +
+ app/lib/data/repositories/app_user_repository.dart | 474 +++++++++++++++------
+ app/lib/data/services/device_service.dart          |  87 +++-
+ app/lib/data/services/prototype_session.dart       |  26 ++
+ app/lib/l10n/app_en.arb                            |  86 +++-
+ app/lib/l10n/app_kk.arb                            |  33 +-
+ app/lib/l10n/app_localizations.dart                | 194 +++++++++
+ app/lib/l10n/app_localizations_en.dart             | 111 +++++
+ app/lib/l10n/app_localizations_kk.dart             | 111 +++++
+ app/lib/l10n/app_localizations_ru.dart             | 113 +++++
+ app/lib/l10n/app_localizations_uz.dart             | 111 +++++
+ app/lib/l10n/app_ru.arb                            |  33 +-
+ app/lib/l10n/app_uz.arb                            |  33 +-
+ app/lib/ui/read/view_models/read_view_model.dart   | 183 +++++++-
+ app/lib/ui/read/views/read_screen.dart             | 206 ++++++++-
+ app/pubspec.yaml                                   |   2 +
+ .../repositories/app_user_repository_test.dart     |  68 ++-
+ .../services/prototype_model_package_test.dart     |   3 +
+ .../test_helpers/fake_app_user_repository.dart     |  20 +-
+ app/test/ui/read/read_test_helpers.dart            |  19 +
+ .../ui/read/view_models/read_view_model_test.dart  | 125 ++++++
+ app/test/ui/read/views/read_screen_test.dart       |  36 ++
+ app/test/ui/reading/test_helpers.dart              |  15 +
+ packages/audio_capture/lib/src/audio_pipeline.dart |  16 +-
+ .../test/src/audio_pipeline_test.dart              |  20 +
+ packages/storage/lib/src/repositories.dart         |  28 ++
+ packages/storage/test/repositories_test.dart       |  33 ++
+ pubspec.lock                                       | 240 +++++++++++
+ 30 files changed, 2353 insertions(+), 150 deletions(-)
