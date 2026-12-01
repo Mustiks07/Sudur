@@ -309,6 +309,12 @@ final class _Options extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.small),
       child: Column(
         children: [
+          if (viewModel.resumeAt != null)
+            FilledButton.tonal(
+              key: const ValueKey('read-continue'),
+              onPressed: viewModel.continueFromStop,
+              child: Text(l10n.readContinueFromStop),
+            ),
           SegmentedButton<ReadMode>(
             key: const ValueKey('read-mode'),
             segments: [

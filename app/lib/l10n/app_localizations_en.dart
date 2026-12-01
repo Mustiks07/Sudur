@@ -489,4 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String get readContinueFromStop => '[Нужен перевод]';
 }

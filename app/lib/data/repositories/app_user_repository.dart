@@ -67,6 +67,14 @@ abstract interface class AppUserRepository {
   /// as the partial reading it was (ЭЧ-07); `true` when there was one.
   Future<Result<bool>> recoverInterruptedReading();
 
+  /// Where a reading of [from]–[to] stopped midway (with «Назад» or when
+  /// the app was closed): the first word not read yet, or `null` (ЭЧ-07,
+  /// review F33.6).
+  Future<Result<WordKey?>> resumePoint({
+    required WordKey from,
+    required WordKey to,
+  });
+
   /// Marks [stepId] finished; when every step is finished the day is done.
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId);
 
@@ -129,6 +137,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
   static const _readingCheckpointKey = 'readingCheckpoint';
+  static const _readingResumeKey = 'readingResume';
   static const _languageKey = 'appLanguage';
   static const _selectedSurahsKey = 'selectedSurahs';
   static const _startPointKey = 'startPoint';
@@ -599,7 +608,74 @@ final class StorageAppUserRepository implements AppUserRepository {
       }
     });
     _unwrap(written);
+    await _keepResumePoint(storage, result);
   });
+
+  /// After a reading: where to continue it (ЭЧ-07, review F33.6). A reading
+  /// that stopped midway keeps the first word after the last one read; a
+  /// reading to the end of its passage forgets the place. A continued
+  /// reading (it starts at the kept word) keeps the passage's own start.
+  Future<void> _keepResumePoint(
+    StorageService storage,
+    ReadingResult result,
+  ) async {
+    final kept = _unwrap(await storage.settings.get(_readingResumeKey))
+        ?.value
+        .value;
+    final continued = switch (kept) {
+      {'to': final String to, 'at': final String at}
+          when to == '${result.to}' && at == '${result.from}' =>
+        kept,
+      _ => null,
+    };
+    final passageFrom = switch (continued) {
+      {'from': final String from} => from,
+      _ => '${result.from}',
+    };
+    final lastRead = result.words.lastIndexWhere(
+      (w) => w.outcome != SessionWordOutcome.notRead,
+    );
+    if (lastRead < 0) return; // Nothing read: the place stays as it was.
+    if (lastRead == result.words.length - 1) {
+      // Read to the end: nothing to continue.
+      if (continued != null || passageFrom == '${result.from}') {
+        await _putSetting(storage, _readingResumeKey, null);
+      }
+      return;
+    }
+    await _putSetting(storage, _readingResumeKey, {
+      'from': passageFrom,
+      'to': '${result.to}',
+      'at': '${result.words[lastRead + 1].wordKey}',
+    });
+  }
+
+  @override
+  Future<Result<WordKey?>> resumePoint({
+    required WordKey from,
+    required WordKey to,
+  }) => _guard(() async {
+    final storage = await _storageService.storage;
+    final kept = _unwrap(await storage.settings.get(_readingResumeKey))
+        ?.value
+        .value;
+    return switch (kept) {
+      {'from': final String f, 'to': final String t, 'at': final String at}
+          when f == '$from' && t == '$to' =>
+        _parseKeyOrNull(at),
+      _ => null,
+    };
+  });
+
+  /// A kept key that does not parse (an older or damaged value) is no place
+  /// to continue from.
+  WordKey? _parseKeyOrNull(String value) {
+    try {
+      return WordKey.parse(value);
+    } on FormatException {
+      return null;
+    }
+  }
 
   @override
   Future<Result<void>> saveReadingCheckpoint(ReadingResult partial) =>

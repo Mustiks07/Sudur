@@ -151,5 +151,9 @@
   "readOpenSettings": "Открыть настройки",
   "todayNothingDue": "На сегодня повторять нечего.",
   "restoreData": "Восстановить мои данные",
-  "readPausedBackground": "Пауза: приложение было свёрнуто. Прочитанное сохранено."
+  "readPausedBackground": "Пауза: приложение было свёрнуто. Прочитанное сохранено.",
+  "readContinueFromStop": "Продолжить с места остановки",
+  "@readContinueFromStop": {
+    "description": "Reading screen before the start: continue a reading of this passage that stopped midway (ЭЧ-07)."
+  }
 }

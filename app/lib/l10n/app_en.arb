@@ -211,5 +211,6 @@
   "readOpenSettings": "[Нужен перевод]",
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
-  "readPausedBackground": "[Нужен перевод]"
+  "readPausedBackground": "[Нужен перевод]",
+  "readContinueFromStop": "[Нужен перевод]"
 }

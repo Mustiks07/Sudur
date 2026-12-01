@@ -1013,6 +1013,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get readPausedBackground;
+
+  /// No description provided for @readContinueFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readContinueFromStop;
 }
 
 class _AppLocalizationsDelegate

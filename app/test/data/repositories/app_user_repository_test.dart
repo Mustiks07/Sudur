@@ -469,6 +469,75 @@ void main() {
     },
   );
 
+  group('Q19 / F33.6: continuing a reading from the same word', () {
+    ReadingResult upTo(ReadingResult whole, int read, {int skip = 0}) =>
+        ReadingResult(
+          stepId: whole.stepId,
+          from: whole.words[skip].wordKey,
+          to: whole.to,
+          mode: whole.mode,
+          behavior: whole.behavior,
+          startedAt: whole.startedAt,
+          duration: whole.duration,
+          words: [
+            for (final (i, w) in whole.words.indexed)
+              if (i >= skip)
+                SessionWordResult(
+                  wordKey: w.wordKey,
+                  outcome: i < read
+                      ? SessionWordOutcome.read
+                      : SessionWordOutcome.notRead,
+                ),
+          ],
+          hints: const {},
+          checks: const [],
+          unlocked: const {},
+        );
+
+    test('a reading stopped midway keeps the next word; reading on to '
+        'the end forgets it', () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final whole = reading(step);
+      // The fixture passage has two words: stop after the first.
+      expect(whole.words.length, greaterThanOrEqualTo(2));
+      final last = whole.words.length - 1;
+      Future<Result<WordKey?>> place() =>
+          repository.resumePoint(from: whole.from, to: whole.to);
+
+      expect(_value(await place()), isNull);
+      _value(await repository.recordReading(upTo(whole, last)));
+      expect(_value(await place()), whole.words[last].wordKey);
+
+      // Continued from there to the end: nothing left to continue.
+      clock.advance(const Duration(minutes: 1));
+      _value(
+        await repository.recordReading(
+          upTo(whole, whole.words.length, skip: last),
+        ),
+      );
+      expect(_value(await place()), isNull);
+    });
+
+    test(
+      'a reading the app was closed in is continued from its place',
+      () async {
+        _value(await repository.completeOnboarding(draft()));
+        final step = _value(await repository.loadToday()).steps
+            .firstWhere((s) => s.unitId != null);
+        final whole = reading(step);
+        _value(await repository.saveReadingCheckpoint(upTo(whole, 1)));
+
+        expect(_value(await repository.recoverInterruptedReading()), isTrue);
+        expect(
+          _value(await repository.resumePoint(from: whole.from, to: whole.to)),
+          whole.words[1].wordKey,
+        );
+      },
+    );
+  });
+
   test(
     'REVIEW R33 a partial hinted passage must not receive a rating',
     () async {
