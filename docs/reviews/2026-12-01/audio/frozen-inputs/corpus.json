@@ -1,0 +1,1277 @@
+[
+  {
+    "id": "alafasy-78",
+    "reciter": "alafasy",
+    "surah": 78,
+    "fromAyah": 1,
+    "toAyah": 40,
+    "wav": "/workspace/audio-audit-private/audio/alafasy/surah-78.wav",
+    "durationMs": 276361.3125,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 6371.5
+      },
+      {
+        "ayah": 2,
+        "startMs": 6371.5,
+        "endMs": 11436.9375
+      },
+      {
+        "ayah": 3,
+        "startMs": 11436.9375,
+        "endMs": 17370.5
+      },
+      {
+        "ayah": 4,
+        "startMs": 17370.5,
+        "endMs": 21381.75
+      },
+      {
+        "ayah": 5,
+        "startMs": 21381.75,
+        "endMs": 27528.4375
+      },
+      {
+        "ayah": 6,
+        "startMs": 27528.4375,
+        "endMs": 31634.0
+      },
+      {
+        "ayah": 7,
+        "startMs": 31634.0,
+        "endMs": 35447.5625
+      },
+      {
+        "ayah": 8,
+        "startMs": 35447.5625,
+        "endMs": 39505.3125
+      },
+      {
+        "ayah": 9,
+        "startMs": 39505.3125,
+        "endMs": 44047.5
+      },
+      {
+        "ayah": 10,
+        "startMs": 44047.5,
+        "endMs": 47954.125
+      },
+      {
+        "ayah": 11,
+        "startMs": 47954.125,
+        "endMs": 52934.25
+      },
+      {
+        "ayah": 12,
+        "startMs": 52934.25,
+        "endMs": 59224.375
+      },
+      {
+        "ayah": 13,
+        "startMs": 59224.375,
+        "endMs": 64576.5625
+      },
+      {
+        "ayah": 14,
+        "startMs": 64576.5625,
+        "endMs": 73850.875
+      },
+      {
+        "ayah": 15,
+        "startMs": 73850.875,
+        "endMs": 79086.8125
+      },
+      {
+        "ayah": 16,
+        "startMs": 79086.8125,
+        "endMs": 83202.6875
+      },
+      {
+        "ayah": 17,
+        "startMs": 83202.6875,
+        "endMs": 88830.0625
+      },
+      {
+        "ayah": 18,
+        "startMs": 88830.0625,
+        "endMs": 95713.125
+      },
+      {
+        "ayah": 19,
+        "startMs": 95713.125,
+        "endMs": 102813.25
+      },
+      {
+        "ayah": 20,
+        "startMs": 102813.25,
+        "endMs": 108568.5
+      },
+      {
+        "ayah": 21,
+        "startMs": 108568.5,
+        "endMs": 114502.0625
+      },
+      {
+        "ayah": 22,
+        "startMs": 114502.0625,
+        "endMs": 117881.625
+      },
+      {
+        "ayah": 23,
+        "startMs": 117881.625,
+        "endMs": 123555.5
+      },
+      {
+        "ayah": 24,
+        "startMs": 123555.5,
+        "endMs": 130814.5
+      },
+      {
+        "ayah": 25,
+        "startMs": 130814.5,
+        "endMs": 136007.8125
+      },
+      {
+        "ayah": 26,
+        "startMs": 136007.8125,
+        "endMs": 141022.8125
+      },
+      {
+        "ayah": 27,
+        "startMs": 141022.8125,
+        "endMs": 146991.25
+      },
+      {
+        "ayah": 28,
+        "startMs": 146991.25,
+        "endMs": 152525.625
+      },
+      {
+        "ayah": 29,
+        "startMs": 152525.625,
+        "endMs": 158385.5
+      },
+      {
+        "ayah": 30,
+        "startMs": 158385.5,
+        "endMs": 166179.3125
+      },
+      {
+        "ayah": 31,
+        "startMs": 166179.3125,
+        "endMs": 170597.5
+      },
+      {
+        "ayah": 32,
+        "startMs": 170597.5,
+        "endMs": 174936.1875
+      },
+      {
+        "ayah": 33,
+        "startMs": 174936.1875,
+        "endMs": 178083.5
+      },
+      {
+        "ayah": 34,
+        "startMs": 178083.5,
+        "endMs": 181746.875
+      },
+      {
+        "ayah": 35,
+        "startMs": 181746.875,
+        "endMs": 188965.5625
+      },
+      {
+        "ayah": 36,
+        "startMs": 188965.5625,
+        "endMs": 197395.4375
+      },
+      {
+        "ayah": 37,
+        "startMs": 197395.4375,
+        "endMs": 210819.0625
+      },
+      {
+        "ayah": 38,
+        "startMs": 210819.0625,
+        "endMs": 230462.5625
+      },
+      {
+        "ayah": 39,
+        "startMs": 230462.5625,
+        "endMs": 241728.4375
+      },
+      {
+        "ayah": 40,
+        "startMs": 241728.4375,
+        "endMs": 275361.3125
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "alafasy-87",
+    "reciter": "alafasy",
+    "surah": 87,
+    "fromAyah": 1,
+    "toAyah": 19,
+    "wav": "/workspace/audio-audit-private/audio/alafasy/surah-87.wav",
+    "durationMs": 95738.0625,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 4000.6875
+      },
+      {
+        "ayah": 2,
+        "startMs": 4000.6875,
+        "endMs": 7457.875
+      },
+      {
+        "ayah": 3,
+        "startMs": 7457.875,
+        "endMs": 10915.0625
+      },
+      {
+        "ayah": 4,
+        "startMs": 10915.0625,
+        "endMs": 15972.5
+      },
+      {
+        "ayah": 5,
+        "startMs": 15972.5,
+        "endMs": 21211.125
+      },
+      {
+        "ayah": 6,
+        "startMs": 21211.125,
+        "endMs": 25423.125
+      },
+      {
+        "ayah": 7,
+        "startMs": 25423.125,
+        "endMs": 37621.375
+      },
+      {
+        "ayah": 8,
+        "startMs": 37621.375,
+        "endMs": 40912.5
+      },
+      {
+        "ayah": 9,
+        "startMs": 40912.5,
+        "endMs": 45728.375
+      },
+      {
+        "ayah": 10,
+        "startMs": 45728.375,
+        "endMs": 50332.875
+      },
+      {
+        "ayah": 11,
+        "startMs": 50332.875,
+        "endMs": 54544.875
+      },
+      {
+        "ayah": 12,
+        "startMs": 54544.875,
+        "endMs": 59602.3125
+      },
+      {
+        "ayah": 13,
+        "startMs": 59602.3125,
+        "endMs": 66063.75
+      },
+      {
+        "ayah": 14,
+        "startMs": 66063.75,
+        "endMs": 70366.375
+      },
+      {
+        "ayah": 15,
+        "startMs": 70366.375,
+        "endMs": 74457.625
+      },
+      {
+        "ayah": 16,
+        "startMs": 74457.625,
+        "endMs": 78907.5625
+      },
+      {
+        "ayah": 17,
+        "startMs": 78907.5625,
+        "endMs": 83728.8125
+      },
+      {
+        "ayah": 18,
+        "startMs": 83728.8125,
+        "endMs": 88934.8125
+      },
+      {
+        "ayah": 19,
+        "startMs": 88934.8125,
+        "endMs": 94738.0625
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "alafasy-97",
+    "reciter": "alafasy",
+    "surah": 97,
+    "fromAyah": 1,
+    "toAyah": 5,
+    "wav": "/workspace/audio-audit-private/audio/alafasy/surah-97.wav",
+    "durationMs": 36555.25,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 7909.5625
+      },
+      {
+        "ayah": 2,
+        "startMs": 7909.5625,
+        "endMs": 13872.9375
+      },
+      {
+        "ayah": 3,
+        "startMs": 13872.9375,
+        "endMs": 19356.9375
+      },
+      {
+        "ayah": 4,
+        "startMs": 19356.9375,
+        "endMs": 30372.8125
+      },
+      {
+        "ayah": 5,
+        "startMs": 30372.8125,
+        "endMs": 35555.25
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "alafasy-112",
+    "reciter": "alafasy",
+    "surah": 112,
+    "fromAyah": 1,
+    "toAyah": 4,
+    "wav": "/workspace/audio-audit-private/audio/alafasy/surah-112.wav",
+    "durationMs": 14124.375,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 2917.0
+      },
+      {
+        "ayah": 2,
+        "startMs": 2917.0,
+        "endMs": 5402.8125
+      },
+      {
+        "ayah": 3,
+        "startMs": 5402.8125,
+        "endMs": 8319.8125
+      },
+      {
+        "ayah": 4,
+        "startMs": 8319.8125,
+        "endMs": 13124.375
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "alafasy-113",
+    "reciter": "alafasy",
+    "surah": 113,
+    "fromAyah": 1,
+    "toAyah": 5,
+    "wav": "/workspace/audio-audit-private/audio/alafasy/surah-113.wav",
+    "durationMs": 24566.25,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 3417.5625
+      },
+      {
+        "ayah": 2,
+        "startMs": 3417.5625,
+        "endMs": 7009.375
+      },
+      {
+        "ayah": 3,
+        "startMs": 7009.375,
+        "endMs": 11998.3125
+      },
+      {
+        "ayah": 4,
+        "startMs": 11998.3125,
+        "endMs": 17962.625
+      },
+      {
+        "ayah": 5,
+        "startMs": 17962.625,
+        "endMs": 23566.25
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "husary-78",
+    "reciter": "husary",
+    "surah": 78,
+    "fromAyah": 1,
+    "toAyah": 40,
+    "wav": "/workspace/audio-audit-private/audio/husary/surah-78.wav",
+    "durationMs": 392837.0625,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 7993.5
+      },
+      {
+        "ayah": 2,
+        "startMs": 7993.5,
+        "endMs": 13453.125
+      },
+      {
+        "ayah": 3,
+        "startMs": 13453.125,
+        "endMs": 21133.125
+      },
+      {
+        "ayah": 4,
+        "startMs": 21133.125,
+        "endMs": 26958.4375
+      },
+      {
+        "ayah": 5,
+        "startMs": 26958.4375,
+        "endMs": 35422.125
+      },
+      {
+        "ayah": 6,
+        "startMs": 35422.125,
+        "endMs": 42240.125
+      },
+      {
+        "ayah": 7,
+        "startMs": 42240.125,
+        "endMs": 47804.1875
+      },
+      {
+        "ayah": 8,
+        "startMs": 47804.1875,
+        "endMs": 53943.0
+      },
+      {
+        "ayah": 9,
+        "startMs": 53943.0,
+        "endMs": 60943.8125
+      },
+      {
+        "ayah": 10,
+        "startMs": 60943.8125,
+        "endMs": 67369.9375
+      },
+      {
+        "ayah": 11,
+        "startMs": 67369.9375,
+        "endMs": 74919.3125
+      },
+      {
+        "ayah": 12,
+        "startMs": 74919.3125,
+        "endMs": 83800.9375
+      },
+      {
+        "ayah": 13,
+        "startMs": 83800.9375,
+        "endMs": 92316.875
+      },
+      {
+        "ayah": 14,
+        "startMs": 92316.875,
+        "endMs": 105325.875
+      },
+      {
+        "ayah": 15,
+        "startMs": 105325.875,
+        "endMs": 114651.625
+      },
+      {
+        "ayah": 16,
+        "startMs": 114651.625,
+        "endMs": 121260.625
+      },
+      {
+        "ayah": 17,
+        "startMs": 121260.625,
+        "endMs": 130899.8125
+      },
+      {
+        "ayah": 18,
+        "startMs": 130899.8125,
+        "endMs": 141610.0
+      },
+      {
+        "ayah": 19,
+        "startMs": 141610.0,
+        "endMs": 151928.375
+      },
+      {
+        "ayah": 20,
+        "startMs": 151928.375,
+        "endMs": 160810.0
+      },
+      {
+        "ayah": 21,
+        "startMs": 160810.0,
+        "endMs": 170710.4375
+      },
+      {
+        "ayah": 22,
+        "startMs": 170710.4375,
+        "endMs": 176509.625
+      },
+      {
+        "ayah": 23,
+        "startMs": 176509.625,
+        "endMs": 184816.5625
+      },
+      {
+        "ayah": 24,
+        "startMs": 184816.5625,
+        "endMs": 195108.8125
+      },
+      {
+        "ayah": 25,
+        "startMs": 195108.8125,
+        "endMs": 202788.8125
+      },
+      {
+        "ayah": 26,
+        "startMs": 202788.8125,
+        "endMs": 211017.375
+      },
+      {
+        "ayah": 27,
+        "startMs": 211017.375,
+        "endMs": 220212.5
+      },
+      {
+        "ayah": 28,
+        "startMs": 220212.5,
+        "endMs": 228963.5
+      },
+      {
+        "ayah": 29,
+        "startMs": 228963.5,
+        "endMs": 237557.8125
+      },
+      {
+        "ayah": 30,
+        "startMs": 237557.8125,
+        "endMs": 249234.5625
+      },
+      {
+        "ayah": 31,
+        "startMs": 249234.5625,
+        "endMs": 256731.6875
+      },
+      {
+        "ayah": 32,
+        "startMs": 256731.6875,
+        "endMs": 263523.5625
+      },
+      {
+        "ayah": 33,
+        "startMs": 263523.5625,
+        "endMs": 269348.875
+      },
+      {
+        "ayah": 34,
+        "startMs": 269348.875,
+        "endMs": 274912.9375
+      },
+      {
+        "ayah": 35,
+        "startMs": 274912.9375,
+        "endMs": 286067.25
+      },
+      {
+        "ayah": 36,
+        "startMs": 286067.25,
+        "endMs": 298684.375
+      },
+      {
+        "ayah": 37,
+        "startMs": 298684.375,
+        "endMs": 316055.8125
+      },
+      {
+        "ayah": 38,
+        "startMs": 316055.8125,
+        "endMs": 341420.75
+      },
+      {
+        "ayah": 39,
+        "startMs": 341420.75,
+        "endMs": 361090.9375
+      },
+      {
+        "ayah": 40,
+        "startMs": 361090.9375,
+        "endMs": 391837.0625
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "husary-87",
+    "reciter": "husary",
+    "surah": 87,
+    "fromAyah": 1,
+    "toAyah": 19,
+    "wav": "/workspace/audio-audit-private/audio/husary/surah-87.wav",
+    "durationMs": 150943.0625,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 6765.75
+      },
+      {
+        "ayah": 2,
+        "startMs": 6765.75,
+        "endMs": 12878.4375
+      },
+      {
+        "ayah": 3,
+        "startMs": 12878.4375,
+        "endMs": 19356.8125
+      },
+      {
+        "ayah": 4,
+        "startMs": 19356.8125,
+        "endMs": 26592.75
+      },
+      {
+        "ayah": 5,
+        "startMs": 26592.75,
+        "endMs": 34560.125
+      },
+      {
+        "ayah": 6,
+        "startMs": 34560.125,
+        "endMs": 41508.6875
+      },
+      {
+        "ayah": 7,
+        "startMs": 41508.6875,
+        "endMs": 59376.4375
+      },
+      {
+        "ayah": 8,
+        "startMs": 59376.4375,
+        "endMs": 65645.8125
+      },
+      {
+        "ayah": 9,
+        "startMs": 65645.8125,
+        "endMs": 73273.5625
+      },
+      {
+        "ayah": 10,
+        "startMs": 73273.5625,
+        "endMs": 80378.875
+      },
+      {
+        "ayah": 11,
+        "startMs": 80378.875,
+        "endMs": 87405.8125
+      },
+      {
+        "ayah": 12,
+        "startMs": 87405.8125,
+        "endMs": 94563.375
+      },
+      {
+        "ayah": 13,
+        "startMs": 94563.375,
+        "endMs": 105169.125
+      },
+      {
+        "ayah": 14,
+        "startMs": 105169.125,
+        "endMs": 111621.375
+      },
+      {
+        "ayah": 15,
+        "startMs": 111621.375,
+        "endMs": 118622.1875
+      },
+      {
+        "ayah": 16,
+        "startMs": 118622.1875,
+        "endMs": 126981.375
+      },
+      {
+        "ayah": 17,
+        "startMs": 126981.375,
+        "endMs": 134400.1875
+      },
+      {
+        "ayah": 18,
+        "startMs": 134400.1875,
+        "endMs": 142733.25
+      },
+      {
+        "ayah": 19,
+        "startMs": 142733.25,
+        "endMs": 149943.0625
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "husary-97",
+    "reciter": "husary",
+    "surah": 97,
+    "fromAyah": 1,
+    "toAyah": 5,
+    "wav": "/workspace/audio-audit-private/audio/husary/surah-97.wav",
+    "durationMs": 56693.125,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 11885.75
+      },
+      {
+        "ayah": 2,
+        "startMs": 11885.75,
+        "endMs": 21133.125
+      },
+      {
+        "ayah": 3,
+        "startMs": 21133.125,
+        "endMs": 30955.1875
+      },
+      {
+        "ayah": 4,
+        "startMs": 30955.1875,
+        "endMs": 48169.875
+      },
+      {
+        "ayah": 5,
+        "startMs": 48169.875,
+        "endMs": 55693.125
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "husary-112",
+    "reciter": "husary",
+    "surah": 112,
+    "fromAyah": 1,
+    "toAyah": 4,
+    "wav": "/workspace/audio-audit-private/audio/husary/surah-112.wav",
+    "durationMs": 25920.8125,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 5825.3125
+      },
+      {
+        "ayah": 2,
+        "startMs": 5825.3125,
+        "endMs": 10866.9375
+      },
+      {
+        "ayah": 3,
+        "startMs": 10866.9375,
+        "endMs": 16796.75
+      },
+      {
+        "ayah": 4,
+        "startMs": 16796.75,
+        "endMs": 24920.8125
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "husary-113",
+    "reciter": "husary",
+    "surah": 113,
+    "fromAyah": 1,
+    "toAyah": 5,
+    "wav": "/workspace/audio-audit-private/audio/husary/surah-113.wav",
+    "durationMs": 37414.75,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 6295.5
+      },
+      {
+        "ayah": 2,
+        "startMs": 6295.5,
+        "endMs": 11755.125
+      },
+      {
+        "ayah": 3,
+        "startMs": 11755.125,
+        "endMs": 19435.125
+      },
+      {
+        "ayah": 4,
+        "startMs": 19435.125,
+        "endMs": 28656.375
+      },
+      {
+        "ayah": 5,
+        "startMs": 28656.375,
+        "endMs": 36414.75
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "sudais-78",
+    "reciter": "sudais",
+    "surah": 78,
+    "fromAyah": 1,
+    "toAyah": 40,
+    "wav": "/workspace/audio-audit-private/audio/sudais/surah-78.wav",
+    "durationMs": 209013.3125,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 3761.625
+      },
+      {
+        "ayah": 2,
+        "startMs": 3761.625,
+        "endMs": 5982.0625
+      },
+      {
+        "ayah": 3,
+        "startMs": 5982.0625,
+        "endMs": 9665.3125
+      },
+      {
+        "ayah": 4,
+        "startMs": 9665.3125,
+        "endMs": 11990.25
+      },
+      {
+        "ayah": 5,
+        "startMs": 11990.25,
+        "endMs": 15229.4375
+      },
+      {
+        "ayah": 6,
+        "startMs": 15229.4375,
+        "endMs": 18338.0
+      },
+      {
+        "ayah": 7,
+        "startMs": 18338.0,
+        "endMs": 21133.125
+      },
+      {
+        "ayah": 8,
+        "startMs": 21133.125,
+        "endMs": 24085.0
+      },
+      {
+        "ayah": 9,
+        "startMs": 24085.0,
+        "endMs": 27716.0
+      },
+      {
+        "ayah": 10,
+        "startMs": 27716.0,
+        "endMs": 30746.1875
+      },
+      {
+        "ayah": 11,
+        "startMs": 30746.1875,
+        "endMs": 34377.1875
+      },
+      {
+        "ayah": 12,
+        "startMs": 34377.1875,
+        "endMs": 38896.375
+      },
+      {
+        "ayah": 13,
+        "startMs": 38896.375,
+        "endMs": 43180.4375
+      },
+      {
+        "ayah": 14,
+        "startMs": 43180.4375,
+        "endMs": 50338.0
+      },
+      {
+        "ayah": 15,
+        "startMs": 50338.0,
+        "endMs": 54204.125
+      },
+      {
+        "ayah": 16,
+        "startMs": 54204.125,
+        "endMs": 57443.3125
+      },
+      {
+        "ayah": 17,
+        "startMs": 57443.3125,
+        "endMs": 61988.625
+      },
+      {
+        "ayah": 18,
+        "startMs": 61988.625,
+        "endMs": 67552.6875
+      },
+      {
+        "ayah": 19,
+        "startMs": 67552.6875,
+        "endMs": 73038.4375
+      },
+      {
+        "ayah": 20,
+        "startMs": 73038.4375,
+        "endMs": 77427.0
+      },
+      {
+        "ayah": 21,
+        "startMs": 77427.0,
+        "endMs": 82442.5
+      },
+      {
+        "ayah": 22,
+        "startMs": 82442.5,
+        "endMs": 85159.25
+      },
+      {
+        "ayah": 23,
+        "startMs": 85159.25,
+        "endMs": 88685.8125
+      },
+      {
+        "ayah": 24,
+        "startMs": 88685.8125,
+        "endMs": 93858.0625
+      },
+      {
+        "ayah": 25,
+        "startMs": 93858.0625,
+        "endMs": 97802.5625
+      },
+      {
+        "ayah": 26,
+        "startMs": 97802.5625,
+        "endMs": 101590.3125
+      },
+      {
+        "ayah": 27,
+        "startMs": 101590.3125,
+        "endMs": 106553.5625
+      },
+      {
+        "ayah": 28,
+        "startMs": 106553.5625,
+        "endMs": 110576.4375
+      },
+      {
+        "ayah": 29,
+        "startMs": 110576.4375,
+        "endMs": 114782.1875
+      },
+      {
+        "ayah": 30,
+        "startMs": 114782.1875,
+        "endMs": 120137.3125
+      },
+      {
+        "ayah": 31,
+        "startMs": 120137.3125,
+        "endMs": 123611.625
+      },
+      {
+        "ayah": 32,
+        "startMs": 123611.625,
+        "endMs": 127347.125
+      },
+      {
+        "ayah": 33,
+        "startMs": 127347.125,
+        "endMs": 129802.625
+      },
+      {
+        "ayah": 34,
+        "startMs": 129802.625,
+        "endMs": 132571.625
+      },
+      {
+        "ayah": 35,
+        "startMs": 132571.625,
+        "endMs": 138292.4375
+      },
+      {
+        "ayah": 36,
+        "startMs": 138292.4375,
+        "endMs": 145293.25
+      },
+      {
+        "ayah": 37,
+        "startMs": 145293.25,
+        "endMs": 154697.3125
+      },
+      {
+        "ayah": 38,
+        "startMs": 154697.3125,
+        "endMs": 172747.9375
+      },
+      {
+        "ayah": 39,
+        "startMs": 172747.9375,
+        "endMs": 182125.9375
+      },
+      {
+        "ayah": 40,
+        "startMs": 182125.9375,
+        "endMs": 208013.3125
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "sudais-87",
+    "reciter": "sudais",
+    "surah": 87,
+    "fromAyah": 1,
+    "toAyah": 19,
+    "wav": "/workspace/audio-audit-private/audio/sudais/surah-87.wav",
+    "durationMs": 70224.5,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 2716.75
+      },
+      {
+        "ayah": 2,
+        "startMs": 2716.75,
+        "endMs": 4963.3125
+      },
+      {
+        "ayah": 3,
+        "startMs": 4963.3125,
+        "endMs": 8098.0
+      },
+      {
+        "ayah": 4,
+        "startMs": 8098.0,
+        "endMs": 10814.75
+      },
+      {
+        "ayah": 5,
+        "startMs": 10814.75,
+        "endMs": 15203.3125
+      },
+      {
+        "ayah": 6,
+        "startMs": 15203.3125,
+        "endMs": 18233.5
+      },
+      {
+        "ayah": 7,
+        "startMs": 18233.5,
+        "endMs": 25704.5
+      },
+      {
+        "ayah": 8,
+        "startMs": 25704.5,
+        "endMs": 28708.5625
+      },
+      {
+        "ayah": 9,
+        "startMs": 28708.5625,
+        "endMs": 32496.3125
+      },
+      {
+        "ayah": 10,
+        "startMs": 32496.3125,
+        "endMs": 35056.3125
+      },
+      {
+        "ayah": 11,
+        "startMs": 35056.3125,
+        "endMs": 37642.4375
+      },
+      {
+        "ayah": 12,
+        "startMs": 37642.4375,
+        "endMs": 41377.9375
+      },
+      {
+        "ayah": 13,
+        "startMs": 41377.9375,
+        "endMs": 45975.5
+      },
+      {
+        "ayah": 14,
+        "startMs": 45975.5,
+        "endMs": 49084.0625
+      },
+      {
+        "ayah": 15,
+        "startMs": 49084.0625,
+        "endMs": 52401.625
+      },
+      {
+        "ayah": 16,
+        "startMs": 52401.625,
+        "endMs": 56111.0
+      },
+      {
+        "ayah": 17,
+        "startMs": 56111.0,
+        "endMs": 60316.75
+      },
+      {
+        "ayah": 18,
+        "startMs": 60316.75,
+        "endMs": 64705.3125
+      },
+      {
+        "ayah": 19,
+        "startMs": 64705.3125,
+        "endMs": 69224.5
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "sudais-97",
+    "reciter": "sudais",
+    "surah": 97,
+    "fromAyah": 1,
+    "toAyah": 5,
+    "wav": "/workspace/audio-audit-private/audio/sudais/surah-97.wav",
+    "durationMs": 29604.125,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 5041.625
+      },
+      {
+        "ayah": 2,
+        "startMs": 5041.625,
+        "endMs": 9247.375
+      },
+      {
+        "ayah": 3,
+        "startMs": 9247.375,
+        "endMs": 13714.3125
+      },
+      {
+        "ayah": 4,
+        "startMs": 13714.3125,
+        "endMs": 22987.8125
+      },
+      {
+        "ayah": 5,
+        "startMs": 22987.8125,
+        "endMs": 28604.125
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "sudais-112",
+    "reciter": "sudais",
+    "surah": 112,
+    "fromAyah": 1,
+    "toAyah": 4,
+    "wav": "/workspace/audio-audit-private/audio/sudais/surah-112.wav",
+    "durationMs": 13852.3125,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 2951.875
+      },
+      {
+        "ayah": 2,
+        "startMs": 2951.875,
+        "endMs": 5511.875
+      },
+      {
+        "ayah": 3,
+        "startMs": 5511.875,
+        "endMs": 8280.875
+      },
+      {
+        "ayah": 4,
+        "startMs": 8280.875,
+        "endMs": 12852.3125
+      }
+    ],
+    "condition": "clean"
+  },
+  {
+    "id": "sudais-113",
+    "reciter": "sudais",
+    "surah": 113,
+    "fromAyah": 1,
+    "toAyah": 5,
+    "wav": "/workspace/audio-audit-private/audio/sudais/surah-113.wav",
+    "durationMs": 22420.4375,
+    "ayahs": [
+      {
+        "ayah": 1,
+        "startMs": 0.0,
+        "endMs": 3186.9375
+      },
+      {
+        "ayah": 2,
+        "startMs": 3186.9375,
+        "endMs": 6034.3125
+      },
+      {
+        "ayah": 3,
+        "startMs": 6034.3125,
+        "endMs": 10422.875
+      },
+      {
+        "ayah": 4,
+        "startMs": 10422.875,
+        "endMs": 15569.0
+      },
+      {
+        "ayah": 5,
+        "startMs": 15569.0,
+        "endMs": 21420.4375
+      }
+    ],
+    "condition": "clean"
+  }
+]

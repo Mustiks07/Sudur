@@ -1,0 +1,71 @@
+##[group]Run flutter build apk --profile --target lib/main_dev.dart --target-platform android-arm64 --split-per-abi
+2026-11-30T17:55:07.0045880Z [36;1mflutter build apk --profile --target lib/main_dev.dart --target-platform android-arm64 --split-per-abi[0m
+2026-11-30T17:55:07.0075810Z shell: /usr/bin/bash -e {0}
+2026-11-30T17:55:07.0076139Z env:
+2026-11-30T17:55:07.0076505Z   FLUTTER_ROOT: /opt/hostedtoolcache/flutter/stable-3.50.0-x64/flutter
+2026-11-30T17:55:07.0076858Z   PUB_CACHE: /home/runner/.pub-cache
+2026-11-30T17:55:07.0077168Z ##[endgroup]
+2026-11-30T17:55:34.8824019Z 
+2026-11-30T17:55:34.8825059Z Running Gradle task 'assembleProfile'...                        
+2026-11-30T17:55:34.8835228Z FAILURE: Build failed with an exception.
+2026-11-30T17:55:34.8835745Z 
+2026-11-30T17:55:34.8836003Z * Where:
+2026-11-30T17:55:34.8836521Z Settings file '/home/runner/work/Sudur/Sudur/app/android/settings.gradle.kts' line: 20
+2026-11-30T17:55:34.8837012Z 
+2026-11-30T17:55:34.8837771Z * What went wrong:
+2026-11-30T17:55:34.8838490Z Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+2026-11-30T17:55:34.8842985Z > A problem occurred configuring project ':gradle'.
+2026-11-30T17:55:34.8843667Z    > Could not resolve all artifacts for configuration 'classpath'.
+2026-11-30T17:55:34.8853912Z       > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.20.
+2026-11-30T17:55:34.8854598Z         Required by:
+2026-11-30T17:55:34.8855103Z             buildscript of project ':gradle'
+2026-11-30T17:55:34.8862002Z             buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+2026-11-30T17:55:34.8863242Z          > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+2026-11-30T17:55:34.8864088Z             > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+2026-11-30T17:55:34.8865088Z                > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+2026-11-30T17:55:34.8866595Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-11-30T17:55:34.8867642Z > There are 5 more failures with identical causes.
+2026-11-30T17:55:34.8868023Z 
+2026-11-30T17:55:34.8868367Z * Try:
+2026-11-30T17:55:34.8868795Z > Run with --stacktrace option to get the stack trace.
+2026-11-30T17:55:34.8869474Z > Run with --info or --debug option to get more log output.
+2026-11-30T17:55:34.8869984Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-11-30T17:55:34.8870413Z > Get more help at https://help.gradle.org.
+2026-11-30T17:55:34.8870823Z 
+2026-11-30T17:55:34.8870923Z BUILD FAILED in 26s
+2026-11-30T17:55:35.2218685Z Running Gradle task 'assembleProfile'...                           27.6s
+2026-11-30T17:55:35.2225244Z [!] Gradle threw an error while downloading artifacts from the network.
+2026-11-30T17:55:35.2228479Z Retrying Gradle Build: #1, wait time: 100ms
+2026-11-30T17:55:42.1222590Z Running Gradle task 'assembleProfile'...                        
+2026-11-30T17:55:42.1241196Z 
+2026-11-30T17:55:42.1251664Z FAILURE: Build failed with an exception.
+2026-11-30T17:55:42.1256211Z 
+2026-11-30T17:55:42.1256690Z * Where:
+2026-11-30T17:55:42.1257369Z Settings file '/home/runner/work/Sudur/Sudur/app/android/settings.gradle.kts' line: 20
+2026-11-30T17:55:42.1257796Z 
+2026-11-30T17:55:42.1257923Z * What went wrong:
+2026-11-30T17:55:42.1258477Z Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+2026-11-30T17:55:42.1259073Z > A problem occurred configuring project ':gradle'.
+2026-11-30T17:55:42.1259951Z    > Could not resolve all artifacts for configuration 'classpath'.
+2026-11-30T17:55:42.1260936Z       > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.20.
+2026-11-30T17:55:42.1261424Z         Required by:
+2026-11-30T17:55:42.1261860Z             buildscript of project ':gradle'
+2026-11-30T17:55:42.1262746Z             buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+2026-11-30T17:55:42.1263863Z          > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+2026-11-30T17:55:42.1264578Z             > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+2026-11-30T17:55:42.1265663Z                > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+2026-11-30T17:55:42.1267218Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-11-30T17:55:42.1268467Z > There are 5 more failures with identical causes.
+2026-11-30T17:55:42.1268823Z 
+2026-11-30T17:55:42.1268979Z * Try:
+2026-11-30T17:55:42.1269325Z > Run with --stacktrace option to get the stack trace.
+2026-11-30T17:55:42.1269896Z > Run with --info or --debug option to get more log output.
+2026-11-30T17:55:42.1270475Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-11-30T17:55:42.1271275Z > Get more help at https://help.gradle.org.
+2026-11-30T17:55:42.1271541Z 
+2026-11-30T17:55:42.1271692Z BUILD FAILED in 6s
+2026-11-30T17:55:42.1747714Z Running Gradle task 'assembleProfile'...                            6.8s
+2026-11-30T17:55:42.1748700Z [!] Gradle threw an error while downloading artifacts from the network.
+2026-11-30T17:55:42.2065827Z Gradle task assembleProfile failed with exit code 1
+2026-11-30T17:55:42.2107131Z ##[error]Process completed with exit code 1.
+2026-11-30T17:55:42.2249939Z

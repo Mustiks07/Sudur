@@ -1,0 +1,154 @@
+{
+  "canonicalWordOccurrences": 77433,
+  "distinctNormalizedForms": 14636,
+  "collisionGroupsWithDifferentCanonicalForms": 3235,
+  "collisionExamples": [
+    [
+      "110:2:6",
+      "112:2:1"
+    ],
+    [
+      "67:3:10",
+      "78:38:12"
+    ],
+    [
+      "41:2:4",
+      "59:22:13"
+    ],
+    [
+      "45:36:2",
+      "64:1:12"
+    ],
+    [
+      "72:18:3",
+      "82:19:9"
+    ],
+    [
+      "71:5:2",
+      "106:3:2"
+    ],
+    [
+      "1:4:1",
+      "2:102:6"
+    ],
+    [
+      "68:39:7",
+      "101:4:1"
+    ],
+    [
+      "83:11:4",
+      "98:5:8"
+    ],
+    [
+      "26:71:2",
+      "3:64:11"
+    ]
+  ],
+  "strongNonExactPairs": [
+    {
+      "expected": "2:31:8",
+      "donor": "2:30:4",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "2:34:13",
+      "donor": "2:24:13",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "2:35:18",
+      "donor": "1:2:4",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 2
+    },
+    {
+      "expected": "2:59:9",
+      "donor": "2:57:4",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "2:63:9",
+      "donor": "2:38:6",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "2:64:13",
+      "donor": "2:27:20",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 5
+    },
+    {
+      "expected": "2:74:8",
+      "donor": "2:24:11",
+      "length": 8,
+      "similarity": 0.875,
+      "differentPosition": 0
+    },
+    {
+      "expected": "2:89:26",
+      "donor": "2:24:13",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "2:91:13",
+      "donor": "2:85:26",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 1
+    },
+    {
+      "expected": "2:93:9",
+      "donor": "2:38:6",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "78:3:4",
+      "donor": "45:17:24",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "78:3:4",
+      "donor": "11:118:10",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 5
+    },
+    {
+      "expected": "78:31:2",
+      "donor": "77:41:2",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    },
+    {
+      "expected": "78:40:2",
+      "donor": "41:13:4",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 4
+    },
+    {
+      "expected": "87:17:1",
+      "donor": "53:27:5",
+      "length": 7,
+      "similarity": 0.8571428571428572,
+      "differentPosition": 0
+    }
+  ]
+}

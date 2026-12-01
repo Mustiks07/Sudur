@@ -1,0 +1,33 @@
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Merge made by the 'ort' strategy.
+ app/lib/data/repositories/app_user_repository.dart | 98 ++++++++++++++++++++++
+ app/lib/data/services/app_file_service.dart        | 11 +++
+ app/lib/l10n/app_en.arb                            | 26 +++---
+ app/lib/l10n/app_kk.arb                            | 10 ++-
+ app/lib/l10n/app_localizations.dart                | 38 ++++++++-
+ app/lib/l10n/app_localizations_en.dart             | 20 ++++-
+ app/lib/l10n/app_localizations_kk.dart             | 20 ++++-
+ app/lib/l10n/app_localizations_ru.dart             | 24 +++++-
+ app/lib/l10n/app_localizations_uz.dart             | 20 ++++-
+ app/lib/l10n/app_ru.arb                            | 10 ++-
+ app/lib/l10n/app_uz.arb                            | 10 ++-
+ app/lib/routing/app_router.dart                    | 13 +++
+ app/lib/ui/core/widgets/load_state_widgets.dart    | 13 ++-
+ app/lib/ui/more/view_models/report_view_model.dart | 49 +++++++++++
+ app/lib/ui/more/views/more_screen.dart             |  7 +-
+ app/lib/ui/more/views/report_screen.dart           | 53 ++++++++++++
+ .../repositories/app_user_repository_test.dart     | 64 ++++++++++++++
+ .../test_helpers/fake_app_user_repository.dart     | 16 ++++
+ .../more/view_models/report_view_model_test.dart   | 24 ++++++
+ 19 files changed, 503 insertions(+), 23 deletions(-)
+ create mode 100644 app/lib/ui/more/view_models/report_view_model.dart
+ create mode 100644 app/lib/ui/more/views/report_screen.dart
+ create mode 100644 app/test/ui/more/view_models/report_view_model_test.dart

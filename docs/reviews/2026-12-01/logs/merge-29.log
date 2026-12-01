@@ -1,0 +1,25 @@
+Auto-merging app/lib/data/services/prototype_asset_installer.dart
+Auto-merging app/lib/l10n/app_en.arb
+CONFLICT (content): Merge conflict in app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+CONFLICT (content): Merge conflict in app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+CONFLICT (content): Merge conflict in app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+CONFLICT (content): Merge conflict in app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+CONFLICT (content): Merge conflict in app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+CONFLICT (content): Merge conflict in app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+CONFLICT (content): Merge conflict in app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+CONFLICT (content): Merge conflict in app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+CONFLICT (content): Merge conflict in app/lib/l10n/app_uz.arb
+Auto-merging app/lib/ui/reading/view_models/reading_view_model.dart
+Auto-merging app/lib/ui/reading/views/reading_screen.dart
+CONFLICT (content): Merge conflict in app/lib/ui/reading/views/reading_screen.dart
+Auto-merging app/test/ui/reading/view_models/reading_view_model_test.dart
+Auto-merging packages/storage/test/repositories_test.dart
+Automatic merge failed; fix conflicts and then commit the result.

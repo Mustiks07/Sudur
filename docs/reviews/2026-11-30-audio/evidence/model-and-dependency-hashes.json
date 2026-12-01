@@ -1,0 +1,92 @@
+[
+  {
+    "component": "small",
+    "file": "model.int8.onnx",
+    "bytes": 36081762,
+    "sha256": "88f9df290d57b8890275d79187b77515aeeb12626a42bc76cbd0f8bfcaff00f0"
+  },
+  {
+    "component": "small",
+    "file": "tokens.txt",
+    "bytes": 180,
+    "sha256": "75b53814499cee84a07c7b7a318524d30bcaf84273c0f8b28a04176023e8c74f"
+  },
+  {
+    "component": "small",
+    "file": "normalizer.json",
+    "bytes": 1275,
+    "sha256": "ee3529a420fabe0824b667a611686278fa891810cf49d3a6eaf663c4e2e56305"
+  },
+  {
+    "component": "small",
+    "file": "thresholds.json",
+    "bytes": 589,
+    "sha256": "7cd0699aedbd015edd24130b90be2c11560531b54cd5bd1153c8c0c407e72b0d"
+  },
+  {
+    "component": "small",
+    "file": "model.json",
+    "bytes": 517,
+    "sha256": "95f96d1b53d61182f42a7d5835fced3f88a288421d1812175e6b236aa7850f2a"
+  },
+  {
+    "component": "small",
+    "file": "LICENSE",
+    "bytes": 1062,
+    "sha256": "3a9d79091d3c680c22dfa9af3dc8dfa12e62f6f9eb94bad36361393453a5583c"
+  },
+  {
+    "component": "tiny",
+    "file": "model.int8.onnx",
+    "bytes": 18850806,
+    "sha256": "58de6db034bb4f6516b3bc1c68e7a0ac4e77abffe603a550ee87b39dcd0c7ac6"
+  },
+  {
+    "component": "tiny",
+    "file": "tokens.txt",
+    "bytes": 180,
+    "sha256": "75b53814499cee84a07c7b7a318524d30bcaf84273c0f8b28a04176023e8c74f"
+  },
+  {
+    "component": "tiny",
+    "file": "normalizer.json",
+    "bytes": 1274,
+    "sha256": "0ced0dd21035bc3e1e0e3df2704d4bd5d4dfe4fa5a580f72f12d615f5f33170c"
+  },
+  {
+    "component": "tiny",
+    "file": "thresholds.json",
+    "bytes": 589,
+    "sha256": "7cd0699aedbd015edd24130b90be2c11560531b54cd5bd1153c8c0c407e72b0d"
+  },
+  {
+    "component": "tiny",
+    "file": "model.json",
+    "bytes": 515,
+    "sha256": "715fe04cf0cc201accce2f6ac476cee338e2c014e8ef6e63948b6892df9f4303"
+  },
+  {
+    "component": "tiny",
+    "file": "LICENSE",
+    "bytes": 1062,
+    "sha256": "3a9d79091d3c680c22dfa9af3dc8dfa12e62f6f9eb94bad36361393453a5583c"
+  },
+  {
+    "component": "vad",
+    "file": "silero_vad.onnx",
+    "bytes": 643854,
+    "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+  },
+  {
+    "component": "pubspec.lock",
+    "file": "pubspec.lock",
+    "bytes": 33936,
+    "sha256": "09cabccd7c1917256936a841da8e103dafed09021feb6fdbd270c523358e0a14"
+  },
+  {
+    "component": "canon-file",
+    "file": "quran_text.json",
+    "bytes": 1582449,
+    "sha256": "245635a81aa337b2cbb7577a0b5585c0520e28f78aa0e87dec5526e234820b72"
+  }
+]
