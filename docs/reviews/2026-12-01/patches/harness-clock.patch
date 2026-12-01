@@ -1,0 +1,80 @@
+--- a/packages/audio_capture/tool/audio_audit.dart
++++ b/packages/audio_capture/tool/audio_audit.dart
+@@ -430,7 +430,11 @@
+           cfg['vad']! as String);
+       final fpParams = FollowParams.fromJson(obj(cfg['follow'] ?? {}));
+       final cpParams = CheckParams.fromJson(obj(cfg['check'] ?? {}));
++      AuditTickTimer? auditTimer;
++      final real = cfg['realtime'] == true;
+       final session = ReadingSession(
++          elapsedMs: real ? null : () => asr.inputMs,
++          periodicTimer: real ? null : (interval, tick) => auditTimer = AuditTickTimer(interval, tick),
+           recognizer: asr,
+           audioSource: source,
+           text: lex.text,
+@@ -438,7 +442,7 @@
+           versions: const ReadingVersions(
+               modelId: 'audit',
+               modelVersion: 'pinned',
+-              rulesVersion: 'c7a8b5b',
++              rulesVersion: '5980013',
+               textVersion: 'canon'),
+           modelDirectory: model,
+           createSessionId: () => 'audit',
+@@ -478,7 +482,6 @@
+         b.setInt16(i * 2, (pcm.samples[i] * 32768).round().clamp(-32768, 32767),
+             Endian.little);
+       final bytes = b.buffer.asUint8List();
+-      final real = cfg['realtime'] == true;
+       final playback = Stopwatch()..start();
+       asr.playbackClock = playback;
+       if (cfg['oracleAyah'] == true) {
+@@ -504,6 +507,7 @@
+                 startMs: at ~/ 32,
+                 endMs: asr.inputMs)));
+             await asr.drain();
++            if (!real) auditTimer?.advance(asr.inputMs);
+           }
+           source.bus.add(Result.ok(SessionAudioSegmentClosed(
+               atMs: endMs.round(), segmentId: segmentId)));
+@@ -519,7 +523,7 @@
+               await Future<void>.delayed(Duration(milliseconds: wait));
+           }
+           await source.feed(Uint8List.sublistView(bytes, at, end));
+-          if (!real) await asr.drain();
++          if (!real) { await asr.drain(); auditTimer?.advance(asr.inputMs); }
+         }
+       }
+       // In accelerated mode, stop's final frames still flow through ReadingSession.
+@@ -573,7 +577,7 @@
+           normalizer: normalizer,
+           params: fpParams,
+           check: ev.CheckSetup(
+-              params: cpParams, rulesVersion: 'c7a8b5b', textVersion: 'canon'));
++              params: cpParams, rulesVersion: '5980013', textVersion: 'canon'));
+       final counts = ev.Counts.of(ann, offline,
+           normalNoise: {'quiet'}, timeToleranceMs: 500);
+       row = {
+@@ -618,3 +622,22 @@
+     stdout.writeln('$id ${row['wallMs']}ms');
+   }
+ }
++
++// The new QA2 periodic clock must also tick during accelerated playback.
++// Real-time runs use the production Timer and Stopwatch unchanged.
++final class AuditTickTimer implements Timer {
++  AuditTickTimer(this.interval, this.callback);
++  final Duration interval;
++  final void Function(Timer) callback;
++  var _active = true;
++  var _tick = 0;
++  @override bool get isActive => _active;
++  @override int get tick => _tick;
++  @override void cancel() => _active = false;
++  void advance(int ms) {
++    while (_active && ms >= (_tick + 1) * interval.inMilliseconds) {
++      _tick++;
++      callback(this);
++    }
++  }
++}
