@@ -54,25 +54,31 @@ final class PassageTextView extends StatelessWidget {
                 for (final word in ayah.words)
                   if (letterHints.contains(word.key))
                     // First letter of the canonical word, the rest still
-                    // transparent: the layout does not move.
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: word.text.characters.first,
-                            style: TextStyle(
-                              color: theme.colorScheme.secondary,
+                    // transparent: the layout does not move. A screen
+                    // reader gets the shown letter only (review N33.3).
+                    Semantics(
+                      container: true,
+                      label: word.text.characters.first,
+                      excludeSemantics: true,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: word.text.characters.first,
+                              style: TextStyle(
+                                color: theme.colorScheme.secondary,
+                              ),
                             ),
-                          ),
-                          TextSpan(
-                            text: word.text.characters.skip(1).string,
-                            style: const TextStyle(color: Colors.transparent),
-                          ),
-                        ],
+                            TextSpan(
+                              text: word.text.characters.skip(1).string,
+                              style: const TextStyle(color: Colors.transparent),
+                            ),
+                          ],
+                        ),
+                        key: ValueKey('read-word-${word.key}'),
+                        textDirection: TextDirection.rtl,
+                        style: theme.textTheme.headlineSmall,
                       ),
-                      key: ValueKey('read-word-${word.key}'),
-                      textDirection: TextDirection.rtl,
-                      style: theme.textTheme.headlineSmall,
                     )
                   else
                     // A hidden word stays hidden from a screen reader too.
@@ -162,11 +168,14 @@ final class PassagePagesView extends StatelessWidget {
                 data: page,
                 fontFamily: passage.fontFamilies[page.pageNumber] ?? '',
                 wordStates: shown,
-                semanticsLabelBuilder: (ayah) => l10n.mushafAyahSemantics(
-                  ayah.surah,
-                  ayah.ayah,
-                  ayah.canonicalText,
-                ),
+                // An ayah with a hidden word is not read out (N33.3).
+                semanticsLabelBuilder: (ayah) => ayah.textHidden
+                    ? l10n.mushafAyahHiddenSemantics(ayah.surah, ayah.ayah)
+                    : l10n.mushafAyahSemantics(
+                        ayah.surah,
+                        ayah.ayah,
+                        ayah.canonicalText,
+                      ),
               ),
             ),
           ),

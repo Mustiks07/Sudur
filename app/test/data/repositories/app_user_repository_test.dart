@@ -413,10 +413,12 @@ void main() {
     List<CheckEvent> checks = const [],
     Map<HintKind, int> hints = const {},
     bool rated = true,
+    bool completesStep = false,
   }) {
     final words = index.passagesOf(78).first;
     return ReadingResult(
       rated: rated,
+      completesStep: completesStep,
       stepId: step.id,
       from: step.from!,
       to: step.to!,
@@ -437,6 +439,45 @@ void main() {
       unlocked: const {},
     );
   }
+
+  group('N33.4 / Q20: the step closes with its reading', () {
+    test('a finished reading closes its step in the same write; a crash '
+        'before «Дальше» does not reopen it', () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      _value(
+        await repository.recordReading(reading(step, completesStep: true)),
+      );
+      // No finishTodayStep: the app was closed before «Дальше».
+      final today = _value(await repository.loadToday());
+      expect(today.steps.singleWhere((s) => s.id == step.id).done, isTrue);
+    });
+
+    test('a partial reading («Назад») leaves the step open', () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      _value(await repository.recordReading(reading(step)));
+      final today = _value(await repository.loadToday());
+      expect(today.steps.singleWhere((s) => s.id == step.id).done, isFalse);
+    });
+
+    test(
+      'a reading started before midnight closes the step of its day',
+      () async {
+        _value(await repository.completeOnboarding(draft()));
+        final step = _value(await repository.loadToday()).steps
+            .firstWhere((s) => s.unitId != null);
+        final result = reading(step, completesStep: true);
+        final day = _localDateOf(clock.now());
+        clock.advance(const Duration(days: 1));
+        _value(await repository.recordReading(result));
+        final plan = _value(await storage.dailyPlans.get(day));
+        expect(jsonEncode(plan!.items.toJson()), contains('"done":true'));
+      },
+    );
+  });
 
   CheckEvent confirmed(WordKey word) => CheckEvent(
     sessionId: 'session',
@@ -486,6 +527,73 @@ void main() {
     final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
         .single;
     expect(attempt.rating, isNull);
+  group('Q19 / F33.6: continuing a reading from the same word', () {
+    ReadingResult upTo(ReadingResult whole, int read, {int skip = 0}) =>
+        ReadingResult(
+          stepId: whole.stepId,
+          from: whole.words[skip].wordKey,
+          to: whole.to,
+          mode: whole.mode,
+          behavior: whole.behavior,
+          startedAt: whole.startedAt,
+          duration: whole.duration,
+          words: [
+            for (final (i, w) in whole.words.indexed)
+              if (i >= skip)
+                SessionWordResult(
+                  wordKey: w.wordKey,
+                  outcome: i < read
+                      ? SessionWordOutcome.read
+                      : SessionWordOutcome.notRead,
+                ),
+          ],
+          hints: const {},
+          checks: const [],
+          unlocked: const {},
+        );
+
+    test('a reading stopped midway keeps the next word; reading on to '
+        'the end forgets it', () async {
+      _value(await repository.completeOnboarding(draft()));
+      final step = _value(await repository.loadToday()).steps
+          .firstWhere((s) => s.unitId != null);
+      final whole = reading(step);
+      // The fixture passage has two words: stop after the first.
+      expect(whole.words.length, greaterThanOrEqualTo(2));
+      final last = whole.words.length - 1;
+      Future<Result<WordKey?>> place() =>
+          repository.resumePoint(from: whole.from, to: whole.to);
+
+      expect(_value(await place()), isNull);
+      _value(await repository.recordReading(upTo(whole, last)));
+      expect(_value(await place()), whole.words[last].wordKey);
+
+      // Continued from there to the end: nothing left to continue.
+      clock.advance(const Duration(minutes: 1));
+      _value(
+        await repository.recordReading(
+          upTo(whole, whole.words.length, skip: last),
+        ),
+      );
+      expect(_value(await place()), isNull);
+    });
+
+    test(
+      'a reading the app was closed in is continued from its place',
+      () async {
+        _value(await repository.completeOnboarding(draft()));
+        final step = _value(await repository.loadToday()).steps
+            .firstWhere((s) => s.unitId != null);
+        final whole = reading(step);
+        _value(await repository.saveReadingCheckpoint(upTo(whole, 1)));
+
+        expect(_value(await repository.recoverInterruptedReading()), isTrue);
+        expect(
+          _value(await repository.resumePoint(from: whole.from, to: whole.to)),
+          whole.words[1].wordKey,
+        );
+      },
+    );
   });
 
   test(
@@ -739,6 +847,133 @@ void main() {
     );
     expect(_value(await repository.recoverInterruptedReading()), isFalse);
     expect(_value(await repository.recoverInterruptedReading()), isFalse);
+  });
+
+  for (final withPartial in [false, true]) {
+    test(
+      'DEC01 R34 dispute rebuild respects unrated partial: $withPartial',
+      () async {
+        _value(await repository.completeOnboarding(draft()));
+        final step = _value(await repository.loadToday()).steps
+            .firstWhere((s) => s.unitId != null);
+        final before = _value(await storage.units.getState(step.unitId!));
+        if (withPartial) {
+          final full = reading(step);
+          final partial = ReadingResult(
+            from: full.from,
+            to: full.to,
+            mode: full.mode,
+            behavior: full.behavior,
+            startedAt: full.startedAt,
+            duration: full.duration,
+            words: [
+              for (final (i, w) in full.words.indexed)
+                SessionWordResult(
+                  wordKey: w.wordKey,
+                  outcome: i == 0
+                      ? SessionWordOutcome.readWithHint
+                      : SessionWordOutcome.notRead,
+                ),
+            ],
+            hints: const {HintKind.word: 1},
+            checks: const [],
+            unlocked: {},
+          );
+          _value(await repository.recordReading(partial));
+          expect(
+            _value(await storage.attempts.listForUnit(step.unitId!))
+                .single
+                .rating,
+            isNull,
+          );
+        }
+        clock.advance(const Duration(days: 1));
+        final saved = _value(
+          await repository.recordReading(
+            reading(step, checks: [confirmed(step.from!)]),
+          ),
+        );
+        _value(
+          await repository.disputeCheck(
+            saved.eventIds['e1']!,
+            unitId: saved.unitId,
+          ),
+        );
+        final after = _value(await storage.units.getState(step.unitId!));
+        expect(after?.fsrsCard?.value, before?.fsrsCard?.value);
+      },
+    );
+  }
+
+  test('DEC01 R34 dispute preserves the originally familiar queue', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final before = _value(await storage.units.getState(step.unitId!));
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    final after = _value(await storage.units.getState(step.unitId!));
+    expect(after?.queue, before?.queue);
+  });
+
+  test('DEC01 R36 disputed sole error leaves no active hard spot', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    final spots = (await units()).where((u) => u.kind == UnitKind.hardSpot);
+    for (final spot in spots) {
+      final state = _value(await storage.units.getState(spot.id));
+      expect(state?.queue, UnitQueue.closed);
+    }
+  });
+
+  test('N36.1: the mistake coming again opens the closed hard spot', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    clock.advance(const Duration(days: 1));
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final spots = (await units()).where((u) => u.kind == UnitKind.hardSpot);
+    expect(spots, isNotEmpty);
+    for (final spot in spots) {
+      final state = _value(await storage.units.getState(spot.id));
+      expect(state?.queue, isNot(UnitQueue.closed));
+    }
   });
 
   test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
@@ -1418,4 +1653,11 @@ final class _RecordingNotifications implements NotificationService {
     this.text = text;
     return const Result.ok(null);
   }
+}
+
+/// The local date key the repository uses for a day's plan.
+String _localDateOf(DateTime value) {
+  final local = value.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${local.year}-${two(local.month)}-${two(local.day)}';
 }

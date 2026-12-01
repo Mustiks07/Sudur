@@ -13,6 +13,7 @@ final class SessionCheckpoint {
     required this.phase,
     required this.atMs,
     this.lastPosition,
+    this.heardWords = const [],
   });
 
   /// Reading session identifier.
@@ -38,6 +39,11 @@ final class SessionCheckpoint {
 
   /// Last position reported by `follow`, if any.
   final WordKey? lastPosition;
+
+  /// Words heard so far, in every mode — also in «test myself», where they
+  /// are not revealed until the end (review N33.1). Keys only, no audio and
+  /// no recognized text.
+  final List<WordKey> heardWords;
 }
 
 /// Persists crash-recovery checkpoints (НФ-21).

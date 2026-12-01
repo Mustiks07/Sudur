@@ -199,6 +199,7 @@ final class ReadingResult {
     required Set<WordKey> unlocked,
     this.stepId,
     this.rated = true,
+    this.completesStep = false,
   }) : words = List.unmodifiable(words),
        hints = Map.unmodifiable(hints),
        checks = List.unmodifiable(checks),
@@ -210,6 +211,12 @@ final class ReadingResult {
   /// Whether the reading gives the plan a rating: false for reading on the
   /// visible text without an evaluated check (mode Г, 13.2).
   final bool rated;
+
+  /// Whether this reading finishes its «Сегодня» step: written together
+  /// with the reading, so a crash before «Дальше» does not reopen the step
+  /// (review N33.4, Q20). A partial reading («Назад», a checkpoint) does
+  /// not.
+  final bool completesStep;
 
   /// First word of the passage.
   final WordKey from;
