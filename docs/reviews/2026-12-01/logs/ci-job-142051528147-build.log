@@ -1,0 +1,71 @@
+##[group]Run flutter build apk --debug --target lib/main_dev.dart
+2026-11-30T17:46:03.0995202Z [36;1mflutter build apk --debug --target lib/main_dev.dart[0m
+2026-11-30T17:46:03.1030882Z shell: /usr/bin/bash -e {0}
+2026-11-30T17:46:03.1031153Z env:
+2026-11-30T17:46:03.1031478Z   FLUTTER_ROOT: /opt/hostedtoolcache/flutter/stable-3.50.0-x64/flutter
+2026-11-30T17:46:03.1031903Z   PUB_CACHE: /home/runner/.pub-cache
+2026-11-30T17:46:03.1032192Z ##[endgroup]
+2026-11-30T17:46:39.3131433Z Running Gradle task 'assembleDebug'...                          
+2026-11-30T17:46:39.3151587Z 
+2026-11-30T17:46:39.3194163Z FAILURE: Build failed with an exception.
+2026-11-30T17:46:39.3201776Z 
+2026-11-30T17:46:39.3214721Z * Where:
+2026-11-30T17:46:39.3215512Z Settings file '/home/runner/work/Sudur/Sudur/app/android/settings.gradle.kts' line: 20
+2026-11-30T17:46:39.3216075Z 
+2026-11-30T17:46:39.3216190Z * What went wrong:
+2026-11-30T17:46:39.3216663Z Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+2026-11-30T17:46:39.3217188Z > A problem occurred configuring project ':gradle'.
+2026-11-30T17:46:39.3217629Z    > Could not resolve all artifacts for configuration 'classpath'.
+2026-11-30T17:46:39.3218081Z       > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.20.
+2026-11-30T17:46:39.3218450Z         Required by:
+2026-11-30T17:46:39.3218705Z             buildscript of project ':gradle'
+2026-11-30T17:46:39.3219477Z             buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+2026-11-30T17:46:39.3220790Z          > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+2026-11-30T17:46:39.3221642Z             > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+2026-11-30T17:46:39.3222859Z                > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+2026-11-30T17:46:39.3225015Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-11-30T17:46:39.3226508Z > There are 5 more failures with identical causes.
+2026-11-30T17:46:39.3226879Z 
+2026-11-30T17:46:39.3227015Z * Try:
+2026-11-30T17:46:39.3227425Z > Run with --stacktrace option to get the stack trace.
+2026-11-30T17:46:39.3228051Z > Run with --info or --debug option to get more log output.
+2026-11-30T17:46:39.3228808Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-11-30T17:46:39.3229518Z > Get more help at https://help.gradle.org.
+2026-11-30T17:46:39.3230075Z 
+2026-11-30T17:46:39.3230223Z BUILD FAILED in 34s
+2026-11-30T17:46:39.7730434Z Running Gradle task 'assembleDebug'...                             36.1s
+2026-11-30T17:46:39.7737835Z [!] Gradle threw an error while downloading artifacts from the network.
+2026-11-30T17:46:39.7742418Z Retrying Gradle Build: #1, wait time: 100ms
+2026-11-30T17:46:46.8221109Z 
+2026-11-30T17:46:46.8221882Z Running Gradle task 'assembleDebug'...                          
+2026-11-30T17:46:46.8251084Z FAILURE: Build failed with an exception.
+2026-11-30T17:46:46.8280247Z 
+2026-11-30T17:46:46.8300743Z * Where:
+2026-11-30T17:46:46.8301708Z Settings file '/home/runner/work/Sudur/Sudur/app/android/settings.gradle.kts' line: 20
+2026-11-30T17:46:46.8330542Z 
+2026-11-30T17:46:46.8331007Z * What went wrong:
+2026-11-30T17:46:46.8331864Z Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+2026-11-30T17:46:46.8332881Z > A problem occurred configuring project ':gradle'.
+2026-11-30T17:46:46.8333720Z    > Could not resolve all artifacts for configuration 'classpath'.
+2026-11-30T17:46:46.8334670Z       > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.20.
+2026-11-30T17:46:46.8335454Z         Required by:
+2026-11-30T17:46:46.8336505Z             buildscript of project ':gradle'
+2026-11-30T17:46:46.8338149Z             buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+2026-11-30T17:46:46.8339785Z          > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+2026-11-30T17:46:46.8341323Z             > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+2026-11-30T17:46:46.8343122Z                > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+2026-11-30T17:46:46.8345468Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-11-30T17:46:46.8353333Z > There are 5 more failures with identical causes.
+2026-11-30T17:46:46.8353779Z 
+2026-11-30T17:46:46.8353921Z * Try:
+2026-11-30T17:46:46.8354377Z > Run with --stacktrace option to get the stack trace.
+2026-11-30T17:46:46.8354913Z > Run with --info or --debug option to get more log output.
+2026-11-30T17:46:46.8355713Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-11-30T17:46:46.8356529Z > Get more help at https://help.gradle.org.
+2026-11-30T17:46:46.8356932Z 
+2026-11-30T17:46:46.8357089Z BUILD FAILED in 6s
+2026-11-30T17:46:46.9673094Z [!] Gradle threw an error while downloading artifacts from the network.
+2026-11-30T17:46:46.9673960Z Running Gradle task 'assembleDebug'...                              7.1s
+2026-11-30T17:46:47.0581091Z Gradle task assembleDebug failed with exit code 1
+2026-11-30T17:46:47.0758360Z ##[error]Process completed with exit code 1.
+2026-11-30T17:46:47.1060808Z

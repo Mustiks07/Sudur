@@ -1,0 +1,178 @@
+[
+  {
+    "pr": 24,
+    "sha": "b46347dad28f83d55c335a66fa4d8f5e355d0e59",
+    "verdict": "правки",
+    "findings": [
+      "N24.1",
+      "N24.2"
+    ]
+  },
+  {
+    "pr": 27,
+    "sha": "3dfd140177bddbd3c6a35e3ef1bfb8256eb46137",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 28,
+    "sha": "352076609679f6d1bdefb92b86f7302268093fec",
+    "verdict": "правки",
+    "findings": [
+      "N28.1"
+    ]
+  },
+  {
+    "pr": 29,
+    "sha": "0ee11a1ebc715d0cd2c3539c1943432bec4f0df3",
+    "verdict": "правки",
+    "findings": [
+      "N29.1"
+    ]
+  },
+  {
+    "pr": 32,
+    "sha": "20fe8d45c93cce471565fc62b23c0114d11b83b2",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 33,
+    "sha": "09ca01b1005cf642607684724d281016cb4ec782",
+    "verdict": "правки",
+    "findings": [
+      "N33.1",
+      "N33.2",
+      "N33.3",
+      "N33.4",
+      "N33.5",
+      "N46.2"
+    ]
+  },
+  {
+    "pr": 34,
+    "sha": "6f8fa3dd1bb8f8fad6e6bee134ed87d90dabe691",
+    "verdict": "правки",
+    "findings": [
+      "N34.1",
+      "N34.2",
+      "N34.3",
+      "N34.4"
+    ]
+  },
+  {
+    "pr": 35,
+    "sha": "ba76d31ec84b3b2a92eea517db2376f0caeb1632",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 36,
+    "sha": "a92992e6f8748aaeac3482efbe5ffe89610db18c",
+    "verdict": "правки",
+    "findings": [
+      "N36.1"
+    ]
+  },
+  {
+    "pr": 37,
+    "sha": "c8fedcea7c579a6442d9c84b8ea5db0429d53391",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 38,
+    "sha": "2c600909e136b2a38542a4297a147cb66eff1788",
+    "verdict": "правки",
+    "findings": [
+      "N38.1"
+    ]
+  },
+  {
+    "pr": 39,
+    "sha": "832d4428e7f0eaf06129b875e500fe0fd1fd7bd2",
+    "verdict": "правки",
+    "findings": [
+      "N39.1"
+    ]
+  },
+  {
+    "pr": 40,
+    "sha": "24cfa49ddcf680617e1c280a7eb11ca9565a23bb",
+    "verdict": "правки",
+    "findings": [
+      "N29.1"
+    ]
+  },
+  {
+    "pr": 41,
+    "sha": "9b4d825e11dbf29ab3d3034536d4f5ab98eab310",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 42,
+    "sha": "b9be29521c4a1a6fd4f946411d596eb52c83cb04",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 43,
+    "sha": "3f96ba8273bd6303fef4b386e091081b4700cb88",
+    "verdict": "правки",
+    "findings": [
+      "N43.1",
+      "N43.2",
+      "N43.3"
+    ]
+  },
+  {
+    "pr": 44,
+    "sha": "b52bedb916145446a5cff293f004c7902e9d5e97",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 45,
+    "sha": "9c4e225429f6c3ce42bd2f5c81260797ec6fb172",
+    "verdict": "можно сливать",
+    "findings": []
+  },
+  {
+    "pr": 46,
+    "sha": "df5983d72a17d422fa816f256502046f53058128",
+    "verdict": "правки",
+    "findings": [
+      "N46.1",
+      "N46.2"
+    ]
+  },
+  {
+    "pr": 47,
+    "sha": "65a162a0be782cba776cb4062a7334758731732c",
+    "verdict": "правки",
+    "findings": [
+      "N47.1",
+      "N47.2",
+      "N47.3"
+    ]
+  },
+  {
+    "pr": 48,
+    "sha": "23c5d2e7b710f9c900ef8f1e7a97070f9f908e45",
+    "verdict": "правки",
+    "findings": [
+      "N48.1",
+      "N48.2"
+    ]
+  },
+  {
+    "pr": 49,
+    "sha": "c92d5b6810adfa24afd7050ed6ac1d0b49d35fb4",
+    "verdict": "правки",
+    "findings": [
+      "N49.1",
+      "N49.2"
+    ]
+  }
+]
