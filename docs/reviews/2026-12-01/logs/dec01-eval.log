@@ -1,0 +1,25 @@
+00:00 +0: loading test/dec01_regression_test.dart
+00:00 +0: DEC01 QA6 partial coverage is not zero refusals
+00:00 +0 -1: DEC01 QA6 partial coverage is not zero refusals [E]
+  Expected: not <0>
+    Actual: <0.0>
+  
+  package:matcher                       expect
+  test/dec01_regression_test.dart 13:5  main.<fn>
+  
+00:00 +0 -1: DEC01 QA6 one detection must not consume two gold errors
+00:00 +0 -2: DEC01 QA6 one detection must not consume two gold errors [E]
+  Expected: <2>
+    Actual: <1>
+  
+  package:matcher                       expect
+  test/dec01_regression_test.dart 37:5  main.<fn>
+  
+00:00 +0 -2: Some tests failed.
+
+Failing tests:
+  test/dec01_regression_test.dart: DEC01 QA6 one detection must not consume two gold errors
+  test/dec01_regression_test.dart: DEC01 QA6 partial coverage is not zero refusals
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

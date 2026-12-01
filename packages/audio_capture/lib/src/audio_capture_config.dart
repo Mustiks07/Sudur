@@ -6,14 +6,17 @@ final class AudioCaptureConfig {
     this.ringBufferSec = 30,
     this.preRollMs = 300,
     this.postRollMs = 300,
-    this.segmentEndPauseMs = 700,
+    this.segmentEndPauseMs = 300,
     this.maxSegmentMs = 15000,
     this.reviewSnippetPadMs = 3000,
+    this.maxReviewSnippetBytes = 20 * 1024 * 1024,
     this.quietDbfs = -42,
     this.noisyDbfs = -35,
     this.clippingRatio = 0.01,
     this.signalHoldMs = 3000,
     this.signalWindowMs = 1000,
+    this.activityAboveFloorDb = 10,
+    this.noiseFloorWindowMs = 30000,
     this.vadThreshold = 0.5,
     this.vadMinSpeechMs = 250,
     this.vadMinSilenceMs = 10,
@@ -31,11 +34,20 @@ final class AudioCaptureConfig {
           'Snippet padding must not be negative.',
         ),
         assert(
+          maxReviewSnippetBytes > 0,
+          'Review snippet memory limit must be positive.',
+        ),
+        assert(
           clippingRatio >= 0 && clippingRatio <= 1,
           'Invalid clipping ratio.',
         ),
         assert(signalHoldMs > 0, 'signalHoldMs must be positive.'),
         assert(signalWindowMs > 0, 'signalWindowMs must be positive.'),
+        assert(
+          activityAboveFloorDb > 0,
+          'activityAboveFloorDb must be positive.',
+        ),
+        assert(noiseFloorWindowMs > 0, 'noiseFloorWindowMs must be positive.'),
         assert(vadThreshold > 0 && vadThreshold < 1, 'Invalid VAD threshold.'),
         assert(vadMinSpeechMs >= 0, 'VAD minimum speech must not be negative.'),
         assert(
@@ -59,11 +71,14 @@ final class AudioCaptureConfig {
         segmentEndPauseMs: _int(value, 'segmentEndPauseMs'),
         maxSegmentMs: _int(value, 'maxSegmentMs'),
         reviewSnippetPadMs: _int(value, 'reviewSnippetPadMs'),
+        maxReviewSnippetBytes: _int(value, 'maxReviewSnippetBytes'),
         quietDbfs: _double(value, 'quietDbfs'),
         noisyDbfs: _double(value, 'noisyDbfs'),
         clippingRatio: _double(value, 'clippingRatio'),
         signalHoldMs: _int(value, 'signalHoldMs'),
         signalWindowMs: _int(value, 'signalWindowMs'),
+        activityAboveFloorDb: _double(value, 'activityAboveFloorDb'),
+        noiseFloorWindowMs: _int(value, 'noiseFloorWindowMs'),
         vadThreshold: _double(value, 'vadThreshold'),
         vadMinSpeechMs: _int(value, 'vadMinSpeechMs'),
         vadMinSilenceMs: _int(value, 'vadMinSilenceMs'),
@@ -93,6 +108,9 @@ final class AudioCaptureConfig {
   /// Padding around requested review snippets.
   final int reviewSnippetPadMs;
 
+  /// Maximum memory retained for event-centred review snippets.
+  final int maxReviewSnippetBytes;
+
   /// Speech level threshold in dBFS.
   final double quietDbfs;
 
@@ -107,6 +125,14 @@ final class AudioCaptureConfig {
 
   /// Signal quality measurement window.
   final int signalWindowMs;
+
+  /// How far above the recent noise floor a window without VAD speech
+  /// counts as input activity (review AUD-14). [Г] candidate for 12.4.
+  final double activityAboveFloorDb;
+
+  /// How far back the noise floor (the quietest window) is looked for.
+  /// [Г] candidate for 12.4.
+  final int noiseFloorWindowMs;
 
   /// Silero speech probability threshold.
   final double vadThreshold;
@@ -138,11 +164,14 @@ final class AudioCaptureConfig {
         'segmentEndPauseMs': segmentEndPauseMs,
         'maxSegmentMs': maxSegmentMs,
         'reviewSnippetPadMs': reviewSnippetPadMs,
+        'maxReviewSnippetBytes': maxReviewSnippetBytes,
         'quietDbfs': quietDbfs,
         'noisyDbfs': noisyDbfs,
         'clippingRatio': clippingRatio,
         'signalHoldMs': signalHoldMs,
         'signalWindowMs': signalWindowMs,
+        'activityAboveFloorDb': activityAboveFloorDb,
+        'noiseFloorWindowMs': noiseFloorWindowMs,
         'vadThreshold': vadThreshold,
         'vadMinSpeechMs': vadMinSpeechMs,
         'vadMinSilenceMs': vadMinSilenceMs,

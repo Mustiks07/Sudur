@@ -1,0 +1,10 @@
+Merge made by the 'ort' strategy.
+ packages/asr_sherpa/README.md                      |   9 ++
+ packages/asr_sherpa/lib/asr_sherpa.dart            |   1 +
+ packages/asr_sherpa/lib/src/recognition_load.dart  | 163 +++++++++++++++++++++
+ packages/asr_sherpa/lib/src/recognizer_worker.dart |  40 ++++-
+ .../asr_sherpa/lib/src/sherpa_ctc_recognizer.dart  |  40 +++++
+ .../asr_sherpa/test/src/recognition_load_test.dart | 107 ++++++++++++++
+ 6 files changed, 359 insertions(+), 1 deletion(-)
+ create mode 100644 packages/asr_sherpa/lib/src/recognition_load.dart
+ create mode 100644 packages/asr_sherpa/test/src/recognition_load_test.dart

@@ -1,0 +1,25 @@
+00:00 +0: loading /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart
+00:00 +0: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/recognition_load_test.dart: QA8 / AUD-09: load on the real partial + final schedule a model passing the one-chunk test (RTF 0.1) fell behind with every due partial decoded
+00:00 +1: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: validates a complete model package and its hashes
+00:00 +2: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: validates a complete model package and its hashes
+00:00 +3: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: validates a complete model package and its hashes
+00:00 +4: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: validates a complete model package and its hashes
+00:00 +5: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: validates a complete model package and its hashes
+00:00 +6: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: rejects a package without model thresholds
+00:00 +7: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: rejects a package without evaluation metadata
+00:00 +8: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/model_package_test.dart: rejects an unordered normalizer replacement object
+00:00 +9: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/benchmark_audio_test.dart: builds ten seconds of deterministic non-silent noise
+00:00 +10: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/segment_audio_test.dart: keeps the full segment and bounded tail in memory
+00:00 +11: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: missing model package is returned as Result.error
+00:00 +12: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: isolate failure completes pending and future requests
+00:00 +13: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: loads an active directory through the content package interface
+00:01 +14: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: model loading leaves the root isolate responsive
+00:01 +15: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/wav_reader_test.dart: reads PCM16 stereo as mono without writing audio
+00:01 +15: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: loads and decodes in the worker isolate with a real model
+  Skip: Set SUDUR_ASR_MODEL_DIR to run.
+00:01 +15 ~1: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/wav_reader_test.dart: reads PCM16 stereo as mono without writing audio
+00:01 +16 ~1: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/download_models_test.dart: built Abdou package normalizes every fixture word like letters()
+00:01 +17 ~1: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/download_models_test.dart: built Abdou package normalizes every fixture word like letters()
+00:01 +18 ~1: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/download_models_test.dart: built Abdou package normalizes every fixture word like letters()
+00:01 +19 ~1: /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/download_models_test.dart: built Abdou package normalizes every fixture word like letters()
+00:02 +20 ~1: All tests passed!

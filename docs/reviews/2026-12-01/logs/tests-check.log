@@ -1,0 +1,29 @@
+00:00 +0: loading test/sweep_test.dart
+00:00 +0: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +1: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +2: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +3: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +4: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +5: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +6: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +7: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +8: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +9: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +10: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +11: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +12: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +13: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +14: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +15: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +16: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +17: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +18: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +19: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +20: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +21: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +22: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +23: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:00 +24: test/sweep_test.dart: skipping any word: omission confirmed there, nothing else
+00:01 +25: test/sweep_test.dart: replacing any word by an unrelated one: substitution confirmed
+00:03 +26: test/sweep_test.dart: a misread word corrected at once, anywhere: corrected, no mistake
+00:05 +27: All tests passed!
