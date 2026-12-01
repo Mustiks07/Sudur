@@ -201,7 +201,13 @@ void main() {
     });
 
     test('no mistakes at all: precision and recall have no data', () {
-      final n = count(annotation({1: c, 2: c}), events: const []);
+      // Both words heard and opened: zero refusals is a real observation
+      // (without any observation it has no data — AUD-05).
+      final n = count(
+        annotation({1: c, 2: c}),
+        revealed: {1, 2},
+        events: const [],
+      );
       expect(Metric.precision.valueIn(n), isNull);
       expect(Metric.omissionRecall.valueIn(n), isNull);
       expect(Metric.substitutionRecall.valueIn(n), isNull);
@@ -319,6 +325,76 @@ void main() {
       expect(Metric.omissionRecall.ratioIn(a + b), (1, 2));
       expect((a + b).hasCheck, isTrue);
       expect((a + count(annotation({1: c}))).hasCheck, isFalse);
+    });
+  });
+
+  group('QA6 / AUD-05, AUD-06', () {
+    test('a repeated alarm is counted apart, not as a false alarm', () {
+      final n = count(
+        annotation({1: c, 2: om, 3: c}),
+        revealed: {1, 3},
+        events: [
+          event(CheckKind.omission, CheckState.confirmed, [2], id: 'a'),
+          event(CheckKind.omission, CheckState.confirmed, [2], id: 'b'),
+        ],
+      );
+      expect(n.confirmed, 2);
+      expect(n.confirmedTrue, 1);
+      expect(n.duplicateConfirmed, 1);
+      expect(Metric.precision.ratioIn(n), (1, 2));
+      expect(Metric.omissionRecall.ratioIn(n), (1, 1));
+    });
+
+    test('one annotated insertion is found by one event only', () {
+      const span = AnnotatedSpan(startMs: 1000, endMs: 2000);
+      final n = count(
+        annotation({1: c, 2: c}, insertions: const [span]),
+        revealed: {1, 2},
+        events: [
+          event(
+            CheckKind.insertion,
+            CheckState.confirmed,
+            [1],
+            startMs: 1000,
+            endMs: 1500,
+          ),
+          event(
+            CheckKind.insertion,
+            CheckState.confirmed,
+            [1],
+            startMs: 1500,
+            endMs: 2000,
+          ),
+        ],
+      );
+      expect(n.confirmedTrue, 1);
+      expect(n.duplicateConfirmed, 1);
+    });
+
+    test('openings are a sequence: a word opened again is visible', () {
+      final n = Counts.of(
+        annotation({1: c, 2: c}),
+        RecordingOutcome(
+          revealed: {k(1), k(2)},
+          openings: [k(1), k(2), k(1)],
+          checkEvents: const [],
+        ),
+        normalNoise: const {'quiet'},
+        timeToleranceMs: 500,
+      );
+      expect(n.repeatedOpenings, 1);
+      expect(n.revealed, 2);
+    });
+
+    test('refusals have a value once something was observed', () {
+      final n = count(
+        annotation({1: c, 2: c, 3: om}),
+        revealed: {1},
+        events: const [],
+      );
+      expect(n.normalSpoken, 2);
+      expect(n.normalObserved, 1);
+      expect(Metric.refusalRate.valueIn(n), 0);
     });
   });
 }

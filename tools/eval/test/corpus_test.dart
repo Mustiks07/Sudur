@@ -312,17 +312,44 @@ void main() {
     expect(evaluate(withCheck: true, using: onlyPresent).mode, ReleaseMode.a);
   });
 
-  test('a recording without recognition results does not disable check', () {
+  // Review AUD-05: an empty or cut-off recognition file is a recording the
+  // pipeline did not process; it fails the run instead of counting as a
+  // recording without refusals (this replaced the test «a recording
+  // without recognition results does not disable check»).
+  test('QA6 / AUD-05: an empty recognition file fails the run', () {
     final a = ayahs(1, 12);
     save(reading('r1', 'p1', a, omit: {a[5].key}));
     final silent = reading('r2', 'p2', ayahs(13, 14));
     File(p.join(dir.path, 'r2.ann.json'))
         .writeAsStringSync(jsonEncode(silent.annotationJson()));
     File(p.join(dir.path, 'r2.$model.asr.jsonl')).writeAsStringSync('');
-    final report = evaluate(withCheck: true);
-    expect(report.recordings, 2);
-    expect(report.metrics[Metric.precision]!.value.value, 1.0);
-    expect(report.metrics[Metric.omissionRecall]!.value.value, 1.0);
+    expect(
+      loadCorpus(dir.path, model),
+      isA<Error<List<CorpusRecording>>>().having(
+        (e) => '${e.error}',
+        'error',
+        contains('r2: the pipeline did not process it'),
+      ),
+    );
+  });
+
+  test('QA6 / AUD-05: a segment cut off before its final fails the run', () {
+    final words = ayahs(1, 8);
+    save(reading('r1', 'p1', words));
+    final asr = File(p.join(dir.path, 'r1.$model.asr.jsonl'));
+    final lines = asr.readAsLinesSync();
+    final partial = jsonDecode(lines.last) as Map<String, Object?>;
+    partial['isFinal'] = false;
+    partial['segmentId'] = 999;
+    asr.writeAsStringSync('${[...lines, jsonEncode(partial)].join('\n')}\n');
+    expect(
+      loadCorpus(dir.path, model),
+      isA<Error<List<CorpusRecording>>>().having(
+        (e) => '${e.error}',
+        'error',
+        contains('segment 999 has no final result'),
+      ),
+    );
   });
 
   test('a group without any mistake has no precision: not mode А', () {

@@ -39,10 +39,18 @@ final class CorrectionWindow {
 @immutable
 final class RecordingOutcome {
   /// Creates an outcome.
-  const RecordingOutcome({required this.revealed, this.checkEvents});
+  RecordingOutcome({
+    required this.revealed,
+    this.checkEvents,
+    List<WordKey>? openings,
+  }) : openings = openings ?? List.unmodifiable(revealed);
 
   /// Words revealed because they were heard.
   final Set<WordKey> revealed;
+
+  /// Every opening in the order it happened (review AUD-06): a word opened
+  /// again shows up again, which [revealed] hides.
+  final List<WordKey> openings;
 
   /// All check events in order, or `null` if checking did not run (then
   /// check metrics have no data).
@@ -79,6 +87,10 @@ final class Counts {
     this.normalUnverified = 0,
     this.selfCorrected = 0,
     this.selfCorrectedFound = 0,
+    this.duplicateConfirmed = 0,
+    this.normalSpoken = 0,
+    this.normalObserved = 0,
+    this.repeatedOpenings = 0,
   });
 
   /// Sum of many counts; the sum of none has check data vacuously.
@@ -111,6 +123,20 @@ final class Counts {
         if (w.status == WordStatus.unclear) w.key,
     };
     final revealed = outcome.revealed.difference(unclear);
+    final normal = normalNoise.contains(annotation.noise);
+    // Words that were spoken aloud (all but omitted ones): something should
+    // have been observed about each of them (review AUD-05).
+    final spoken = [
+      for (final w in words.values)
+        if (w.status != WordStatus.omitted) w.key,
+    ];
+    final seenOpenings = <WordKey>{};
+    var repeatedOpenings = 0;
+    for (final key in outcome.openings) {
+      if (!unclear.contains(key) && !seenOpenings.add(key)) {
+        repeatedOpenings++;
+      }
+    }
 
     final counts = Counts(
       readCleanly: words.values.where((w) => w.readCleanly).length,
@@ -120,6 +146,9 @@ final class Counts {
       revealed: revealed.length,
       revealedNotRead:
           revealed.where((k) => !(words[k]?.wasRead ?? false)).length,
+      normalSpoken: normal ? spoken.length : 0,
+      normalObserved: normal ? spoken.where(revealed.contains).length : 0,
+      repeatedOpenings: repeatedOpenings,
     );
 
     final events = outcome.checkEvents;
@@ -143,42 +172,64 @@ final class Counts {
         )
         .toList();
 
-    bool overlaps(CheckEvent e, List<AnnotatedSpan> spans) => spans.any(
-          (s) =>
-              s.startMs <= e.audioEndMs + timeToleranceMs &&
-              e.audioStartMs <= s.endMs + timeToleranceMs,
-        );
+    bool overlaps(CheckEvent e, AnnotatedSpan s) =>
+        s.startMs <= e.audioEndMs + timeToleranceMs &&
+        e.audioStartMs <= s.endMs + timeToleranceMs;
 
-    bool isTrue(CheckEvent e) => switch (e.kind) {
-          CheckKind.omission || CheckKind.substitution => e.words.any(
-              (k) => switch (words[k]) {
-                null => false,
-                // Corrected outside the window: a new attempt, so the
-                // confirmed mistake stands (docs/tz 10.5).
-                final w when w.status == WordStatus.selfCorrected =>
-                  !within.contains(w),
-                final w => w.isMistake,
-              },
-            ),
-          CheckKind.insertion => overlaps(e, annotation.insertions),
-          CheckKind.jump => overlaps(e, annotation.jumps),
-          CheckKind.repetition || CheckKind.hesitation => false,
+    bool isTrueWord(WordKey k) => switch (words[k]) {
+          null => false,
+          // Corrected outside the window: a new attempt, so the confirmed
+          // mistake stands (docs/tz 10.5).
+          final w when w.status == WordStatus.selfCorrected =>
+            !within.contains(w),
+          final w => w.isMistake,
         };
 
+    // One-to-one matching (review AUD-06): every annotated mistake — a word
+    // occurrence or an insertion/jump span — is found by at most one
+    // confirmed event, the first in order. A later event at the same
+    // mistake is a repeated alarm: neither a true positive nor a new
+    // mistake, counted apart.
+    final usedWords = <WordKey>{};
+    final usedSpans = <AnnotatedSpan>{};
+    var confirmedTrue = 0;
+    var duplicateConfirmed = 0;
     // КЧ-04 counts a mistake as found only by an event of the same kind.
-    Set<WordKey> flaggedAs(CheckKind kind) => {
-          for (final e in confirmed)
-            if (e.kind == kind) ...e.words,
-        };
-    final flaggedOmission = flaggedAs(CheckKind.omission);
-    final flaggedSubstitution = flaggedAs(CheckKind.substitution);
+    final flaggedOmission = <WordKey>{};
+    final flaggedSubstitution = <WordKey>{};
+    for (final e in confirmed) {
+      switch (e.kind) {
+        case CheckKind.omission || CheckKind.substitution:
+          final hits = e.words.where(isTrueWord).toList();
+          final fresh = hits.where(usedWords.add).toList();
+          if (fresh.isNotEmpty) {
+            confirmedTrue++;
+          } else if (hits.isNotEmpty) {
+            duplicateConfirmed++;
+          }
+          (e.kind == CheckKind.omission ? flaggedOmission : flaggedSubstitution)
+              .addAll(e.words);
+        case CheckKind.insertion || CheckKind.jump:
+          final spans = e.kind == CheckKind.insertion
+              ? annotation.insertions
+              : annotation.jumps;
+          final hits = spans.where((s) => overlaps(e, s)).toList();
+          if (hits.where(usedSpans.add).isNotEmpty) {
+            confirmedTrue++;
+          } else if (hits.isNotEmpty) {
+            duplicateConfirmed++;
+          }
+        case CheckKind.repetition || CheckKind.hesitation:
+          break;
+      }
+    }
     Set<WordKey> inState(CheckState state) => {
           for (final e in judged)
             if (e.state == state) ...e.words,
         };
     final unverified = inState(CheckState.unverified);
     final corrected = inState(CheckState.corrected);
-    final normal = normalNoise.contains(annotation.noise);
+    final decided = {for (final e in judged) ...e.words};
 
     List<AnnotatedWord> withStatus(WordStatus s) =>
         words.values.where((w) => w.status == s).toList();
@@ -196,7 +247,15 @@ final class Counts {
       revealedNotRead: counts.revealedNotRead,
       hasCheck: true,
       confirmed: confirmed.length,
-      confirmedTrue: confirmed.where(isTrue).length,
+      confirmedTrue: confirmedTrue,
+      duplicateConfirmed: duplicateConfirmed,
+      normalSpoken: counts.normalSpoken,
+      normalObserved: normal
+          ? spoken
+              .where((k) => revealed.contains(k) || decided.contains(k))
+              .length
+          : 0,
+      repeatedOpenings: counts.repeatedOpenings,
       omitted: omitted.length,
       omittedFound:
           omitted.where((w) => flaggedOmission.contains(w.key)).length,
@@ -258,6 +317,24 @@ final class Counts {
   /// Of [selfCorrected], those in a `corrected` event (docs/tz КЧ-07).
   final int selfCorrectedFound;
 
+  /// Of [confirmed], repeated alarms at a mistake another event already
+  /// found (review AUD-06); they are not counted as true.
+  final int duplicateConfirmed;
+
+  /// Words spoken aloud (not omitted) in recordings of normal quality.
+  final int normalSpoken;
+
+  /// Of [normalSpoken], those with any observation: revealed, or in a
+  /// check decision. The rest the pipeline never saw (review AUD-05).
+  final int normalObserved;
+
+  /// Openings of a word that was already open (review AUD-06).
+  final int repeatedOpenings;
+
+  /// Whether nothing at all was observed about spoken words: then «no
+  /// refusals» would be a lie, the refusal rate has no data (AUD-05).
+  bool get nothingObserved => normalSpoken > 0 && normalObserved == 0;
+
   /// False alarms: confirmed mistakes that are not true mistakes.
   int get falseAlarms => confirmed - confirmedTrue;
 
@@ -278,5 +355,9 @@ final class Counts {
         normalUnverified: normalUnverified + o.normalUnverified,
         selfCorrected: selfCorrected + o.selfCorrected,
         selfCorrectedFound: selfCorrectedFound + o.selfCorrectedFound,
+        duplicateConfirmed: duplicateConfirmed + o.duplicateConfirmed,
+        normalSpoken: normalSpoken + o.normalSpoken,
+        normalObserved: normalObserved + o.normalObserved,
+        repeatedOpenings: repeatedOpenings + o.repeatedOpenings,
       );
 }

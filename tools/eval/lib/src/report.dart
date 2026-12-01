@@ -46,8 +46,14 @@ final class Report {
     required this.groupRecordings,
     required this.mode,
     required this.thresholds,
+    this.coverage = const Counts(hasCheck: true),
     this.baseline,
   });
+
+  /// Pooled counts of what the pipeline observed (review AUD-05, AUD-06):
+  /// technical coverage, repeated alarms and repeated openings, kept apart
+  /// from КЧ-06 and КЧ-03.
+  final Counts coverage;
 
   /// Thresholds the metrics were compared with.
   final Map<Metric, Threshold> thresholds;
@@ -141,6 +147,12 @@ final class Report {
               if (changes[m] case final c?) 'change': c,
             },
         },
+        'coverage': {
+          'spokenWords': coverage.normalSpoken,
+          'observedWords': coverage.normalObserved,
+          'duplicateConfirmed': coverage.duplicateConfirmed,
+          'repeatedOpenings': coverage.repeatedOpenings,
+        },
         'missingGroups': missingGroups,
         'groups': {
           for (final MapEntry(:key, value: byValue) in groups.entries)
@@ -173,6 +185,15 @@ final class Report {
       ..writeln(
         '**Итог: ${passed ? 'прошло' : 'не прошло'}.** '
         'Режим выпуска: **${mode.letter}** — ${mode.meaning}.',
+      )
+      ..writeln()
+      ..writeln(
+        'Техническое покрытие: есть наблюдение о '
+        '${coverage.normalObserved} из ${coverage.normalSpoken} '
+        'произнесённых слов (записи обычного качества). '
+        'Повторные тревоги на уже найденной ошибке: '
+        '${coverage.duplicateConfirmed}. '
+        'Повторные открытия слова: ${coverage.repeatedOpenings}.',
       )
       ..writeln()
       ..writeln('| ID | Показатель | Значение | Интервал | Порог | Итог |'
@@ -360,6 +381,7 @@ Report buildReport({
     groupStatuses: groupStatuses,
     groupRecordings: groupRecordings,
     thresholds: config.thresholds,
+    coverage: total,
     mode: releaseMode(
       {for (final e in metrics.entries) e.key: e.value.status},
       groupStatuses.values.expand((s) => s.values),
