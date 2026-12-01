@@ -51,6 +51,27 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
     ),
     GoRoute(
       path: '/read',
+      // Release mode Г (13.2, review N48.1): review goes straight to
+      // self-check before any text is shown — from «Сегодня», «Повторить
+      // сейчас» and exercises alike. Reading with visible support stays
+      // for an explicit choice (`mode=supported`) and gives no rating.
+      redirect: (context, state) async {
+        final query = state.uri.queryParameters;
+        if (query['mode'] == ReadMode.supported.name) return null;
+        final voice = await context
+            .read<AppUserRepository>()
+            .reviewsWithVoice();
+        return switch (voice) {
+          Ok(value: false) => Uri(
+            path: '/self',
+            queryParameters: {
+              for (final key in const ['from', 'to', 'step'])
+                if (query[key] case final String value) key: value,
+            },
+          ).toString(),
+          _ => null,
+        };
+      },
       builder: (context, state) {
         final query = state.uri.queryParameters;
         final from = _wordKey(query['from']);

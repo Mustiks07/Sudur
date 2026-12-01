@@ -122,6 +122,12 @@ final class FakeAppUserRepository implements AppUserRepository {
   /// Times the interrupted reading was asked to be recovered.
   int recoveries = 0;
 
+  /// Whether review is read with voice (not release mode Г).
+  bool voiceReview = true;
+
+  @override
+  Future<Result<bool>> reviewsWithVoice() async => Result.ok(voiceReview);
+
   @override
   Future<Result<bool>> recoverInterruptedReading() async {
     recoveries++;

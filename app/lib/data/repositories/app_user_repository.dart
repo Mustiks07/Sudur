@@ -120,6 +120,10 @@ abstract interface class AppUserRepository {
   /// as the partial reading it was (ЭЧ-07); `true` when there was one.
   Future<Result<bool>> recoverInterruptedReading();
 
+  /// Whether review is read with voice: not in release mode Г, where it
+  /// goes straight to self-check (13.2, review N48.1).
+  Future<Result<bool>> reviewsWithVoice();
+
   /// Marks [stepId] finished; when every step is finished the day is done.
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId);
 
@@ -1417,6 +1421,14 @@ final class StorageAppUserRepository implements AppUserRepository {
         await _syncReminders(storage);
         return times;
       });
+
+  @override
+  Future<Result<bool>> reviewsWithVoice() => _guard(
+    () async => (await installedReleaseGate(
+      _modelInstaller,
+      experimental: _experimentalCheck,
+    )).reviewsWithVoice,
+  );
 
   @override
   Future<Result<bool>> remindersFailing() => _guard(() async {
