@@ -1,0 +1,16 @@
+Merge made by the 'ort' strategy.
+ .../data/services/prototype_measurement_log.dart   | 31 +++++++-
+ app/lib/l10n/app_en.arb                            | 16 +++-
+ app/lib/l10n/app_kk.arb                            | 15 +++-
+ app/lib/l10n/app_localizations.dart                | 78 ++++++++++++++++++++
+ app/lib/l10n/app_localizations_en.dart             | 41 +++++++++++
+ app/lib/l10n/app_localizations_kk.dart             | 41 +++++++++++
+ app/lib/l10n/app_localizations_ru.dart             | 41 +++++++++++
+ app/lib/l10n/app_localizations_uz.dart             | 41 +++++++++++
+ app/lib/l10n/app_ru.arb                            | 15 +++-
+ app/lib/l10n/app_uz.arb                            | 15 +++-
+ .../ui/reading/view_models/reading_view_model.dart | 79 +++++++++++++++++++-
+ app/lib/ui/reading/views/reading_screen.dart       | 85 ++++++++++++++++++++++
+ .../view_models/reading_view_model_test.dart       | 71 ++++++++++++++++++
+ app/test/ui/reading/views/reading_screen_test.dart | 56 ++++++++++++++
+ 14 files changed, 618 insertions(+), 7 deletions(-)

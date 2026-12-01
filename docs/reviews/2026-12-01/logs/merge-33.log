@@ -1,0 +1,59 @@
+Auto-merging app/lib/data/services/prototype_asset_installer.dart
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Merge made by the 'ort' strategy.
+ app/README.md                                      |  12 +
+ app/lib/config/dependencies.dart                   |   6 +
+ app/lib/config/e01_config.dart                     |   5 +
+ app/lib/config/prototype_real_session.dart         |   8 +-
+ app/lib/data/models/reading_models.dart            | 264 ++++++++
+ app/lib/data/models/user_models.dart               |   5 +
+ app/lib/data/repositories/app_user_repository.dart | 427 ++++++++++++
+ .../data/repositories/prototype_repository.dart    |   1 +
+ app/lib/data/repositories/reading_repository.dart  | 196 ++++++
+ app/lib/data/services/app_planner_service.dart     |  15 +
+ app/lib/data/services/device_service.dart          |  25 +
+ .../data/services/prototype_asset_installer.dart   |  71 ++
+ app/lib/data/services/prototype_session.dart       |   5 +
+ app/lib/l10n/app_en.arb                            |  44 +-
+ app/lib/l10n/app_kk.arb                            |  31 +-
+ app/lib/l10n/app_localizations.dart                | 174 +++++
+ app/lib/l10n/app_localizations_en.dart             |  89 +++
+ app/lib/l10n/app_localizations_kk.dart             |  89 +++
+ app/lib/l10n/app_localizations_ru.dart             |  93 +++
+ app/lib/l10n/app_localizations_uz.dart             |  89 +++
+ app/lib/l10n/app_ru.arb                            |  31 +-
+ app/lib/l10n/app_uz.arb                            |  31 +-
+ app/lib/routing/app_router.dart                    |  44 +-
+ app/lib/ui/read/view_models/read_view_model.dart   | 729 +++++++++++++++++++++
+ app/lib/ui/read/views/read_screen.dart             | 647 ++++++++++++++++++
+ app/lib/ui/start/view_models/start_view_model.dart |   4 +
+ app/pubspec.yaml                                   |   2 +
+ .../repositories/app_user_repository_test.dart     | 386 +++++++++++
+ .../data/repositories/reading_repository_test.dart |  53 ++
+ .../test_helpers/fake_app_user_repository.dart     |  34 +
+ app/test/ui/read/read_test_helpers.dart            | 141 ++++
+ .../view_models/audio_audit_regression_test.dart   |  57 ++
+ .../ui/read/view_models/read_view_model_test.dart  | 353 ++++++++++
+ app/test/ui/read/views/read_screen_test.dart       | 120 ++++
+ app/test/ui/reading/test_helpers.dart              |   4 +
+ app/test/ui/today/views/today_screen_test.dart     |   2 +-
+ pubspec.lock                                       |  72 ++
+ 37 files changed, 4349 insertions(+), 10 deletions(-)
+ create mode 100644 app/lib/data/models/reading_models.dart
+ create mode 100644 app/lib/data/repositories/reading_repository.dart
+ create mode 100644 app/lib/data/services/device_service.dart
+ create mode 100644 app/lib/ui/read/view_models/read_view_model.dart
+ create mode 100644 app/lib/ui/read/views/read_screen.dart
+ create mode 100644 app/test/data/repositories/reading_repository_test.dart
+ create mode 100644 app/test/ui/read/read_test_helpers.dart
+ create mode 100644 app/test/ui/read/view_models/audio_audit_regression_test.dart
+ create mode 100644 app/test/ui/read/view_models/read_view_model_test.dart
+ create mode 100644 app/test/ui/read/views/read_screen_test.dart
