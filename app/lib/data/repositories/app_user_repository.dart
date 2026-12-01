@@ -680,90 +680,86 @@ final class StorageAppUserRepository implements AppUserRepository {
       ?.id;
 
   @override
-  Future<Result<void>> disputeCheck(String eventId, {String? unitId}) => _guard(
-    () async {
-      final canon = await _canon.load();
-      final storage = await _storageService.storage;
-      final profile = await _requiredProfile(storage);
-      final now = _nowMs;
-      final done = await storage.transaction(() async {
-        final event = _unwrap(await storage.checkEvents.get(eventId));
-        if (event == null) throw StateError('No check event $eventId.');
-        _unwrap(
-          await storage.checkEvents.put((
-            id: event.id,
-            sessionId: event.sessionId,
-            kind: event.kind,
-            state: CheckState.disputed,
-            wordIndexes: event.wordIndexes,
-            expectedText: event.expectedText,
-            heardText: event.heardText,
-            jumpFromWordIndex: event.jumpFromWordIndex,
-            jumpToWordIndex: event.jumpToWordIndex,
-            audioStartMs: event.audioStartMs,
-            audioEndMs: event.audioEndMs,
-            versions: event.versions,
-            createdAt: event.createdAt,
-            updatedAt: now,
-          )),
+  Future<Result<void>> disputeCheck(
+    String eventId, {
+    String? unitId,
+  }) => _guard(() async {
+    final canon = await _canon.load();
+    final storage = await _storageService.storage;
+    final profile = await _requiredProfile(storage);
+    final now = _nowMs;
+    final done = await storage.transaction(() async {
+      final event = _unwrap(await storage.checkEvents.get(eventId));
+      if (event == null) throw StateError('No check event $eventId.');
+      _unwrap(
+        await storage.checkEvents.put((
+          id: event.id,
+          sessionId: event.sessionId,
+          kind: event.kind,
+          state: CheckState.disputed,
+          wordIndexes: event.wordIndexes,
+          expectedText: event.expectedText,
+          heardText: event.heardText,
+          jumpFromWordIndex: event.jumpFromWordIndex,
+          jumpToWordIndex: event.jumpToWordIndex,
+          audioStartMs: event.audioStartMs,
+          audioEndMs: event.audioEndMs,
+          versions: event.versions,
+          createdAt: event.createdAt,
+          updatedAt: now,
+        )),
+      );
+      // Every unit whose attempt counted this event: the attempt is
+      // judged again without it and the unit's card is rebuilt from
+      // its corrected history (review F34.4, docs/tz 3.4, РБ-03).
+      final sessionEvents = {
+        for (final e in _unwrap(
+          await storage.checkEvents.listForSession(event.sessionId),
+        ))
+          e.id: e,
+      };
+      for (final unit in _unwrap(
+        await storage.units.listForProfile(profile.id),
+      )) {
+        final attempts = _unwrap(await storage.attempts.listForUnit(unit.id));
+        final hit = attempts.any(
+          (a) => a.errorEventIds.value.contains(eventId),
         );
-        // Every unit whose attempt counted this event: the attempt is
-        // judged again without it and the unit's card is rebuilt from
-        // its corrected history (review F34.4, docs/tz 3.4, РБ-03).
-        final sessionEvents = {
-          for (final e in _unwrap(
-            await storage.checkEvents.listForSession(event.sessionId),
-          ))
-            e.id: e,
-        };
-        for (final unit in _unwrap(
-          await storage.units.listForProfile(profile.id),
-        )) {
-          final attempts = _unwrap(await storage.attempts.listForUnit(unit.id));
-          final hit = attempts.any(
-            (a) => a.errorEventIds.value.contains(eventId),
-          );
-          if (!hit) continue;
-          final corrected = [
-            for (final a in attempts)
-              if (a.errorEventIds.value.contains(eventId))
-                _withoutDisputed(a, sessionEvents)
-              else
-                a,
-          ];
-          await _rebuildUnit(storage, canon, unit, corrected, now);
-        }
-        // A hard spot made by this mistake alone goes with it (review
-        // N36.1); one with another confirmed mistake in it stays.
-        await _reviewHardSpots(
-          storage,
-          profile.id,
-          event.wordIndexes.value,
-          now,
-        );
-        if (unitId == null) return;
-        final state = _unwrap(await storage.units.getState(unitId));
-        if (state == null) return;
-        // «Нужна повторная проверка»: the unit is due now.
-        _unwrap(
-          await storage.units.putState((
-            unitId: state.unitId,
-            queue: state.queue == UnitQueue.closed
-                ? UnitQueue.learning
-                : state.queue,
-            memoryState: state.memoryState,
-            fsrsCard: state.fsrsCard,
-            dueAt: now,
-            recentSince: state.recentSince,
-            lastAttemptAt: state.lastAttemptAt,
-            lastMethod: state.lastMethod,
-            updatedAt: now,
-          )),
-        );
-      });
-      _unwrap(done);
-    },
-  );
+        if (!hit) continue;
+        final corrected = [
+          for (final a in attempts)
+            if (a.errorEventIds.value.contains(eventId))
+              _withoutDisputed(a, sessionEvents)
+            else
+              a,
+        ];
+        await _rebuildUnit(storage, canon, unit, corrected, now);
+      }
+      // A hard spot made by this mistake alone goes with it (review
+      // N36.1); one with another confirmed mistake in it stays.
+      await _reviewHardSpots(storage, profile.id, event.wordIndexes.value, now);
+      if (unitId == null) return;
+      final state = _unwrap(await storage.units.getState(unitId));
+      if (state == null) return;
+      // «Нужна повторная проверка»: the unit is due now.
+      _unwrap(
+        await storage.units.putState((
+          unitId: state.unitId,
+          queue: state.queue == UnitQueue.closed
+              ? UnitQueue.learning
+              : state.queue,
+          memoryState: state.memoryState,
+          fsrsCard: state.fsrsCard,
+          dueAt: now,
+          recentSince: state.recentSince,
+          lastAttemptAt: state.lastAttemptAt,
+          lastMethod: state.lastMethod,
+          updatedAt: now,
+        )),
+      );
+    });
+    _unwrap(done);
+  });
 
   /// [attempt] judged again with its disputed events left out: another
   /// confirmed mistake keeps it «with errors»; without one it is
