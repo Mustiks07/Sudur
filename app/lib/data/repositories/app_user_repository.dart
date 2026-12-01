@@ -75,6 +75,14 @@ abstract interface class AppUserRepository {
   /// as the partial reading it was (ЭЧ-07); `true` when there was one.
   Future<Result<bool>> recoverInterruptedReading();
 
+  /// Where a reading of [from]–[to] stopped midway (with «Назад» or when
+  /// the app was closed): the first word not read yet, or `null` (ЭЧ-07,
+  /// review F33.6).
+  Future<Result<WordKey?>> resumePoint({
+    required WordKey from,
+    required WordKey to,
+  });
+
   /// Marks [stepId] finished; when every step is finished the day is done.
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId);
 
@@ -137,6 +145,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
   static const _readingCheckpointKey = 'readingCheckpoint';
+  static const _readingResumeKey = 'readingResume';
   static const _languageKey = 'appLanguage';
   static const _selectedSurahsKey = 'selectedSurahs';
   static const _startPointKey = 'startPoint';
@@ -496,6 +505,13 @@ final class StorageAppUserRepository implements AppUserRepository {
           ? null
           : result.checks.first.versions;
       final written = await storage.transaction<RecordedReading>(() async {
+        // The step is finished in the same transaction as its reading, in
+        // the plan of the day the reading started on (review N33.4: across
+        // midnight too).
+        final stepId = result.stepId;
+        if (result.completesStep && stepId != null) {
+          await _finishStepOf(storage, stepId, result.startedAt);
+        }
         // The same result delivered again (a retry after a failure between
         // the commit and the next screen) is the same reading: it is not
         // counted twice (review F33.3).
@@ -640,7 +656,9 @@ final class StorageAppUserRepository implements AppUserRepository {
           unitId: await _soleUnitOf(storage, profile.id, fromIndex, toIndex),
         );
       });
-      return _unwrap<RecordedReading>(written);
+      final recorded = _unwrap<RecordedReading>(written);
+      await _keepResumePoint(storage, result);
+      return recorded;
     },
   );
 
@@ -771,6 +789,25 @@ final class StorageAppUserRepository implements AppUserRepository {
     );
   }
 
+  AttemptData _withRating(AttemptData attempt, AttemptRating rating) => (
+    id: attempt.id,
+    unitId: attempt.unitId,
+    sessionId: attempt.sessionId,
+    mode: attempt.mode,
+    outcome: attempt.outcome,
+    hints: attempt.hints,
+    errorEventIds: attempt.errorEventIds,
+    rating: rating,
+    method: attempt.method,
+    durationMs: attempt.durationMs,
+    words: attempt.words,
+    modelId: attempt.modelId,
+    modelVersion: attempt.modelVersion,
+    rulesVersion: attempt.rulesVersion,
+    textVersion: attempt.textVersion,
+    createdAt: attempt.createdAt,
+  );
+
   /// Rebuilds [unit] from the start through its attempts in order, so a
   /// rating taken away leaves no trace in the card, the queue or the due
   /// date; ratings of the other attempts are judged again the same way.
@@ -818,14 +855,26 @@ final class StorageAppUserRepository implements AppUserRepository {
         duration: Duration(milliseconds: a.durationMs),
         wordCount: a.words == 0 ? 1 : a.words,
       );
+      // Only what was rated is replayed (review N34.2): an attempt without
+      // a rating — a partial reading, a disputed one, reading with support
+      // — never moved the card and does not move it now.
       plan =
-          a.outcome == AttemptOutcome.disputed ||
+          a.rating == null ||
+              a.outcome == AttemptOutcome.disputed ||
               a.mode == StoredReadingMode.supported
           ? plan
           : _planner.applyReading(plan, attempt);
-      // The disputed attempt is stored without its rating.
+      // The disputed attempt is stored without its rating; a rated one
+      // keeps the rating the replay gave it, so the stored history matches
+      // the card (review N34.2).
       if (a.outcome == AttemptOutcome.disputed) {
         _unwrap(await storage.attempts.replace(a));
+      } else if (a.rating != null) {
+        final rating = plan.history.last.assessment.rating;
+        final replayed = rating == null ? null : _storedRating(rating);
+        if (replayed != null && replayed != a.rating) {
+          _unwrap(await storage.attempts.replace(_withRating(a, replayed)));
+        }
       }
     }
     _unwrap(
@@ -841,6 +890,72 @@ final class StorageAppUserRepository implements AppUserRepository {
         updatedAt: nowMs,
       )),
     );
+  }
+
+  /// After a reading: where to continue it (ЭЧ-07, review F33.6). A reading
+  /// that stopped midway keeps the first word after the last one read; a
+  /// reading to the end of its passage forgets the place. A continued
+  /// reading (it starts at the kept word) keeps the passage's own start.
+  Future<void> _keepResumePoint(
+    StorageService storage,
+    ReadingResult result,
+  ) async {
+    final kept = _unwrap(await storage.settings.get(_readingResumeKey))
+        ?.value
+        .value;
+    final continued = switch (kept) {
+      {'to': final String to, 'at': final String at}
+          when to == '${result.to}' && at == '${result.from}' =>
+        kept,
+      _ => null,
+    };
+    final passageFrom = switch (continued) {
+      {'from': final String from} => from,
+      _ => '${result.from}',
+    };
+    final lastRead = result.words.lastIndexWhere(
+      (w) => w.outcome != SessionWordOutcome.notRead,
+    );
+    if (lastRead < 0) return; // Nothing read: the place stays as it was.
+    if (lastRead == result.words.length - 1) {
+      // Read to the end: nothing to continue.
+      if (continued != null || passageFrom == '${result.from}') {
+        await _putSetting(storage, _readingResumeKey, null);
+      }
+      return;
+    }
+    await _putSetting(storage, _readingResumeKey, {
+      'from': passageFrom,
+      'to': '${result.to}',
+      'at': '${result.words[lastRead + 1].wordKey}',
+    });
+  }
+
+  @override
+  Future<Result<WordKey?>> resumePoint({
+    required WordKey from,
+    required WordKey to,
+  }) => _guard(() async {
+    final storage = await _storageService.storage;
+    final kept = _unwrap(await storage.settings.get(_readingResumeKey))
+        ?.value
+        .value;
+    return switch (kept) {
+      {'from': final String f, 'to': final String t, 'at': final String at}
+          when f == '$from' && t == '$to' =>
+        _parseKeyOrNull(at),
+      _ => null,
+    };
+  });
+
+  /// A kept key that does not parse (an older or damaged value) is no place
+  /// to continue from.
+  WordKey? _parseKeyOrNull(String value) {
+    try {
+      return WordKey.parse(value);
+    } on FormatException {
+      return null;
+    }
   }
 
   @override
@@ -1327,26 +1442,51 @@ final class StorageAppUserRepository implements AppUserRepository {
   @override
   Future<Result<TodayDashboardData>> finishTodayStep(String stepId) =>
       _changeToday((plan) {
-        final inSteps = plan.steps.any((step) => step.id == stepId);
-        final inExtra = plan.extraReview.any((step) => step.id == stepId);
-        if (!inSteps && !inExtra) {
+        final done = _withStepDone(plan, stepId);
+        if (done == null) {
           throw const FormatException('The finished step is not in today.');
         }
-        List<TodayStepData> mark(List<TodayStepData> steps) => [
-          for (final step in steps)
-            if (step.id == stepId) step.withDone(done: true) else step,
-        ];
-        final steps = mark(plan.steps);
-        final allDone = steps.every((step) => step.done);
-        return _copyPlan(
-          plan,
-          steps: steps,
-          extraReview: mark(plan.extraReview),
-          condition: allDone ? TodayCondition.completed : plan.condition,
-          inProgress: !allDone,
-          currentStepId: null,
-        );
+        return done;
       });
+
+  /// [plan] with [stepId] finished, or `null` when the step is not in it.
+  TodayDashboardData? _withStepDone(TodayDashboardData plan, String stepId) {
+    final inSteps = plan.steps.any((step) => step.id == stepId);
+    final inExtra = plan.extraReview.any((step) => step.id == stepId);
+    if (!inSteps && !inExtra) return null;
+    List<TodayStepData> mark(List<TodayStepData> steps) => [
+      for (final step in steps)
+        if (step.id == stepId) step.withDone(done: true) else step,
+    ];
+    final steps = mark(plan.steps);
+    final allDone = steps.every((step) => step.done);
+    return _copyPlan(
+      plan,
+      steps: steps,
+      extraReview: mark(plan.extraReview),
+      condition: allDone ? TodayCondition.completed : plan.condition,
+      inProgress: !allDone,
+      currentStepId: null,
+    );
+  }
+
+  /// Finishes [stepId] in the plan of the day [startedAt] falls on, or of
+  /// today; a step in neither (an old plan) is left alone.
+  Future<void> _finishStepOf(
+    StorageService storage,
+    String stepId,
+    DateTime startedAt,
+  ) async {
+    for (final date in {_localDate(startedAt), _localDate(_clock.now())}) {
+      final saved = _unwrap(await storage.dailyPlans.get(date));
+      if (saved == null) continue;
+      final done = _withStepDone(_decodeToday(saved.items.toJson()), stepId);
+      if (done == null) continue;
+      // The plan keeps its own day, not the day of this write.
+      await _saveToday(storage, _copyPlan(done, date: date));
+      return;
+    }
+  }
 
   @override
   Future<Result<TodayDashboardData>> skipTodayStep(String stepId) =>
@@ -1368,6 +1508,7 @@ final class StorageAppUserRepository implements AppUserRepository {
 
   TodayDashboardData _copyPlan(
     TodayDashboardData plan, {
+    String? date,
     int? approximateMinutes,
     List<TodayStepData>? steps,
     List<TodayStepData>? extraReview,
@@ -1375,7 +1516,7 @@ final class StorageAppUserRepository implements AppUserRepository {
     bool? inProgress,
     Object? currentStepId = _keep,
   }) => TodayDashboardData(
-    date: plan.date,
+    date: date ?? plan.date,
     approximateMinutes: approximateMinutes ?? plan.approximateMinutes,
     steps: steps ?? plan.steps,
     extraReview: extraReview ?? plan.extraReview,
@@ -1863,9 +2004,13 @@ final class StorageAppUserRepository implements AppUserRepository {
     final bytes = await _files.pickUserData();
     if (bytes == null) return false;
     final storage = await _storageService.storage;
+    // An archive of an older version may carry recognized text: storage
+    // drops it before writing (review N33.5); rows of this database written
+    // by an older version are cleared too.
     _unwrap(await storage.importData(bytes));
-    // An archive of an older version may carry recognized text.
     await _clearHeardTextOnce(storage, force: true);
+    // The picked copy and an older private export may hold it as well.
+    await _files.deleteInternalCopies();
     _changes?.replaced();
     return true;
   });

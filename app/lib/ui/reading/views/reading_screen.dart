@@ -282,12 +282,16 @@ final class _ReadyBody extends StatelessWidget {
                       'sans-serif',
                   controller: controller,
                   wordStates: viewModel.wordStates,
-                  semanticsLabelBuilder: (ayah) =>
-                      localizations.mushafAyahSemantics(
-                        ayah.surah,
-                        ayah.ayah,
-                        ayah.canonicalText,
-                      ),
+                  semanticsLabelBuilder: (ayah) => ayah.textHidden
+                      ? localizations.mushafAyahHiddenSemantics(
+                          ayah.surah,
+                          ayah.ayah,
+                        )
+                      : localizations.mushafAyahSemantics(
+                          ayah.surah,
+                          ayah.ayah,
+                          ayah.canonicalText,
+                        ),
                 ),
               );
             },

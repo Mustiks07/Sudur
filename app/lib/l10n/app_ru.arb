@@ -215,5 +215,21 @@
   "checkCorrected": "исправлено",
   "checkUnverified": "не удалось проверить",
   "checkDisputed": "оспорено",
-  "prototypeCheckTexts": "ожидалось: {expected} · услышано: {heard}"
+  "prototypeCheckTexts": "ожидалось: {expected} · услышано: {heard}",
+  "mushafAyahHiddenSemantics": "Сура {surah}, аят {ayah}. Текст скрыт",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "readContinueFromStop": "Продолжить с места остановки",
+  "@readContinueFromStop": {
+    "description": "Reading screen before the start: continue a reading of this passage that stopped midway (ЭЧ-07)."
+  }
 }

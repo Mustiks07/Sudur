@@ -705,4 +705,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return '[Нужен перевод] $expected $heard';
   }
+
+  @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return '[Нужен перевод] $surah $ayah';
+  }
+
+  @override
+  String get readContinueFromStop => '[Нужен перевод]';
 }

@@ -165,6 +165,12 @@ final class FakeDevice implements DeviceService {
   @override
   Future<void> stopPlaying() async {}
 
+  /// Times the player was dropped.
+  int releases = 0;
+
+  @override
+  Future<void> releasePlayback() async => releases++;
+
   @override
   Future<void> shareText(String text) async => shared.add(text);
 }
