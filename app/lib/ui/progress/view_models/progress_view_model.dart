@@ -77,6 +77,11 @@ final class RemindersViewModel extends ChangeNotifier {
   /// Whether another time can be added (at most `maxRemindersPerDay`).
   bool get canAdd => _times.length < _config.maxRemindersPerDay;
 
+  /// How many days ahead reminders are scheduled (`reminderDaysAhead`): they
+  /// are renewed when the app is opened, so the screen says so instead of
+  /// promising them for ever (review N39.1).
+  int get daysAhead => _config.reminderDaysAhead;
+
   /// Whether the phone refused to show reminders.
   bool get blocked => _blocked;
   var _blocked = false;

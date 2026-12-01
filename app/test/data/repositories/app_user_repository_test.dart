@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lessons/lessons.dart' as lessons;
 import 'package:planner/planner.dart';
 import 'package:storage/storage.dart';
 import 'package:sudur/config/e01_config.dart';
@@ -11,6 +12,7 @@ import 'package:sudur/data/models/canon_index.dart';
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
+import 'package:sudur/data/repositories/course_repository.dart';
 import 'package:sudur/data/repositories/plan_state_codec.dart';
 import 'package:sudur/data/services/app_file_service.dart';
 import 'package:sudur/data/services/app_planner_service.dart';
@@ -976,6 +978,36 @@ void main() {
       final state = _value(await storage.units.getState(spot.id));
       expect(state?.queue, isNot(UnitQueue.closed));
     }
+  });
+
+  test('DEC01 R38 demo lessons must not feed real skill planning', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final course = LocalCourseRepository(
+      installer: PrototypeAssetInstaller(const _FakePlatform()),
+      storage: AppStorageService.fromStorage(storage),
+      clock: clock,
+      createId: () =>
+          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
+    );
+    _value(
+      await course.record(
+        [
+          lessons.SkillsLearned(
+            lessonId: 'test-stage1-01',
+            skills: const ['test-skill'],
+            at: clock.now(),
+          ),
+        ],
+        const lessons.LessonProgress(
+          lessonId: 'test-stage1-01',
+          state: lessons.LessonState.passed,
+          stepIndex: 5,
+          quizPercent: 100,
+          contentVersion: '1.0.0-test',
+        ),
+      ),
+    );
+    expect((await units()).where((u) => u.skillId == 'test-skill'), isEmpty);
   });
 
   test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {

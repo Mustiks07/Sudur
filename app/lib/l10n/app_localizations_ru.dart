@@ -944,4 +944,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get readContinueFromStop => 'Продолжить с места остановки';
+
+  @override
+  String remindersValidFor(int days) {
+    return 'Напоминания запланированы на $days дн. вперёд. Чтобы они не закончились, открывайте приложение хотя бы раз за это время.';
+  }
 }
