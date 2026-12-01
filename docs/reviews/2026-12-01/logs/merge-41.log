@@ -1,0 +1,23 @@
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Merge made by the 'ort' strategy.
+ app/lib/l10n/app_en.arb                      | 1 +
+ app/lib/l10n/app_kk.arb                      | 1 +
+ app/lib/l10n/app_localizations.dart          | 6 ++++++
+ app/lib/l10n/app_localizations_en.dart       | 3 +++
+ app/lib/l10n/app_localizations_kk.dart       | 3 +++
+ app/lib/l10n/app_localizations_ru.dart       | 3 +++
+ app/lib/l10n/app_localizations_uz.dart       | 3 +++
+ app/lib/l10n/app_ru.arb                      | 1 +
+ app/lib/l10n/app_uz.arb                      | 1 +
+ app/lib/routing/app_router.dart              | 2 +-
+ app/lib/ui/more/views/more_screen.dart       | 9 +++++++++
+ app/test/ui/home/views/home_screen_test.dart | 2 ++
+ 12 files changed, 34 insertions(+), 1 deletion(-)

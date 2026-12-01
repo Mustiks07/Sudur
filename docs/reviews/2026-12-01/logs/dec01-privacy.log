@@ -1,0 +1,14 @@
+00:00 +0: loading /workspace/Sudur-review-dec01/app/test/data/models/dec01_failure_reason_test.dart
+00:00 +0: DEC01 R40 unknown exception does not export arbitrary payload
+00:00 +0 -1: DEC01 R40 unknown exception does not export arbitrary payload [E]
+  Expected: not contains 'private-sentinel'
+    Actual: 'StateError: Bad state: private-sentinel'
+  
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test/data/models/dec01_failure_reason_test.dart 6:5  main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Sudur-review-dec01/app/test/data/models/dec01_failure_reason_test.dart: DEC01 R40 unknown exception does not export arbitrary payload

@@ -1,0 +1,98 @@
+[
+  {
+    "config": "candidate-small-p500-i1000-performance",
+    "model": "small",
+    "pauseMs": 500,
+    "partialMs": 1000,
+    "mode": "performance",
+    "exit": 0,
+    "wallSeconds": 22.912486676999833,
+    "maxRssKiB": 690976,
+    "userSeconds": 41.797632,
+    "systemSeconds": 2.730373
+  },
+  {
+    "config": "candidate-small-p500-i1000-realtime",
+    "model": "small",
+    "pauseMs": 500,
+    "partialMs": 1000,
+    "mode": "realtime",
+    "exit": 0,
+    "wallSeconds": 58.33130191100008,
+    "maxRssKiB": 597616,
+    "userSeconds": 11.873808,
+    "systemSeconds": 1.128789
+  },
+  {
+    "config": "candidate-small-p700-i500-performance",
+    "model": "small",
+    "pauseMs": 700,
+    "partialMs": 500,
+    "mode": "performance",
+    "exit": 0,
+    "wallSeconds": 38.949374984000315,
+    "maxRssKiB": 714088,
+    "userSeconds": 75.468387,
+    "systemSeconds": 1.588258
+  },
+  {
+    "config": "candidate-small-p700-i500-realtime",
+    "model": "small",
+    "pauseMs": 700,
+    "partialMs": 500,
+    "mode": "realtime",
+    "exit": 0,
+    "wallSeconds": 58.47798248199979,
+    "maxRssKiB": 605632,
+    "userSeconds": 17.139726,
+    "systemSeconds": 1.24574
+  },
+  {
+    "config": "candidate-tiny-p500-i1000-performance",
+    "model": "tiny",
+    "pauseMs": 500,
+    "partialMs": 1000,
+    "mode": "performance",
+    "exit": 0,
+    "wallSeconds": 19.218308252000497,
+    "maxRssKiB": 648128,
+    "userSeconds": 36.324829,
+    "systemSeconds": 1.528562
+  },
+  {
+    "config": "candidate-tiny-p500-i1000-realtime",
+    "model": "tiny",
+    "pauseMs": 500,
+    "partialMs": 1000,
+    "mode": "realtime",
+    "exit": 0,
+    "wallSeconds": 58.321083757999986,
+    "maxRssKiB": 545948,
+    "userSeconds": 12.236823,
+    "systemSeconds": 1.205031
+  },
+  {
+    "config": "candidate-tiny-p700-i500-performance",
+    "model": "tiny",
+    "pauseMs": 700,
+    "partialMs": 500,
+    "mode": "performance",
+    "exit": 0,
+    "wallSeconds": 32.93304551199981,
+    "maxRssKiB": 687048,
+    "userSeconds": 63.452222,
+    "systemSeconds": 1.7657479999999999
+  },
+  {
+    "config": "candidate-tiny-p700-i500-realtime",
+    "model": "tiny",
+    "pauseMs": 700,
+    "partialMs": 500,
+    "mode": "realtime",
+    "exit": 0,
+    "wallSeconds": 57.928246248000505,
+    "maxRssKiB": 584632,
+    "userSeconds": 16.206155,
+    "systemSeconds": 1.349036
+  }
+]

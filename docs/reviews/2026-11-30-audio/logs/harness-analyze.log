@@ -1,0 +1,91 @@
+Analyzing audio_audit.dart...
+
+   info - audio_audit.dart:9:8 - The imported package 'asr_sherpa' isn't a dependency of the importing package. Try adding a dependency for 'asr_sherpa' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - audio_audit.dart:14:8 - The imported package 'check' isn't a dependency of the importing package. Try adding a dependency for 'check' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - audio_audit.dart:17:8 - The imported package 'eval' isn't a dependency of the importing package. Try adding a dependency for 'eval' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - audio_audit.dart:18:8 - The imported package 'follow' isn't a dependency of the importing package. Try adding a dependency for 'follow' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - audio_audit.dart:19:8 - The imported package 'quran_text' isn't a dependency of the importing package. Try adding a dependency for 'quran_text' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - audio_audit.dart:20:8 - The imported package 'session' isn't a dependency of the importing package. Try adding a dependency for 'session' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - audio_audit.dart:33:41 - Don't cast a nullable value to a non-nullable type. Try adding a not-null assertion ('!') to make the type non-nullable. - cast_nullable_to_non_nullable
+   info - audio_audit.dart:42:42 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:52:41 - Statements in a for should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:53:41 - Statements in a for should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:55:5 - Statements in a for should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:56:7 - Statements in a for should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:60:7 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:62:23 - Multiple variables declared on a single line. Try splitting the variable declarations into multiple lines. - avoid_multiple_declarations_per_line
+   info - audio_audit.dart:82:15 - Multiple variables declared on a single line. Try splitting the variable declarations into multiple lines. - avoid_multiple_declarations_per_line
+   info - audio_audit.dart:86:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:114:5 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:116:5 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:142:7 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:148:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:162:20 - Multiple variables declared on a single line. Try splitting the variable declarations into multiple lines. - avoid_multiple_declarations_per_line
+   info - audio_audit.dart:164:27 - Multiple variables declared on a single line. Try splitting the variable declarations into multiple lines. - avoid_multiple_declarations_per_line
+   info - audio_audit.dart:167:7 - Multiple variables declared on a single line. Try splitting the variable declarations into multiple lines. - avoid_multiple_declarations_per_line
+   info - audio_audit.dart:171:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:223:46 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:247:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:263:57 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:272:25 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:286:7 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:298:7 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:331:5 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:333:25 - Local variables should be final. Try making the variable final. - prefer_final_locals
+   info - audio_audit.dart:334:5 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:339:54 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:347:77 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:350:23 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:356:5 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:357:7 - Statements in a for should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:376:65 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:376:66 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:382:7 - Unnecessary duplication of receiver. Try using a cascade to avoid the duplication. - cascade_invocations
+   info - audio_audit.dart:403:80 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:415:13 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:416:9 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:418:7 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:429:77 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:430:32 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:442:35 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:446:32 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:456:9 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:458:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:461:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:467:11 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:475:43 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:475:44 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:475:45 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:478:9 - Statements in a for should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:479:26 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:494:75 - The value of the argument is redundant because it matches the default value. Try removing the argument. - avoid_redundant_argument_values
+   info - audio_audit.dart:494:76 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:494:77 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:494:78 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:505:35 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:505:36 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:505:37 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:509:56 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:509:57 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:509:58 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:519:15 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - audio_audit.dart:525:81 - The line length exceeds the 80-character limit. Try breaking the line across multiple lines. - lines_longer_than_80_chars
+   info - audio_audit.dart:532:77 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:545:11 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:561:29 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:562:11 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:567:62 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:568:17 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:569:25 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:576:78 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:576:79 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:578:24 - Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal. - prefer_const_literals_to_create_immutables
+   info - audio_audit.dart:578:55 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:601:17 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:602:15 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:609:11 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:610:9 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:611:7 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+   info - audio_audit.dart:617:43 - Missing a required trailing comma. Try adding a trailing comma. - require_trailing_commas
+
+87 issues found.
