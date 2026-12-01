@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:contracts/contracts.dart';
@@ -15,9 +16,47 @@ import '../read_test_helpers.dart';
 // eval.json; a model that did not pass the evaluation announces no
 // mistakes in the working build.
 void main() {
-  group('the installed model → gate (owner decision 01.12.2026)', () {
+  /// An eval.json as tools/eval writes it: every 5.3 metric with
+  /// [statuses] (pass unless given), groups judged [groupStatus].
+  String evalJson(
+    String letter, {
+    required String rules,
+    Map<String, String> statuses = const {},
+    String groupStatus = 'pass',
+    bool withGroups = true,
+  }) => jsonEncode({
+    'status': 'evaluated',
+    'rulesVersion': rules,
+    'releaseMode': letter,
+    'metrics': {
+      for (final name in const [
+        'followRevealedInPlace',
+        'followRevealedNotRead',
+        'precision',
+        'omissionRecall',
+        'substitutionRecall',
+        'falseAlarmsPer1000',
+        'refusalRate',
+        'selfCorrectionRecall',
+      ])
+        name: {'status': statuses[name] ?? 'pass'},
+    },
+    'groups': withGroups
+        ? {
+            'nativeLanguage': {
+              'kk': {'recordings': 3, 'precisionStatus': groupStatus},
+            },
+          }
+        : <String, Object?>{},
+  });
+
+  group('the installed model → gate (owner decisions 01.12.2026)', () {
     late Directory model;
-    setUp(() => model = Directory.systemTemp.createTempSync('sudur-eval'));
+    const thresholds = '{"maxSkip": 4}';
+    setUp(() {
+      model = Directory.systemTemp.createTempSync('sudur-eval');
+      File('${model.path}/thresholds.json').writeAsStringSync(thresholds);
+    });
     tearDown(() => model.deleteSync(recursive: true));
 
     test('a prototype package: review goes to self-check, no rating', () async {
@@ -30,24 +69,41 @@ void main() {
       expect(gate.ratesReading, isFalse);
     });
 
-    test('an evaluated model of these rules: review with voice', () async {
-      File('${model.path}/eval.json').writeAsStringSync(
-        '{"status": "evaluated", "rulesVersion": "$readingRulesVersion", '
-        '"releaseMode": "В"}',
-      );
+    test('N48.2: an evaluation of exactly these thresholds counts', () async {
+      File('${model.path}/eval.json')
+          .writeAsStringSync(evalJson('В', rules: rulesIdentityOf(thresholds)));
       final gate = await releaseGateOf(model.path, experimental: false);
       expect(gate.mode, ReleaseMode.c);
       expect(gate.reviewsWithVoice, isTrue);
       expect(gate.ratesReading, isTrue);
     });
 
-    test('no eval.json is mode Г; the development build keeps voice', () async {
+    test('N48.2: changed thresholds under the same rules version fail '
+        'closed', () async {
+      File('${model.path}/eval.json')
+          .writeAsStringSync(evalJson('А', rules: rulesIdentityOf(thresholds)));
+      File('${model.path}/thresholds.json').writeAsStringSync('{"maxSkip": 5}');
       final gate = await releaseGateOf(model.path, experimental: false);
       expect(gate.mode, ReleaseMode.d);
-      final dev = await releaseGateOf(model.path, experimental: true);
-      expect(dev.reviewsWithVoice, isTrue);
-      expect(dev.ratesReading, isTrue);
+      // The bare rules version no longer opens it either.
+      File('${model.path}/eval.json')
+          .writeAsStringSync(evalJson('А', rules: readingRulesVersion));
+      expect(
+        (await releaseGateOf(model.path, experimental: false)).mode,
+        ReleaseMode.d,
+      );
     });
+
+    test(
+      'N48.2: no eval.json is mode Г, not an error; dev keeps voice',
+      () async {
+        final gate = await releaseGateOf(model.path, experimental: false);
+        expect(gate.mode, ReleaseMode.d);
+        final dev = await releaseGateOf(model.path, experimental: true);
+        expect(dev.reviewsWithVoice, isTrue);
+        expect(dev.ratesReading, isTrue);
+      },
+    );
   });
 
   group('eval.json → release mode', () {
@@ -65,20 +121,94 @@ void main() {
       expect(releaseModeOf(prototype, rulesVersion: rules), ReleaseMode.d);
     });
 
-    test('an evaluation of these rules gives its mode', () {
-      String evaluated(String letter, {String rulesVersion = rules}) =>
-          '{"status": "evaluated", "rulesVersion": "$rulesVersion", '
-          '"releaseMode": "$letter"}';
-      expect(releaseModeOf(evaluated('А'), rulesVersion: rules), ReleaseMode.a);
-      expect(releaseModeOf(evaluated('Б'), rulesVersion: rules), ReleaseMode.b);
-      expect(releaseModeOf(evaluated('В'), rulesVersion: rules), ReleaseMode.c);
-      expect(releaseModeOf(evaluated('Г'), rulesVersion: rules), ReleaseMode.d);
+    test('a complete evaluation of these rules gives its mode', () {
+      for (final (letter, mode) in const [
+        ('А', ReleaseMode.a),
+        ('Б', ReleaseMode.b),
+        ('В', ReleaseMode.c),
+        ('Г', ReleaseMode.d),
+      ]) {
+        expect(
+          releaseModeOf(evalJson(letter, rules: rules), rulesVersion: rules),
+          mode,
+        );
+      }
       // An evaluation of other rules says nothing about these.
       expect(
-        releaseModeOf(evaluated('А', rulesVersion: 'old'), rulesVersion: rules),
+        releaseModeOf(evalJson('А', rules: 'old'), rulesVersion: rules),
         ReleaseMode.d,
       );
       expect(releaseModeOf('not json', rulesVersion: rules), ReleaseMode.d);
+    });
+
+    test('N48.2: the claimed letter is capped by the statuses', () {
+      expect(
+        releaseModeOf(
+          evalJson('А', rules: rules, statuses: {'omissionRecall': 'fail'}),
+          rulesVersion: rules,
+        ),
+        ReleaseMode.b,
+      );
+      expect(
+        releaseModeOf(
+          evalJson('А', rules: rules, groupStatus: 'noData'),
+          rulesVersion: rules,
+        ),
+        ReleaseMode.b,
+      );
+      expect(
+        releaseModeOf(
+          evalJson('А', rules: rules, statuses: {'precision': 'fail'}),
+          rulesVersion: rules,
+        ),
+        ReleaseMode.c,
+      );
+      // A missing metric fails closed.
+      expect(
+        releaseModeOf(
+          '{"status":"evaluated","rulesVersion":"$rules","releaseMode":"А",'
+          '"metrics":{},"groups":{"g":{"v":{"precisionStatus":"pass"}}}}',
+          rulesVersion: rules,
+        ),
+        ReleaseMode.d,
+      );
+    });
+
+    test('N48.2: a real tools/eval report is read by the same rules '
+        '(producer → consumer)', () {
+      final report = jsonDecode(
+        File('../tools/eval/reference/report.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      // The reference report predates the eval.json fields: add them as
+      // tools/eval now writes them.
+      final evaluated = jsonEncode({
+        ...report,
+        'status': 'evaluated',
+        'rulesVersion': rules,
+      });
+      final mode = releaseModeOf(evaluated, rulesVersion: rules);
+      final claimed = switch (report['releaseMode']) {
+        'А' => ReleaseMode.a,
+        'Б' => ReleaseMode.b,
+        'В' => ReleaseMode.c,
+        _ => ReleaseMode.d,
+      };
+      // Every metric and group is understood: the reference passes all
+      // metrics but lacks some required groups, so it stays Б as it says.
+      expect(claimed, ReleaseMode.b);
+      expect(mode, claimed);
+    });
+
+    // Review 01.12, Astra's regression (format only).
+    test('DEC01 QA7 evaluated label without group evidence fails closed', () {
+      expect(
+        releaseModeOf(
+          '{"status":"evaluated","rulesVersion":"r","releaseMode":"А",'
+          '"groups":{}}',
+          rulesVersion: 'r',
+        ),
+        ReleaseMode.d,
+      );
     });
   });
 

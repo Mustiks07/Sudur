@@ -527,6 +527,8 @@ void main() {
     final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
         .single;
     expect(attempt.rating, isNull);
+  });
+
   group('Q19 / F33.6: continuing a reading from the same word', () {
     ReadingResult upTo(ReadingResult whole, int read, {int skip = 0}) =>
         ReadingResult(
