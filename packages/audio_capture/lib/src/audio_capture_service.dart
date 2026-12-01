@@ -37,6 +37,8 @@ final class AudioCaptureService {
   final AudioRecorderPort _recorder;
   final void Function(SendPort) _workerEntrypoint;
   final ReviewSnippetStore _reviewSnippets;
+  final Map<String, int> _snippetTokens = <String, int>{};
+  var _snippetRequests = 0;
   final StreamController<Result<Object>> _events =
       StreamController<Result<Object>>.broadcast();
   final Map<int, Completer<Map<String, Object?>>> _pending =
@@ -209,7 +211,20 @@ final class AudioCaptureService {
     required int startMs,
     required int endMs,
   }) async {
+    final token = ++_snippetRequests;
+    _snippetTokens[eventId] = token;
     final result = await _requestSnippet(startMs: startMs, endMs: endMs);
+    // Review closed or this event released while the worker answered: the
+    // late answer is dropped, never kept again (ЗВ-07).
+    if (_snippetTokens[eventId] != token) {
+      if (result case Ok<AudioSnippet>(:final value)) {
+        value.samples.fillRange(0, value.samples.length, 0);
+      }
+      return _snippetFailure(
+        'reviewClosed',
+        'The review closed before the snippet arrived.',
+      );
+    }
     switch (result) {
       case Error<AudioSnippet>():
         return result;
@@ -228,10 +243,17 @@ final class AudioCaptureService {
   AudioSnippet? reviewSnippet(String eventId) => _reviewSnippets[eventId];
 
   /// Releases one event after it leaves review.
-  void releaseReviewSnippet(String eventId) => _reviewSnippets.release(eventId);
+  void releaseReviewSnippet(String eventId) {
+    _snippetTokens.remove(eventId);
+    _reviewSnippets.release(eventId);
+  }
 
-  /// Releases all event snippets when review closes.
-  void closeReview() => _reviewSnippets.closeReview();
+  /// Releases all event snippets when review closes, also those still on
+  /// their way from the worker.
+  void closeReview() {
+    _snippetTokens.clear();
+    _reviewSnippets.closeReview();
+  }
 
   /// Current retained review memory, exposed for diagnostics and tests.
   int get reviewSnippetBytes => _reviewSnippets.retainedBytes;
@@ -376,6 +398,10 @@ final class AudioCaptureService {
   /// Stops input, emits the last segment, and zeros retained audio.
   Future<Result<void>> stop() async {
     if (_workerPort == null) {
+      // The worker may have died with the recorder still running.
+      if (_mode == _InputMode.microphone || _recordSubscription != null) {
+        await _stopRecorder();
+      }
       _mode = _InputMode.none;
       _recorderPauseReasons.removeWhere(
         (reason) => reason != CapturePauseReason.playback,
@@ -637,6 +663,12 @@ final class AudioCaptureService {
     _workerFailure = failure;
     _workerPort = null;
     _isolate = null;
+    // No worker takes the audio any more: the microphone is released now,
+    // not at dispose, so the system indicator goes off with the error.
+    if (_mode == _InputMode.microphone || _recordSubscription != null) {
+      _mode = _InputMode.none;
+      unawaited(_stopRecorder());
+    }
     final response = _failedResponse(
       failure.code,
       failure.message,

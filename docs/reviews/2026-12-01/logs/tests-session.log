@@ -1,0 +1,24 @@
+00:00 +0: loading test/audio_audit_regression_test.dart
+00:00 +0: test/audio_audit_regression_test.dart: AUD-03: an exact repetition is not an error in the session result
+00:00 +1: test/reading_session_test.dart: clean reading of surah 78 reveals every word in order
+00:00 +2: test/reading_session_test.dart: a skipped word becomes a confirmed error
+00:00 +3: test/reading_session_test.dart: DisputeEvent moves a confirmed check to disputed
+00:00 +4: test/reading_session_test.dart: pause and resume retain following position and checkpoint
+00:00 +5: test/reading_session_test.dart: all four hint kinds use words from the requested canon range
+00:00 +6: test/reading_session_test.dart: stop in the middle marks remaining words notRead, not error
+00:00 +7: test/reading_session_test.dart: missing model enters error(modelMissing)
+00:00 +8: test/reading_session_test.dart: audio frames and closures are forwarded without writing audio
+00:00 +9: test/reading_session_test.dart: slow recognition makes the affected word unverified
+00:00 +10: test/reading_session_test.dart: finishing waits for the final result of an open segment
+00:00 +11: test/reading_session_test.dart: finishing waits for a final result from an already closed segment
+00:00 +12: test/reading_session_test.dart: stop drains source tail frames and closure before finishing
+00:00 +13: test/reading_session_test.dart: strict mode forwards wait, offer and stop signals
+00:00 +14: test/session_isolate_test.dart: long-lived isolate forwards commands, events, states and errors
+00:00 +15: test/session_isolate_test.dart: long-lived isolate forwards commands, events, states and errors
+00:00 +16: test/session_isolate_test.dart: commands after worker exit fail instead of hanging
+00:00 +17: test/session_isolate_test.dart: dispose completes commands that the worker has not finished
+00:00 +18: test/session_isolate_test.dart: public wrapper serializes simultaneous Stop commands
+00:00 +19: test/session_isolate_test.dart: platform audio stays in root and frames cross the transferable bridge
+00:00 +20: test/session_isolate_test.dart: worker startup failures are explicit and dispose root audio
+00:00 +21: test/window_tick_test.dart: QA2 / AUD-12: in gentle mode the self-correction window closes in silence too, by the session clock
+00:00 +22: All tests passed!

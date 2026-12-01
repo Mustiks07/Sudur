@@ -29,7 +29,12 @@ final class ReadingSession implements SessionIsolateWorker {
     Duration finishingTimeout = const Duration(seconds: 3),
     Duration strictTickInterval = const Duration(milliseconds: 250),
     double maximumDecodeRatio = 3,
-  })  : _recognizer = recognizer,
+    int Function()? elapsedMs,
+    Timer Function(Duration interval, void Function(Timer timer) tick)?
+        periodicTimer,
+  })  : _elapsedMs = elapsedMs,
+        _periodicTimer = periodicTimer ?? Timer.periodic,
+        _recognizer = recognizer,
         _audioSource = audioSource,
         _text = text,
         _normalizer = normalizer,
@@ -58,6 +63,15 @@ final class ReadingSession implements SessionIsolateWorker {
   final Duration _finishingTimeout;
   final Duration _strictTickInterval;
   final double _maximumDecodeRatio;
+
+  /// The session's monotonic clock in ms (review AUD-12): an injected one
+  /// in tests, otherwise a stopwatch that stops while paused.
+  final int Function()? _elapsedMs;
+  final Timer Function(Duration interval, void Function(Timer timer) tick)
+      _periodicTimer;
+  final Stopwatch _stopwatch = Stopwatch();
+
+  int get _nowMs => _elapsedMs?.call() ?? _stopwatch.elapsedMilliseconds;
 
   final StreamController<SessionEvent> _events =
       StreamController<SessionEvent>.broadcast(sync: true);
@@ -197,12 +211,12 @@ final class ReadingSession implements SessionIsolateWorker {
       _checkpointInterval,
       (_) => unawaited(_saveCheckpoint()),
     );
-    if (command.behavior == SessionBehavior.strict) {
-      _strictTickTimer = Timer.periodic(
-        _strictTickInterval,
-        (_) => _tickStrict(),
-      );
-    }
+    // The self-correction window is served in both modes, not only in
+    // strict (review AUD-12); strict signals still come only in strict.
+    _stopwatch
+      ..reset()
+      ..start();
+    _startWindowTicks();
     return const Result<void>.ok(null);
   }
 
@@ -213,6 +227,10 @@ final class ReadingSession implements SessionIsolateWorker {
     }
     final result = await _audioSource.pause();
     if (result case Error<void>()) return result;
+    // While paused no time passes for the windows.
+    _strictTickTimer?.cancel();
+    _strictTickTimer = null;
+    _stopwatch.stop();
     _setState(const ReadingSessionState(ReadingSessionPhase.paused));
     await _saveCheckpoint();
     return const Result<void>.ok(null);
@@ -224,6 +242,8 @@ final class ReadingSession implements SessionIsolateWorker {
     }
     final result = await _audioSource.resume();
     if (result case Error<void>()) return result;
+    _stopwatch.start();
+    _startWindowTicks();
     _setState(const ReadingSessionState(ReadingSessionPhase.listening));
     return const Result<void>.ok(null);
   }
@@ -502,6 +522,12 @@ final class ReadingSession implements SessionIsolateWorker {
   SessionFinished _buildFinished() {
     final byWord = <WordKey, CheckState>{};
     for (final event in _checks.values) {
+      // A repetition or a hesitation is an observation, not a mistake of
+      // the reading (ПО-01, review AUD-03).
+      if (event.kind == CheckKind.repetition ||
+          event.kind == CheckKind.hesitation) {
+        continue;
+      }
       for (final word in event.words) {
         final known = byWord[word];
         if (known == null ||
@@ -581,14 +607,27 @@ final class ReadingSession implements SessionIsolateWorker {
     _recognizer.closeSegment(segmentId);
   }
 
-  void _tickStrict() {
-    if (_checker == null ||
+  void _startWindowTicks() {
+    _strictTickTimer?.cancel();
+    _strictTickTimer = _periodicTimer(
+      _strictTickInterval,
+      (_) => _tickWindows(),
+    );
+  }
+
+  /// Closes the self-correction windows whose time is up. The session
+  /// clock only moves forward: audio events and ticks both take the later
+  /// time, nothing is added twice (review AUD-12).
+  void _tickWindows() {
+    final checker = _checker;
+    if (checker == null ||
         (_state.phase != ReadingSessionPhase.ready &&
             _state.phase != ReadingSessionPhase.listening)) {
       return;
     }
-    _atMs += _strictTickInterval.inMilliseconds;
-    _processCheck(_checker!.tick(_atMs), reason: 'strictTick');
+    final now = _nowMs;
+    if (now > _atMs) _atMs = now;
+    _processCheck(checker.tick(_atMs), reason: 'windowTick');
   }
 
   void _releaseHeldReveals(int atMs) {
