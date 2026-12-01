@@ -1,0 +1,109 @@
+00:00 +0: loading test/manifest_test.dart
+00:00 +0: test/manifest_test.dart: (setUpAll)
+00:00 +0: test/config_test.dart: REVIEW R24 invalid UTF-8 store falls back rather than throwing
+00:00 +1: test/manifest_test.dart: the manifest signed by tools/content_build is accepted
+00:00 +2: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +3: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +4: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +5: test/manifest_test.dart: a foreign key under a trusted id is refused
+00:00 +6: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +7: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +8: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +8 -1: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +8 -1: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value [E]
+  Expected: Set:[
+              'ringBufferSec',
+              'preRollMs',
+              'postRollMs',
+              'segmentEndPauseMs',
+              'maxSegmentMs',
+              'reviewSnippetPadMs',
+              'quietDbfs',
+              'noisyDbfs',
+              'clippingRatio',
+              'signalHoldMs'
+            ]
+    Actual: Set:[
+              'ringBufferSec',
+              'preRollMs',
+              'postRollMs',
+              'segmentEndPauseMs',
+              'maxSegmentMs',
+              'reviewSnippetPadMs',
+              'quietDbfs',
+              'noisyDbfs',
+              'clippingRatio',
+              'signalHoldMs',
+              'activityAboveFloorDb',
+              'noiseFloorWindowMs'
+            ]
+     Which: larger than expected
+  section audio
+  
+  package:matcher              expect
+  test/config_test.dart 149:9  main.<fn>.<fn>
+  
+00:00 +9 -1: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +10 -1: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +11 -1: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +12 -1: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +13 -1: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +14 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +15 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +16 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +17 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +18 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +19 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +20 -1: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +21 -1: test/config_test.dart: signed config file unknown parameters and sections are refused
+00:00 +22 -1: test/config_test.dart: signed config file rules between values
+00:00 +23 -1: test/config_test.dart: signed config file a newer config format is refused as unsupported
+00:00 +24 -1: test/config_test.dart: signed config file a missing parameter keeps its built-in value
+00:00 +25 -1: test/config_test.dart: file store nothing stored: null; then writes and reads back
+00:00 +26 -1: test/config_test.dart: file store a failed write leaves the stored copy whole
+00:00 +27 -1: test/config_test.dart: file store two writes at once use their own temporary files
+00:00 +28 -1: test/config_test.dart: file store an unreadable store is an error result, not an exception
+00:00 +29 -1: test/config_test.dart: file store the loader on a real file: taken, kept across restarts
+00:00 +30 -1: test/config_test.dart: the loader keeps the last verified copy nothing stored: built-in values
+00:00 +31 -1: test/config_test.dart: the loader keeps the last verified copy a valid file is taken and stored; a broken one rolls back
+00:00 +32 -1: test/config_test.dart: the loader keeps the last verified copy an older file than the stored one is refused
+00:00 +33 -1: test/zip_extractor_test.dart: entry paths that leave the folder are refused
+00:00 +34 -1: test/config_test.dart: the loader keeps the last verified copy the store cannot be read: built-in values, no crash (review #24)
+00:00 +35 -1: test/zip_extractor_test.dart: a good archive is unpacked
+00:00 +36 -1: test/config_test.dart: the loader keeps the last verified copy the store cannot be written: the previous verified copy stays (review #24)
+00:00 +37 -1: test/config_test.dart: the loader keeps the last verified copy the store cannot be written: the previous verified copy stays (review #24)
+00:00 +38 -1: test/config_test.dart: the loader keeps the last verified copy the store cannot be written: the previous verified copy stays (review #24)
+00:00 +39 -1: test/zip_extractor_test.dart: the isolate extractor gives the same result
+00:00 +40 -1: test/config_test.dart: the loader keeps the last verified copy nothing stored yet and the store cannot be written: built-in values
+00:00 +41 -1: test/config_test.dart: the loader keeps the last verified copy a store that throws IOException does not break the loader
+00:00 +42 -1: test/config_test.dart: the loader keeps the last verified copy a damaged stored copy: built-in values
+00:00 +43 -1: test/config_test.dart: (tearDownAll)
+00:00 +43 -1: test/installer_test.dart: (setUpAll)
+00:00 +43 -1: test/installer_test.dart: the fixture package from the signed fixture manifest installs
+00:00 +44 -1: test/installer_test.dart: a broken download resumes from where it stopped (ДФ-04)
+00:00 +45 -1: test/installer_test.dart: a server that ignores Range: the download starts over
+00:00 +46 -1: test/installer_test.dart: a corrupted archive does not break the installed version (ДФ-05)
+00:01 +47 -1: test/installer_test.dart: an archive with ../ is refused and writes nothing (zip-slip)
+00:01 +48 -1: test/installer_test.dart: a signed archive that is not a zip: bad archive, version kept
+00:01 +49 -1: test/installer_test.dart: more bytes than the manifest says: refused
+00:01 +50 -1: test/installer_test.dart: minAppVersion above the app: «Обновите приложение», no download
+00:01 +51 -1: test/installer_test.dart: not enough space: size × 2 needed (ДФ-03)
+00:01 +52 -1: test/installer_test.dart: a missing dependency stops the install
+00:01 +53 -1: test/installer_test.dart: the database does not switch: the new files are removed
+00:01 +54 -1: test/installer_test.dart: active version unknown: live files of the same version kept (review #22)
+00:01 +55 -1: test/installer_test.dart: active version unknown on an update: nothing replaced
+00:01 +56 -1: test/installer_test.dart: clean-up failing after activation: still installed, retried later (review #22)
+00:01 +57 -1: test/installer_test.dart: no network at all: failed, retry later
+00:01 +58 -1: test/installer_test.dart: roll back to the previous version until the next launch
+00:01 +59 -1: test/installer_test.dart: clean up keeps an unfinished download to resume
+00:01 +60 -1: test/installer_test.dart: package states (11.4) allowed and forbidden moves
+00:01 +61 -1: test/installer_test.dart: package states (11.4) state from the manifest and the active version
+00:01 +62 -1: test/installer_test.dart: package states (11.4) download percent
+00:01 +63 -1: test/installer_test.dart: (tearDownAll)
+00:01 +63 -1: Some tests failed.
+
+Failing tests:
+  test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

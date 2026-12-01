@@ -1,0 +1,27 @@
+00:00 +0: loading test/audio_audit_regression_test.dart
+00:00 +0: AUD-05: no observed words and no decisions are not zero refusals
+00:00 +0 -1: AUD-05: no observed words and no decisions are not zero refusals [E]
+  Expected: not <0>
+    Actual: <0.0>
+  Missing observations must be explicit: unavailable or unverified.
+  
+  package:matcher                             expect
+  test/audio_audit_regression_test.dart 12:5  main.<fn>
+  
+00:00 +0 -1: AUD-06: one annotated omission cannot generate two true positives
+00:00 +0 -2: AUD-06: one annotated omission cannot generate two true positives [E]
+  Expected: <1>
+    Actual: <2>
+  Match detections one-to-one to annotated error occurrences.
+  
+  package:matcher                             expect
+  test/audio_audit_regression_test.dart 26:5  main.<fn>
+  
+00:00 +0 -2: Some tests failed.
+
+Failing tests:
+  test/audio_audit_regression_test.dart: AUD-05: no observed words and no decisions are not zero refusals
+  test/audio_audit_regression_test.dart: AUD-06: one annotated omission cannot generate two true positives
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

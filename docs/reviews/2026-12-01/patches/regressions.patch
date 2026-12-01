@@ -1,0 +1,534 @@
+diff --git a/app/test/data/repositories/app_user_repository_test.dart b/app/test/data/repositories/app_user_repository_test.dart
+index 068375d..2ac242b 100644
+--- a/app/test/data/repositories/app_user_repository_test.dart
++++ b/app/test/data/repositories/app_user_repository_test.dart
+@@ -4,6 +4,7 @@ import 'dart:math';
+ 
+ import 'package:contracts/contracts.dart';
+ import 'package:flutter_test/flutter_test.dart';
++import 'package:lessons/lessons.dart' as lessons;
+ import 'package:planner/planner.dart';
+ import 'package:storage/storage.dart';
+ import 'package:sudur/config/e01_config.dart';
+@@ -11,6 +12,7 @@ import 'package:sudur/data/models/canon_index.dart';
+ import 'package:sudur/data/models/reading_models.dart';
+ import 'package:sudur/data/models/user_models.dart';
+ import 'package:sudur/data/repositories/app_user_repository.dart';
++import 'package:sudur/data/repositories/course_repository.dart';
+ import 'package:sudur/data/repositories/plan_state_codec.dart';
+ import 'package:sudur/data/services/app_file_service.dart';
+ import 'package:sudur/data/services/app_planner_service.dart';
+@@ -724,6 +726,144 @@ void main() {
+     expect(_value(await repository.recoverInterruptedReading()), isFalse);
+   });
+ 
++  for (final withPartial in [false, true]) {
++    test(
++      'DEC01 R34 dispute rebuild respects unrated partial: $withPartial',
++      () async {
++        _value(await repository.completeOnboarding(draft()));
++        final step = _value(await repository.loadToday()).steps
++            .firstWhere((s) => s.unitId != null);
++        final before = _value(await storage.units.getState(step.unitId!));
++        if (withPartial) {
++          final full = reading(step);
++          final partial = ReadingResult(
++            from: full.from,
++            to: full.to,
++            mode: full.mode,
++            behavior: full.behavior,
++            startedAt: full.startedAt,
++            duration: full.duration,
++            words: [
++              for (final (i, w) in full.words.indexed)
++                SessionWordResult(
++                  wordKey: w.wordKey,
++                  outcome: i == 0
++                      ? SessionWordOutcome.readWithHint
++                      : SessionWordOutcome.notRead,
++                ),
++            ],
++            hints: const {HintKind.word: 1},
++            checks: const [],
++            unlocked: {},
++          );
++          _value(await repository.recordReading(partial));
++          expect(
++            _value(await storage.attempts.listForUnit(step.unitId!))
++                .single
++                .rating,
++            isNull,
++          );
++        }
++        clock.advance(const Duration(days: 1));
++        final saved = _value(
++          await repository.recordReading(
++            reading(step, checks: [confirmed(step.from!)]),
++          ),
++        );
++        _value(
++          await repository.disputeCheck(
++            saved.eventIds['e1']!,
++            unitId: saved.unitId,
++          ),
++        );
++        final after = _value(await storage.units.getState(step.unitId!));
++        expect(after?.fsrsCard?.value, before?.fsrsCard?.value);
++      },
++    );
++  }
++
++  test('DEC01 R38 demo lessons must not feed real skill planning', () async {
++    _value(await repository.completeOnboarding(draft()));
++    final course = LocalCourseRepository(
++      installer: PrototypeAssetInstaller(const _FakePlatform()),
++      storage: AppStorageService.fromStorage(storage),
++      clock: clock,
++      createId: () =>
++          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
++    );
++    _value(
++      await course.record(
++        [
++          lessons.SkillsLearned(
++            lessonId: 'test-stage1-01',
++            skills: const ['test-skill'],
++            at: clock.now(),
++          ),
++        ],
++        const lessons.LessonProgress(
++          lessonId: 'test-stage1-01',
++          state: lessons.LessonState.passed,
++          stepIndex: 5,
++          quizPercent: 100,
++          contentVersion: '1.0.0-test',
++        ),
++      ),
++    );
++    expect((await units()).where((u) => u.skillId == 'test-skill'), isEmpty);
++  });
++
++  test('DEC01 R36 disputed sole error leaves no active hard spot', () async {
++    _value(await repository.completeOnboarding(draft()));
++    final step = _value(await repository.loadToday()).steps
++        .firstWhere((s) => s.unitId != null);
++    final saved = _value(
++      await repository.recordReading(
++        reading(step, checks: [confirmed(step.from!)]),
++      ),
++    );
++    _value(
++      await repository.disputeCheck(
++        saved.eventIds['e1']!,
++        unitId: saved.unitId,
++      ),
++    );
++    final spots = (await units()).where((u) => u.kind == UnitKind.hardSpot);
++    for (final spot in spots) {
++      final state = _value(await storage.units.getState(spot.id));
++      expect(state?.queue, UnitQueue.closed);
++    }
++  });
++
++  test('DEC01 R34 dispute preserves the originally familiar queue', () async {
++    _value(await repository.completeOnboarding(draft()));
++    final step = _value(await repository.loadToday()).steps
++        .firstWhere((s) => s.unitId != null);
++    final before = _value(await storage.units.getState(step.unitId!));
++    final saved = _value(
++      await repository.recordReading(
++        reading(step, checks: [confirmed(step.from!)]),
++      ),
++    );
++    _value(
++      await repository.disputeCheck(
++        saved.eventIds['e1']!,
++        unitId: saved.unitId,
++      ),
++    );
++    final after = _value(await storage.units.getState(step.unitId!));
++    expect(after?.queue, before?.queue);
++  });
++
++  test('DEC01 QA5 clean reading retains the actual rules version', () async {
++    _value(await repository.completeOnboarding(draft()));
++    final step = _value(await repository.loadToday()).steps
++        .firstWhere((s) => s.unitId != null);
++    _value(await repository.recordReading(reading(step)));
++    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
++        .single;
++    expect(attempt.rulesVersion, isNot('unknown'));
++  });
++
+   test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
+     _value(await repository.completeOnboarding(draft()));
+     final step = _value(await repository.loadToday()).steps
+diff --git a/packages/content/test/config_test.dart b/packages/content/test/config_test.dart
+index fda2d7f..3559426 100644
+--- a/packages/content/test/config_test.dart
++++ b/packages/content/test/config_test.dart
+@@ -140,6 +140,29 @@ void main() {
+     expect(current.verified?.issuedAt, DateTime.utc(2026, 11, 21));
+   });
+ 
++  test('DEC01 R24 late arrival cannot overwrite newer config', () async {
++    final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
++    final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
++    final store = _Dec01LateStore(older);
++    final loader = ConfigLoader(keys: trust, store: store);
++    final first = loader.accept(older);
++    await store.started.future;
++    final second = loader.accept(newer);
++    // A correct serialized writer may wait for the first write. Give a
++    // concurrent faulty writer time to overtake it, without deadlocking
++    // the correct implementation this regression is intended to allow.
++    await Future.any<Object?>(
++      [second, Future<void>.delayed(const Duration(seconds: 1))],
++    );
++    store.release.complete();
++    await first;
++    await second;
++    expect(
++      (await loader.current()).verified?.issuedAt,
++      DateTime.utc(2026, 11, 21),
++    );
++  });
++
+   group('built-in values match docs/tz 12.4', () {
+     test('every parameter of the spec tables, with its value', () {
+       final tables = specTables();
+@@ -521,3 +544,22 @@ final class _ReviewRacingStore implements ConfigStore {
+     return const Result.ok(null);
+   }
+ }
++
++final class _Dec01LateStore implements ConfigStore {
++  _Dec01LateStore(this.older);
++  final String older;
++  final started = Completer<void>();
++  final release = Completer<void>();
++  String? value;
++  @override
++  Future<Result<String?>> read() async => Result.ok(value);
++  @override
++  Future<Result<void>> write(String source) async {
++    if (source == older) {
++      started.complete();
++      await release.future;
++    }
++    value = source;
++    return const Result.ok(null);
++  }
++}
+diff --git a/packages/storage/test/data_archive_test.dart b/packages/storage/test/data_archive_test.dart
+index 1e8f282..ca700c9 100644
+--- a/packages/storage/test/data_archive_test.dart
++++ b/packages/storage/test/data_archive_test.dart
+@@ -97,6 +97,20 @@ void main() {
+     });
+   }
+ 
++  test('DEC01 R28 archive cannot contain orphan error event ids', () async {
++    await _seedEveryRepository(storage);
++    final corrupt = _rewrite(unwrap(await storage.exportData()), {
++      'attempt.json': (Object? rows) => <Object?>[
++            for (final row in rows! as List<Object?>)
++              <String, Object?>{
++                ...row! as Map<String, Object?>,
++                'error_event_ids': ['11111111-1111-4111-8111-111111111111'],
++              },
++          ],
++    });
++    expect(await storage.importData(corrupt), isA<Error<void>>());
++  });
++
+   test('export, erase and import restores user data from every table file',
+       () async {
+     await _seedEveryRepository(storage);
+diff --git a/app/test/data/models/dec01_failure_reason_test.dart b/app/test/data/models/dec01_failure_reason_test.dart
+new file mode 100644
+index 0000000..d722e85
+--- /dev/null
++++ b/app/test/data/models/dec01_failure_reason_test.dart
+@@ -0,0 +1,11 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:sudur/data/models/failure_reason.dart';
++
++void main() {
++  test('DEC01 R40 unknown exception does not export arbitrary payload', () {
++    expect(
++      technicalReason(StateError('private-sentinel')),
++      isNot(contains('private-sentinel')),
++    );
++  });
++}
+diff --git a/app/test/ui/read/view_models/dec01_regression_test.dart b/app/test/ui/read/view_models/dec01_regression_test.dart
+new file mode 100644
+index 0000000..61cee38
+--- /dev/null
++++ b/app/test/ui/read/view_models/dec01_regression_test.dart
+@@ -0,0 +1,136 @@
++import 'dart:async';
++
++import 'package:contracts/contracts.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:sudur/data/models/reading_models.dart';
++import 'package:sudur/data/repositories/reading_repository.dart';
++import 'package:sudur/ui/read/view_models/read_view_model.dart';
++
++import '../../../test_helpers/fake_app_user_repository.dart';
++import '../../reading/test_helpers.dart';
++import '../read_test_helpers.dart';
++
++void main() {
++  test('DEC01 R33 background during microphone startup stays paused', () async {
++    final sessions = ManualPrototypeSessionFactory();
++    final vm = ReadViewModel(
++      reading: FakeReadingRepository(),
++      user: FakeAppUserRepository(),
++      sessionFactory: sessions,
++      device: FakeDevice(),
++    );
++    addTearDown(vm.dispose);
++    await vm.open(from: w1, to: w3);
++    final starting = vm.start();
++    final pending = Completer<Result<void>>();
++    sessions.session.startResult = pending;
++    await Future<void>.delayed(Duration.zero);
++    await vm.appInBackground();
++    pending.complete(const Result.ok(null));
++    await starting;
++    expect(vm.state, isNot(ReadState.listening));
++  });
++  test('DEC01 QA7 evaluated label without group evidence fails closed', () {
++    expect(
++      releaseModeOf(
++        '{"status":"evaluated","rulesVersion":"r","releaseMode":"А",'
++        '"groups":{}}',
++        rulesVersion: 'r',
++      ),
++      ReleaseMode.d,
++    );
++  });
++  test('DEC01 R34 disputed mistake disappears from summary errors', () async {
++    final sessions = ManualPrototypeSessionFactory();
++    final vm = ReadViewModel(
++      reading: FakeReadingRepository(),
++      user: FakeAppUserRepository(),
++      sessionFactory: sessions,
++      device: FakeDevice(),
++    );
++    addTearDown(vm.dispose);
++    await vm.open(from: w1, to: w3);
++    await vm.start();
++    sessions.session.emit(
++      check('c1', w2, kind: CheckKind.omission, state: CheckState.confirmed),
++    );
++    final finishing = vm.finish();
++    sessions.session.emit(
++      const SessionFinished(
++        sessionId: 's',
++        atMs: 100,
++        words: [
++          SessionWordResult(wordKey: w1, outcome: SessionWordOutcome.read),
++          SessionWordResult(wordKey: w2, outcome: SessionWordOutcome.error),
++          SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.read),
++        ],
++        eventIds: ['c1'],
++        durationMs: 100,
++        audioWasSuitable: true,
++      ),
++    );
++    await finishing;
++    await vm.dispute('c1');
++    expect(vm.summary.errors, 0);
++    expect(vm.summary.unverified, 1);
++  });
++  test(
++    'DEC01 R34 self correction cannot pass a clean learning check',
++    () async {
++      final user = FakeAppUserRepository();
++      final sessions = ManualPrototypeSessionFactory();
++      final vm = ReadViewModel(
++        reading: FakeReadingRepository(),
++        user: user,
++        sessionFactory: sessions,
++        device: FakeDevice(),
++      );
++      addTearDown(vm.dispose);
++      await vm.open(from: w1, to: w3);
++      vm.setMode(ReadMode.test);
++      await vm.start();
++      final finishing = vm.finish();
++      sessions.session.emit(
++        const SessionFinished(
++          sessionId: 's',
++          atMs: 100,
++          words: [
++            SessionWordResult(wordKey: w1, outcome: SessionWordOutcome.read),
++            SessionWordResult(
++              wordKey: w2,
++              outcome: SessionWordOutcome.corrected,
++            ),
++            SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.read),
++          ],
++          eventIds: [],
++          durationMs: 100,
++          audioWasSuitable: true,
++        ),
++      );
++      await finishing;
++      expect(vm.cleanWithoutHints, isFalse);
++    },
++  );
++  for (final mode in [ReadMode.recall, ReadMode.test]) {
++    test('DEC01 R33 checkpoint preserves heard word in ${mode.name}', () async {
++      final user = FakeAppUserRepository();
++      final sessions = ManualPrototypeSessionFactory();
++      final vm = ReadViewModel(
++        reading: FakeReadingRepository(),
++        user: user,
++        sessionFactory: sessions,
++        device: FakeDevice(),
++      );
++      addTearDown(vm.dispose);
++      await vm.open(from: w1, to: w3);
++      vm.setMode(mode);
++      await vm.start();
++      sessions.session.emit(revealed(w2));
++      await vm.pause();
++      expect(
++        user.checkpoint?.words.singleWhere((w) => w.wordKey == w2).outcome,
++        SessionWordOutcome.read,
++      );
++    });
++  }
++}
+diff --git a/app/test/ui/read/views/dec01_semantics_test.dart b/app/test/ui/read/views/dec01_semantics_test.dart
+new file mode 100644
+index 0000000..8c8677a
+--- /dev/null
++++ b/app/test/ui/read/views/dec01_semantics_test.dart
+@@ -0,0 +1,43 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:material_ui/material_ui.dart';
++import 'package:mushaf_view/mushaf_view.dart';
++import 'package:sudur/l10n/app_localizations.dart';
++import 'package:sudur/ui/read/views/passage_view.dart';
++
++import '../read_test_helpers.dart';
++
++void main() {
++  testWidgets('DEC01 QA3 first-letter hint does not speak the whole word', (
++    tester,
++  ) async {
++    final semantics = tester.ensureSemantics();
++    try {
++      await tester.pumpWidget(
++        MaterialApp(
++          locale: const Locale('ru'),
++          localizationsDelegates: const [
++            AppLocalizations.delegate,
++            ...GlobalMaterialLocalizations.delegates,
++          ],
++          supportedLocales: AppLocalizations.supportedLocales,
++          home: Scaffold(
++            body: PassageTextView(
++              passage: testPassage(),
++              states: {
++                w1: MushafWordState.hidden,
++                w2: MushafWordState.hidden,
++                w3: MushafWordState.hidden,
++              },
++              letterHints: {w2},
++            ),
++          ),
++        ),
++      );
++      await tester.pump();
++      final node = tester.getSemantics(find.byKey(ValueKey('read-word-$w2')));
++      expect(node.toStringDeep(), isNot(contains('test-2')));
++    } finally {
++      semantics.dispose();
++    }
++  });
++}
+diff --git a/packages/follow/test/dec01_regression_test.dart b/packages/follow/test/dec01_regression_test.dart
+new file mode 100644
+index 0000000..21da37d
+--- /dev/null
++++ b/packages/follow/test/dec01_regression_test.dart
+@@ -0,0 +1,28 @@
++import 'package:contracts/contracts.dart';
++import 'package:follow/follow.dart';
++import 'package:quran_text/quran_text.dart';
++import 'package:test/test.dart';
++import 'package:testing/testing.dart';
++
++void main() {
++  test('DEC01 QA1 repeated word in a new acoustic window is new', () {
++    final stable =
++        StableWords(normalizer: Normalizer.builtIn, confirmations: 1);
++    RecognitionResult result(int start, bool last) => RecognitionResult(
++          sessionId: 'audit',
++          segmentId: 1,
++          isFinal: last,
++          text: 'sample',
++          tokens: [AsrToken(text: 'sample', startMs: start + 100)],
++          audioStartMs: start,
++          audioEndMs: start + 500,
++          decodeMs: 0,
++          info: scriptedRecognizerInfo,
++        );
++    final taken = [
++      ...stable.accept(result(0, false)),
++      ...stable.accept(result(1000, false)),
++    ];
++    expect(taken.map((t) => t.atMs), [100, 1100]);
++  });
++}
+diff --git a/tools/eval/test/dec01_regression_test.dart b/tools/eval/test/dec01_regression_test.dart
+new file mode 100644
+index 0000000..0369e93
+--- /dev/null
++++ b/tools/eval/test/dec01_regression_test.dart
+@@ -0,0 +1,39 @@
++import 'package:contracts/contracts.dart';
++import 'package:eval/eval.dart';
++import 'package:test/test.dart';
++import 'metrics_test.dart' as f;
++
++void main() {
++  test('DEC01 QA6 partial coverage is not zero refusals', () {
++    final counts = f.count(
++      f.annotation({for (var i = 1; i <= 100; i++) i: WordStatus.correct}),
++      revealed: {1},
++      events: [],
++    );
++    expect(Metric.refusalRate.valueIn(counts), isNot(0));
++  });
++  test('DEC01 QA6 one detection must not consume two gold errors', () {
++    final counts = f.count(
++      f.annotation({
++        1: WordStatus.correct,
++        2: WordStatus.omitted,
++        3: WordStatus.omitted,
++      }),
++      events: [
++        f.event(
++          CheckKind.omission,
++          CheckState.confirmed,
++          [2, 3],
++          id: 'broad',
++        ),
++        f.event(
++          CheckKind.omission,
++          CheckState.confirmed,
++          [3],
++          id: 'specific',
++        ),
++      ],
++    );
++    expect(counts.confirmedTrue, 2);
++  });
++}

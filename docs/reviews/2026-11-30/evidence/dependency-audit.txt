@@ -1,0 +1,226 @@
+wakelock_plus-1.8.2
+/home/agent/.pub-cache/hosted/pub.dev/wakelock_plus-1.8.2/LICENSE
+SHA256 ebff92b2e4105e903605f70bac0030c20b7a1d9d43fd73f8b8aed08ab070fcb9
+BSD 3-Clause License
+
+Copyright (c) 2020-2023, creativecreatorormaybenot
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+app_settings-9.0.1
+/home/agent/.pub-cache/hosted/pub.dev/app_settings-9.0.1/LICENSE
+SHA256 18bd137285f49767ff0e0de0a08e3459feeb5644db65cfa8738430c02bfb719b
+MIT License
+
+Copyright (c) 2019 Daniel Spencer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+audioplayers-6.8.1
+/home/agent/.pub-cache/hosted/pub.dev/audioplayers-6.8.1/LICENSE
+SHA256 d6c0bdbc83e6bb5f02eed5caf25e6edf174cb56d0ecd6fe19a2cd05b62bbda41
+MIT License
+
+Copyright (c) 2017 Blue Fire
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+share_plus-13.3.1
+/home/agent/.pub-cache/hosted/pub.dev/share_plus-13.3.1/LICENSE
+SHA256 eb9741a672906ebd01fd9b3bef38f6c82eff250e91149cf404539ee7981079fd
+Copyright 2017, the Flutter project authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+flutter_local_notifications-23.0.0
+/home/agent/.pub-cache/hosted/pub.dev/flutter_local_notifications-23.0.0/LICENSE
+SHA256 d6885e4633e08ec3a52cd90299b97831444d487f16721e5d092289bcfedfc511
+Copyright 2018 Michael Bui. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+timezone-0.11.2
+/home/agent/.pub-cache/hosted/pub.dev/timezone-0.11.2/LICENSE
+SHA256 d8f160d6dcdd4ec77522646d04c139d89d55910d6852792d2b441625763c012f
+Copyright (c) 2014, timezone project authors.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL <COPYRIGHT HOLDER> BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+PR dependency description excerpts:
+PR 24
+54: ## Зависимости
+PR 27
+5: 1. **Причины паузы записи независимы** (`audio_capture_service.dart`). Конец воспроизведения больше не снимает чужую паузу: фон, звонок, смена устройства и явная пауза сессии хранятся отдельно, запись продолжается только когда причин не осталось. Сделано GPT-B 19.11 (`5a2213f`), тесты на каждую причину во время воспроизведения есть; проверено ещё раз.
+23: ## Зависимости
+PR 28
+21: ## Зависимости
+PR 29
+68: ## Зависимости
+PR 32
+26: ## Зависимости
+PR 33
+90: ## Зависимости
+92: | Библиотека | Версия | Лицензия | Зачем |
+94: | `wakelock_plus` | 1.8.2 | BSD-3-Clause | Экран не гаснет во время чтения (ЭЧ-09); разрешено владельцем 25.11. |
+95: | `app_settings` | 9.0.1 | MIT | «Открыть настройки» при отказе в микрофоне; разрешено владельцем 25.11. |
+PR 34
+7: - **«Послушать себя»** (РБ-02, ЗВ-02): когда сессия выдаёт событие проверки, приложение просит `audio_capture` сохранить фрагмент своей записи вокруг этого места (с запасом `reviewSnippetPadMs` с каждой стороны). Фрагмент лежит **только в памяти**, на диск не пишется. В «Разборе» кнопка «Послушать себя» активна, если фрагмент есть. Проигрывание — из памяти (WAV собирается в памяти, `audioplayers` читает байты).
+9: - **«Поделиться итогом»** (РБ-06): короткий текст «Сура N, аяты A–B: самостоятельно …, с подсказками …, ошибок …, не удалось проверить …» — через `share_plus`. Голос не отправляется.
+46: ## Зависимости
+48: | Библиотека | Версия | Лицензия | Зачем |
+50: | `audioplayers` | 6.8.1 | MIT | «Послушать себя»: проигрывание своей записи из памяти, без файла на диске; разрешено владельцем 25.11. |
+51: | `share_plus` | 13.3.1 | BSD-3-Clause | «Поделиться итогом» текстом вместо своего метода в `MainActivity`; разрешено владельцем 25.11. |
+PR 35
+36: - **«Открыть настройки»** при отказе в микрофоне — нужна зависимость, вопрос в №33.
+38: ## Зависимости
+PR 36
+68: ## Зависимости
+PR 37
+54: ## Зависимости
+PR 38
+37: - **Звук образцов и запись себя:** нужен проигрыватель (вопрос про `audioplayers` в №34) и слитый №27.
+41: ## Зависимости
+PR 39
+8: - Подключён `flutter_local_notifications`. Сервис `LocalNotificationService`.
+79: ## Зависимости
+81: | Библиотека | Версия | Лицензия | Зачем |
+83: | `flutter_local_notifications` | 23.0.0 | BSD-3-Clause | Локальные напоминания без сервера (ТЗ 11.8 её и называет); разрешено владельцем 25.11. |
+84: | `timezone` | 0.11.2 | BSD-2-Clause | Нужна для `zonedSchedule` у `flutter_local_notifications` (тип `TZDateTime`); новая прямая зависимость, отдельно не согласована — без неё запланировать напоминание нельзя. |
+86: Вместе с `flutter_local_notifications` пришли его части для других платформ (`_platform_interface`, `_linux`, `_windows`, `_web`) — тот же автор, BSD-3-Clause. Android: `com.android.tools:desugar_jdk_libs` 2.1.4 (Apache-2.0) — требование библиотеки.
+PR 40
+40: | Q3 | №27 | пакет модели приложения принимается проверкой; пауза 300; паузы записи независимы |
+54: - №23, №24, №27, №28, №32 — независимы.
+59: - **Решения о зависимостях:**
+60:   - `wakelock_plus` и `app_settings` (№33);
+61:   - `audioplayers` — «Послушать себя» (№34);
+62:   - `share_plus` или метод в `MainActivity` — «Поделиться итогом» (№34);
+63:   - `flutter_local_notifications` — напоминания (№39).
+73: ## Зависимости
+PR 41
+17: ## Зависимости

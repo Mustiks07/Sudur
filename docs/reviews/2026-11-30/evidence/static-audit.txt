@@ -1,0 +1,6 @@
+Pattern scan over added lines; not a credential audit guarantee.
+Credential pattern candidates: 0
+
+Files with added Arabic-range Unicode (counts; canonical sources/mappings require human interpretation):
+{}
+contracts diff against main: 
