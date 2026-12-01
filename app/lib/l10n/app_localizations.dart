@@ -1097,6 +1097,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод] {expected} {heard}'**
   String prototypeCheckTexts(String expected, String heard);
+
+  /// No description provided for @readContinueFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readContinueFromStop;
 }
 
 class _AppLocalizationsDelegate

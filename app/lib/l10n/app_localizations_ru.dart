@@ -547,4 +547,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return 'ожидалось: $expected · услышано: $heard';
   }
+
+  @override
+  String get readContinueFromStop => 'Продолжить с места остановки';
 }

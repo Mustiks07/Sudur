@@ -246,5 +246,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "readContinueFromStop": "[Нужен перевод]"
 }

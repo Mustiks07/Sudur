@@ -276,6 +276,13 @@ final class ReadViewModel extends ChangeNotifier {
           _fail(ReadError.modelMissing);
           return;
         }
+        _continueFrom = null;
+        // A place outside the passage (a changed text) is no place.
+        _resumeAt = switch (await _user.resumePoint(from: from, to: to)) {
+          Ok(value: final at?) when at != from && value.words.contains(at) =>
+            at,
+          _ => null,
+        };
         _resetWords();
         _state = ReadState.ready;
       case Error(:final error):
@@ -283,6 +290,34 @@ final class ReadViewModel extends ChangeNotifier {
         return;
     }
     notifyListeners();
+  }
+
+  /// Where an earlier reading of this passage stopped (ЭЧ-07, review
+  /// F33.6); «Продолжить с места остановки» starts there.
+  WordKey? get resumeAt => _continueFrom == null ? _resumeAt : null;
+  WordKey? _resumeAt;
+
+  /// The word the reading starts from after «Продолжить с места».
+  WordKey? get continueFrom => _continueFrom;
+  WordKey? _continueFrom;
+
+  /// «Продолжить с места остановки»: the words before the place were read
+  /// last time and stay open; listening covers the rest of the passage.
+  void continueFromStop() {
+    final at = _resumeAt;
+    if (_state != ReadState.ready || at == null) return;
+    _continueFrom = at;
+    _resetWords();
+    notifyListeners();
+  }
+
+  /// The words this reading covers: from [continueFrom] or the start.
+  List<WordKey> get _activeWords {
+    final words = _passage?.words ?? const <WordKey>[];
+    final at = _continueFrom;
+    if (at == null) return words;
+    final index = words.indexOf(at);
+    return index < 0 ? words : words.sublist(index);
   }
 
   /// Downloads the model after `modelMissing`, then prepares again.
@@ -351,7 +386,7 @@ final class ReadViewModel extends ChangeNotifier {
     _startedAt = _now();
     final started = await session.execute(
       StartSession(
-        fromWordKey: passage.from,
+        fromWordKey: _activeWords.first,
         toWordKey: passage.to,
         mode: switch (_mode) {
           ReadMode.supported => SessionMode.supported,
@@ -420,14 +455,14 @@ final class ReadViewModel extends ChangeNotifier {
     }
     return ReadingResult(
       stepId: _stepId,
-      from: passage.from,
+      from: _activeWords.first,
       to: passage.to,
       mode: _sessionMode,
       behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
       startedAt: startedAt,
       duration: _now().difference(startedAt),
       words: [
-        for (final word in passage.words)
+        for (final word in _activeWords)
           SessionWordResult(
             wordKey: word,
             outcome: _partialOutcome(word, mistakes[word]),
@@ -552,7 +587,7 @@ final class ReadViewModel extends ChangeNotifier {
     final result = ReadingResult(
       completesStep: !partial,
       stepId: _stepId,
-      from: passage.from,
+      from: _activeWords.first,
       to: passage.to,
       mode: _sessionMode,
       behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
@@ -695,8 +730,16 @@ final class ReadViewModel extends ChangeNotifier {
     _wordStates.clear();
     _letterHints.clear();
     final words = passage.words;
+    final first = _activeWords.isEmpty ? null : _activeWords.first;
+    final start = first == null ? 0 : words.indexOf(first);
     for (final (i, word) in words.indexed) {
-      final visible = _mode == ReadMode.supported || (i == 0 && _showFirstWord);
+      // Read last time: open, as it was left (ЭЧ-07).
+      if (i < start) {
+        _wordStates[word] = MushafWordState.correct;
+        continue;
+      }
+      final visible =
+          _mode == ReadMode.supported || (i == start && _showFirstWord);
       _wordStates[word] = visible
           ? MushafWordState.normal
           : MushafWordState.hidden;

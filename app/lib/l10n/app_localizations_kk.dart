@@ -535,4 +535,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return '[Нужен перевод] $expected $heard';
   }
+
+  @override
+  String get readContinueFromStop => '[Нужен перевод]';
 }

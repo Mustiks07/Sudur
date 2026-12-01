@@ -165,5 +165,6 @@
   "checkCorrected": "[Нужен перевод]",
   "checkUnverified": "[Нужен перевод]",
   "checkDisputed": "[Нужен перевод]",
-  "prototypeCheckTexts": "[Нужен перевод] {expected} {heard}"
+  "prototypeCheckTexts": "[Нужен перевод] {expected} {heard}",
+  "readContinueFromStop": "[Нужен перевод]"
 }
