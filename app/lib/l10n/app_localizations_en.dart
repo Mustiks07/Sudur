@@ -489,4 +489,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return '[Нужен перевод] $surah $ayah';
+  }
 }

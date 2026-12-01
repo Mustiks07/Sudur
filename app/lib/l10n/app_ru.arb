@@ -151,5 +151,17 @@
   "readOpenSettings": "Открыть настройки",
   "todayNothingDue": "На сегодня повторять нечего.",
   "restoreData": "Восстановить мои данные",
-  "readPausedBackground": "Пауза: приложение было свёрнуто. Прочитанное сохранено."
+  "readPausedBackground": "Пауза: приложение было свёрнуто. Прочитанное сохранено.",
+  "mushafAyahHiddenSemantics": "Сура {surah}, аят {ayah}. Текст скрыт",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  }
 }

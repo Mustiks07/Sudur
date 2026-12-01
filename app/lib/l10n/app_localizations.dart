@@ -1013,6 +1013,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get readPausedBackground;
+
+  /// Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод] {surah} {ayah}'**
+  String mushafAyahHiddenSemantics(int surah, int ayah);
 }
 
 class _AppLocalizationsDelegate

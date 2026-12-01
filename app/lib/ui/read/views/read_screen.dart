@@ -547,11 +547,13 @@ final class _PagesView extends StatelessWidget {
                 data: page,
                 fontFamily: passage.fontFamilies[page.pageNumber] ?? '',
                 wordStates: shown,
-                semanticsLabelBuilder: (ayah) => l10n.mushafAyahSemantics(
-                  ayah.surah,
-                  ayah.ayah,
-                  ayah.canonicalText,
-                ),
+                semanticsLabelBuilder: (ayah) => ayah.textHidden
+                    ? l10n.mushafAyahHiddenSemantics(ayah.surah, ayah.ayah)
+                    : l10n.mushafAyahSemantics(
+                        ayah.surah,
+                        ayah.ayah,
+                        ayah.canonicalText,
+                      ),
               ),
             ),
           ),

@@ -501,4 +501,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get readPausedBackground =>
       'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
+
+  @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return 'Сура $surah, аят $ayah. Текст скрыт';
+  }
 }

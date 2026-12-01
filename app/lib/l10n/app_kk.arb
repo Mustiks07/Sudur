@@ -151,5 +151,6 @@
   "readOpenSettings": "[Нужен перевод]",
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
-  "readPausedBackground": "[Нужен перевод]"
+  "readPausedBackground": "[Нужен перевод]",
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}"
 }
