@@ -57,7 +57,7 @@ final class _ReadScreenState extends State<ReadScreen> {
   /// «Назад» while reading: the partial reading is written first (ЭЧ-07).
   Future<void> _leave() async {
     _leaving = true;
-    await _viewModel.finish();
+    await _viewModel.finish(partial: true);
     if (!_closed && mounted) {
       _closed = true;
       Navigator.of(context).pop(ReadOutcome.left);
@@ -348,6 +348,12 @@ final class _Options extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.small),
       child: Column(
         children: [
+          if (viewModel.resumeAt != null)
+            FilledButton.tonal(
+              key: const ValueKey('read-continue'),
+              onPressed: viewModel.continueFromStop,
+              child: Text(l10n.readContinueFromStop),
+            ),
           if (!viewModel.exercise)
             SegmentedButton<ReadMode>(
               key: const ValueKey('read-mode'),
