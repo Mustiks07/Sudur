@@ -88,8 +88,7 @@ void main() {
       keyOf(passage[2]),
       // passage[3] is read with a wrong last letter.
       // A test letter (BEH) by its code, not Quran text.
-      '${keyOf(passage[3]).substring(0, keyOf(passage[3]).length - 1)}'
-          '\u0628',
+      '${keyOf(passage[3]).substring(0, keyOf(passage[3]).length - 1)}\u0628',
       for (final w in passage.skip(4).take(2)) keyOf(w),
     ];
     final script = RecognitionScript(sessionId: 'qa2')..segment(heard);
