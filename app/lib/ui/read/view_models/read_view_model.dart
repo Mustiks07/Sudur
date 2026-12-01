@@ -563,13 +563,14 @@ final class ReadViewModel extends ChangeNotifier {
     }
     _state = ReadState.starting;
     notifyListeners();
-    // «Послушать себя» and the microphone never run together (F34.1).
-    await _device.stopPlaying();
     final session = _sessionFactory.create(configuration);
     _session = session;
     _events = session.events.listen(_onEvent);
     _failures = session.failures.listen((e) => _fail(_errorOf(e)));
     _diagnostics = session.diagnostics.listen(_onDiagnostic);
+    // «Послушать себя» and the microphone never run together (F34.1):
+    // the playback stops before the capture starts.
+    await _device.stopPlaying();
     try {
       await session.configureInput(const PrototypeMicrophoneInput());
     } on Exception catch (e) {
