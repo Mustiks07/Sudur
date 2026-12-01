@@ -34,3 +34,11 @@ String? _libraryNotLoaded(String message) {
   }
   return 'library not loaded';
 }
+
+/// Whether [reason] has the shape [technicalReason] gives: a type name,
+/// optionally with an allowlisted detail. Anything else passed on as a
+/// reason (review N29.1) is not trusted.
+bool isTechnicalReason(String reason) => RegExp(
+  '^[A-Za-z_][A-Za-z0-9_<>]*'
+  r'(: (os error -?\d+|library not loaded(: [A-Za-z0-9._-]+)?))?$',
+).hasMatch(reason);

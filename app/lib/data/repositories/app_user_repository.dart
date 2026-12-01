@@ -1517,8 +1517,10 @@ final class StorageAppUserRepository implements AppUserRepository {
       'kind': 'sudur-diagnostics',
       'createdAt': _clock.now().toUtc().toIso8601String(),
       'os': Platform.operatingSystem,
-      // The technical reason of the error screen the report came from.
-      'failure': ?failure,
+      // The technical reason of the error screen the report came from, only
+      // in the shape technicalReason gives (review N29.1).
+      if (failure != null)
+        'failure': isTechnicalReason(failure) ? failure : 'unrecognized',
     };
     if (!withDiagnostics) return base;
     try {
