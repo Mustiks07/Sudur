@@ -1,0 +1,17 @@
+{
+  "model": "/workspace/review-models/quran-asr-tiny",
+  "canon": "/workspace/Sudur-audio-dec01/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-rerun-2026-12-01/results/corpus.json",
+  "output": "/workspace/audio-rerun-2026-12-01/results/candidate-tiny-p700-i500-realtime.jsonl",
+  "mode": "pipeline",
+  "vad": "/workspace/review-models/silero_vad.onnx",
+  "ids": [
+    "alafasy-112",
+    "husary-112",
+    "sudais-112"
+  ],
+  "realtime": true,
+  "pauseMs": 700,
+  "partialMs": 500,
+  "vadMinSilenceMs": 10
+}

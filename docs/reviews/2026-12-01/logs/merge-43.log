@@ -1,0 +1,7 @@
+Merge made by the 'ort' strategy.
+ packages/follow/lib/src/follower.dart              |   3 +-
+ packages/follow/lib/src/stable_words.dart          | 105 +++++++++++++++++++--
+ .../follow/test/audio_audit_regression_test.dart   |  72 ++++++++++++++
+ packages/follow/test/stable_words_test.dart        |  90 ++++++++++++++++++
+ 4 files changed, 260 insertions(+), 10 deletions(-)
+ create mode 100644 packages/follow/test/audio_audit_regression_test.dart
