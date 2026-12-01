@@ -1,0 +1,16 @@
+{
+  "model": "/workspace/audio-audit-private/models/quran-asr-small",
+  "canon": "/workspace/Sudur-audio-audit/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-audit/results/corpus.json",
+  "output": "/workspace/audio-audit/results/sweep-delay1.jsonl",
+  "mode": "pipeline",
+  "vad": "/workspace/review-models/silero_vad.onnx",
+  "ids": [
+    "alafasy-78",
+    "husary-78",
+    "sudais-78"
+  ],
+  "follow": {
+    "openDelayWords": 1
+  }
+}

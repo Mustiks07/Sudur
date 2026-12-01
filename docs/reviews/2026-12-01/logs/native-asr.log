@@ -1,0 +1,4 @@
+Waiting for another flutter command to release the startup lock...
+00:00 +0: loading /workspace/Sudur-review-dec01/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart
+00:00 +0: loads and decodes in the worker isolate with a real model
+00:01 +1: All tests passed!

@@ -1,0 +1,44 @@
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Merge made by the 'ort' strategy.
+ app/android/app/build.gradle.kts                   |   9 +-
+ app/android/app/src/main/AndroidManifest.xml       |  15 ++
+ app/ios/Runner/AppDelegate.swift                   |   3 +
+ app/lib/config/dependencies.dart                   |  35 ++-
+ app/lib/config/e01_config.dart                     |  10 +
+ app/lib/data/models/reading_models.dart            | 103 ++++++++
+ app/lib/data/repositories/app_user_repository.dart | 213 ++++++++++++++++
+ app/lib/data/services/app_planner_service.dart     |  13 +
+ app/lib/data/services/notification_service.dart    | 153 ++++++++++++
+ app/lib/l10n/app_en.arb                            |  52 +++-
+ app/lib/l10n/app_kk.arb                            |  21 +-
+ app/lib/l10n/app_localizations.dart                | 114 +++++++++
+ app/lib/l10n/app_localizations_en.dart             |  65 +++++
+ app/lib/l10n/app_localizations_kk.dart             |  65 +++++
+ app/lib/l10n/app_localizations_ru.dart             |  67 +++++
+ app/lib/l10n/app_localizations_uz.dart             |  65 +++++
+ app/lib/l10n/app_ru.arb                            |  21 +-
+ app/lib/l10n/app_uz.arb                            |  21 +-
+ app/lib/routing/app_router.dart                    |  12 +
+ app/lib/ui/home/views/home_screen.dart             |  20 +-
+ app/lib/ui/more/views/more_screen.dart             |   8 +-
+ .../progress/view_models/progress_view_model.dart  | 128 ++++++++++
+ app/lib/ui/progress/views/progress_screens.dart    | 272 +++++++++++++++++++++
+ app/pubspec.yaml                                   |   2 +
+ .../repositories/app_user_repository_test.dart     | 190 ++++++++++++++
+ .../test_helpers/fake_app_user_repository.dart     |  25 ++
+ app/test/ui/home/views/home_screen_test.dart       |   2 +
+ app/test/ui/progress/progress_test.dart            | 166 +++++++++++++
+ pubspec.lock                                       |  48 ++++
+ 29 files changed, 1906 insertions(+), 12 deletions(-)
+ create mode 100644 app/lib/data/services/notification_service.dart
+ create mode 100644 app/lib/ui/progress/view_models/progress_view_model.dart
+ create mode 100644 app/lib/ui/progress/views/progress_screens.dart
+ create mode 100644 app/test/ui/progress/progress_test.dart
