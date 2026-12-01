@@ -1,0 +1,30 @@
+[
+  {
+    "label": "content",
+    "exit": 1
+  },
+  {
+    "label": "follow",
+    "exit": 1
+  },
+  {
+    "label": "storage",
+    "exit": 1
+  },
+  {
+    "label": "eval",
+    "exit": 1
+  },
+  {
+    "label": "app",
+    "exit": 1
+  },
+  {
+    "label": "privacy",
+    "exit": 1
+  },
+  {
+    "label": "repository",
+    "exit": 1
+  }
+]

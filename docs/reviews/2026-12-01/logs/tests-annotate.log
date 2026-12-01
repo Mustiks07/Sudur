@@ -1,0 +1,14 @@
+00:00 +0: loading test/annotation_validator_test.dart
+00:00 +0: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +1: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +2: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +3: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +4: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +5: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +6: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +7: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +8: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +9: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +10: test/validate_cli_test.dart: validate command accepts a valid directory
+00:00 +11: test/validate_cli_test.dart: validate command rejects a damaged file
+00:01 +12: All tests passed!

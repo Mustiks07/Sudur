@@ -1,0 +1,13 @@
+Auto-merging app/lib/data/repositories/reading_repository.dart
+CONFLICT (content): Merge conflict in app/lib/data/repositories/reading_repository.dart
+Auto-merging app/lib/l10n/app_en.arb
+Auto-merging app/lib/l10n/app_kk.arb
+Auto-merging app/lib/l10n/app_localizations.dart
+Auto-merging app/lib/l10n/app_localizations_en.dart
+Auto-merging app/lib/l10n/app_localizations_kk.dart
+Auto-merging app/lib/l10n/app_localizations_ru.dart
+Auto-merging app/lib/l10n/app_localizations_uz.dart
+Auto-merging app/lib/l10n/app_ru.arb
+Auto-merging app/lib/l10n/app_uz.arb
+Auto-merging app/test/ui/read/read_test_helpers.dart
+Automatic merge failed; fix conflicts and then commit the result.
