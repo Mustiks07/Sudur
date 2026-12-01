@@ -415,6 +415,13 @@ void main() {
   }) {
     final words = index.passagesOf(78).first;
     return ReadingResult(
+      // Every real reading carries what SessionStarted said (N46.2).
+      versions: const ReadingVersions(
+        modelId: 'model',
+        modelVersion: '1',
+        rulesVersion: 'rules+thresholds-sha256:test',
+        textVersion: 't',
+      ),
       completesStep: completesStep,
       stepId: step.id,
       from: step.from!,
@@ -474,6 +481,16 @@ void main() {
         expect(jsonEncode(plan!.items.toJson()), contains('"done":true'));
       },
     );
+  });
+
+  test('DEC01 QA5 clean reading retains the actual rules version', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(await repository.recordReading(reading(step)));
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rulesVersion, isNot('unknown'));
   });
 
   CheckEvent confirmed(WordKey word) => CheckEvent(

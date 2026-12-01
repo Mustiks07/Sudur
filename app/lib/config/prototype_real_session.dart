@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:asr_sherpa/asr_sherpa.dart';
 import 'package:audio_capture/audio_capture.dart' as audio;
 import 'package:check/check.dart';
+import 'package:content/content.dart' as content;
 import 'package:contracts/contracts.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart';
@@ -134,7 +135,10 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
     _diagnosticSubscription = diagnosticPort.listen(_onDiagnosticMessage);
     late final PrototypeSessionAudioSource source;
     source = PrototypeSessionAudioSource(
-      capture: audio.AudioCaptureService(sessionId: sessionId),
+      capture: audio.AudioCaptureService(
+        sessionId: sessionId,
+        config: audioCaptureConfigOf(_configuration.parameters.audio),
+      ),
       input: _input,
       vadModelPath: _configuration.vadModelPath,
       expectedSessionId: sessionId,
@@ -340,7 +344,8 @@ SessionIsolateWorker createPrototypeSessionWorker(
 ) => buildPrototypeSessionWorker(
   audioSource,
   rawConfiguration,
-  createRecognizer: (sessionId) => SherpaCtcRecognizer(sessionId: sessionId),
+  createRecognizer: (sessionId, config) =>
+      SherpaCtcRecognizer(sessionId: sessionId, config: config),
 );
 
 /// [createPrototypeSessionWorker] with the recognizer as a seam, so tests
@@ -349,7 +354,11 @@ SessionIsolateWorker createPrototypeSessionWorker(
 SessionIsolateWorker buildPrototypeSessionWorker(
   SessionAudioSource audioSource,
   Object? rawConfiguration, {
-  required SpeechRecognizer Function(String sessionId) createRecognizer,
+  required SpeechRecognizer Function(
+    String sessionId,
+    SherpaRecognizerConfig config,
+  )
+  createRecognizer,
 }) {
   if (rawConfiguration is! Map<String, Object?>) {
     throw const PrototypeRealSessionException(
@@ -393,7 +402,10 @@ SessionIsolateWorker buildPrototypeSessionWorker(
   );
   return ReadingSession(
     recognizer: _DiagnosticSpeechRecognizer(
-      createRecognizer(sessionId),
+      createRecognizer(
+        sessionId,
+        recognizerConfigOf(rawConfiguration['recognition']),
+      ),
       diagnosticPort,
     ),
     audioSource: audioSource,
@@ -410,6 +422,52 @@ SessionIsolateWorker buildPrototypeSessionWorker(
     followParams: params.follow,
     checkParams: params.check,
     checkpointStore: _PortCheckpointStore(diagnosticPort),
+  );
+}
+
+/// Sound capture with the parameters of the session's snapshot (review
+/// N46.1): the 12.4 values of the app's config, not the built-in ones of
+/// the package.
+audio.AudioCaptureConfig audioCaptureConfigOf(content.AudioConfig values) =>
+    audio.AudioCaptureConfig(
+      ringBufferSec: values.ringBufferSec,
+      preRollMs: values.preRollMs,
+      postRollMs: values.postRollMs,
+      segmentEndPauseMs: values.segmentEndPauseMs,
+      maxSegmentMs: values.maxSegmentMs,
+      reviewSnippetPadMs: values.reviewSnippetPadMs,
+      quietDbfs: values.quietDbfs,
+      noisyDbfs: values.noisyDbfs,
+      clippingRatio: values.clippingRatio,
+      signalHoldMs: values.signalHoldMs,
+      activityAboveFloorDb: values.activityAboveFloorDb,
+      noiseFloorWindowMs: values.noiseFloorWindowMs,
+    );
+
+/// The recognition values of the snapshot, as they cross to the worker.
+Map<String, Object?> recognitionMessageOf(content.RecognitionConfig values) => {
+  'asrThreads': values.asrThreads,
+  'partialIntervalMs': values.partialIntervalMs,
+  'maxPartialWindowMs': values.maxPartialWindowMs,
+};
+
+/// The recognizer's parameters from [recognitionMessageOf]; a missing or
+/// broken message stops the session instead of using other values.
+SherpaRecognizerConfig recognizerConfigOf(Object? message) {
+  if (message case {
+    'asrThreads': final int threads,
+    'partialIntervalMs': final int partial,
+    'maxPartialWindowMs': final int window,
+  }) {
+    return SherpaRecognizerConfig(
+      asrThreads: threads,
+      partialIntervalMs: partial,
+      maxPartialWindowMs: window,
+    );
+  }
+  throw const PrototypeRealSessionException(
+    'invalidConfiguration',
+    'The recognition parameters are invalid.',
   );
 }
 
@@ -495,6 +553,7 @@ Map<String, Object?> _workerConfiguration(
   'wholeQuranText': configuration.wholeQuranText,
   'normalizerJson': configuration.normalizerJson,
   'thresholdsJson': configuration.thresholdsJson,
+  'recognition': recognitionMessageOf(configuration.parameters.recognition),
   'modelDirectory': configuration.modelDirectory,
   'textVersion': configuration.textVersion,
   'rulesVersion': configuration.rulesVersion,

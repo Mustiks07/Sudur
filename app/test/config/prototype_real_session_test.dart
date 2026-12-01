@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:check/check.dart';
+import 'package:content/content.dart' show RecognitionConfig;
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:session/session.dart';
@@ -30,6 +31,7 @@ void main() {
         }
       ''',
         'thresholdsJson': '{}',
+        'recognition': recognitionMessageOf(RecognitionConfig.defaults),
         'modelDirectory': '/verified/model',
         'textVersion': 'fixture',
         'rulesVersion': 'test-rules',

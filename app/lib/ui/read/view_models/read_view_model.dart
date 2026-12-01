@@ -133,6 +133,8 @@ final class ReadViewModel extends ChangeNotifier {
   var _signalOk = true;
   var _speechOpen = false;
 
+  ReadingVersions? _versions;
+
   // Words heard in this reading, whatever is shown (review N33.1).
   final Set<WordKey> _heard = {};
 
@@ -471,6 +473,7 @@ final class ReadViewModel extends ChangeNotifier {
       hints: _hints,
       checks: _checks.values.toList(),
       unlocked: _unlocked,
+      versions: _versions,
     );
   }
 
@@ -597,6 +600,7 @@ final class ReadViewModel extends ChangeNotifier {
       hints: _hints,
       checks: _checks.values.toList(),
       unlocked: _unlocked,
+      versions: _versions,
     );
     _keepScreenOn(on: false);
     final written = await _user.recordReading(result);
@@ -612,8 +616,9 @@ final class ReadViewModel extends ChangeNotifier {
 
   void _onEvent(SessionEvent event) {
     switch (event) {
-      case SessionStarted():
-        break;
+      case SessionStarted(:final versions):
+        // Kept with the attempt, whatever its checks (review N46.2).
+        _versions = versions;
       case PositionUpdate(:final word):
         _current = word;
         _trackStuck(word);

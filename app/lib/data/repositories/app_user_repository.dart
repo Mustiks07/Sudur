@@ -492,9 +492,11 @@ final class StorageAppUserRepository implements AppUserRepository {
       SessionMode.test => StoredReadingMode.test,
     };
     final startedAtMs = result.startedAt.toUtc().millisecondsSinceEpoch;
-    final versions = result.checks.isEmpty
-        ? null
-        : result.checks.first.versions;
+    // What the session ran with, also for a reading with no check event
+    // (review N46.2); older checkpoints have only their events'.
+    final versions =
+        result.versions ??
+        (result.checks.isEmpty ? null : result.checks.first.versions);
     final written = await storage.transaction(() async {
       // The step is finished in the same transaction as its reading, in the
       // plan of the day the reading started on (review N33.4: across

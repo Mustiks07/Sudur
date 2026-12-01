@@ -116,6 +116,7 @@ final class ReadingResult {
     required Set<WordKey> unlocked,
     this.stepId,
     this.completesStep = false,
+    this.versions,
   }) : words = List.unmodifiable(words),
        hints = Map.unmodifiable(hints),
        checks = List.unmodifiable(checks),
@@ -123,6 +124,11 @@ final class ReadingResult {
 
   /// Step of “Today” that was read, if any.
   final String? stepId;
+
+  /// Model, rules (with the hash of the exact thresholds) and text the
+  /// session ran with, from `SessionStarted`: kept with every attempt, also
+  /// a clean one with no check event (review N46.2).
+  final ReadingVersions? versions;
 
   /// Whether this reading finishes its «Сегодня» step: written together
   /// with the reading, so a crash before «Дальше» does not reopen the step
@@ -195,6 +201,8 @@ final class ReadingResult {
         },
     ],
     'unlocked': [for (final w in unlocked) _key(w)],
+    if (versions case final v?)
+      'versions': [v.modelId, v.modelVersion, v.rulesVersion, v.textVersion],
   };
 
   /// Reads [toCheckpointJson]; throws [FormatException] on anything else.
@@ -203,7 +211,16 @@ final class ReadingResult {
   static ReadingResult fromCheckpointJson(Map<String, Object?> json) {
     try {
       final checks = json['checks']! as List<Object?>;
+      final versions = json['versions'] as List<Object?>?;
       return ReadingResult(
+        versions: versions == null
+            ? null
+            : ReadingVersions(
+                modelId: versions[0]! as String,
+                modelVersion: versions[1]! as String,
+                rulesVersion: versions[2]! as String,
+                textVersion: versions[3]! as String,
+              ),
         stepId: json['stepId'] as String?,
         from: _parseKey(json['from']),
         to: _parseKey(json['to']),

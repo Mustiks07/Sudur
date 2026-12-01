@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:asr_sherpa/asr_sherpa.dart';
+import 'package:audio_capture/audio_capture.dart';
+import 'package:content/content.dart' as config_package;
 import 'package:contracts/contracts.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
@@ -36,9 +39,13 @@ void main() {
 
   /// Reads 78:12–14 skipping one word in a session built by the real
   /// factory from [thresholdsJson].
+  final recognizerConfigs = <SherpaRecognizerConfig>[];
+
   Future<({List<SessionEvent> events, SessionFinished finished})> read(
-    String thresholdsJson,
-  ) async {
+    String thresholdsJson, {
+    config_package.RecognitionConfig recognition =
+        config_package.RecognitionConfig.defaults,
+  }) async {
     final diagnostics = ReceivePort();
     addTearDown(diagnostics.close);
     final recognizer = FakeSpeechRecognizer(
@@ -46,16 +53,24 @@ void main() {
       info: scriptedRecognizerInfo,
     );
     final session =
-        buildPrototypeSessionWorker(FakeSessionAudioSource(), <String, Object?>{
-          'contentJson': content,
-          'normalizerJson': normalizerJson,
-          'thresholdsJson': thresholdsJson,
-          'modelDirectory': '/verified/model',
-          'textVersion': 'fixture',
-          'rulesVersion': 'test-rules',
-          'sessionId': 'aud-10',
-          'diagnosticPort': diagnostics.sendPort,
-        }, createRecognizer: (_) => recognizer)
+        buildPrototypeSessionWorker(
+          FakeSessionAudioSource(),
+          <String, Object?>{
+            'contentJson': content,
+            'normalizerJson': normalizerJson,
+            'thresholdsJson': thresholdsJson,
+            'recognition': recognitionMessageOf(recognition),
+            'modelDirectory': '/verified/model',
+            'textVersion': 'fixture',
+            'rulesVersion': 'test-rules',
+            'sessionId': 'aud-10',
+            'diagnosticPort': diagnostics.sendPort,
+          },
+          createRecognizer: (_, config) {
+            recognizerConfigs.add(config);
+            return recognizer;
+          },
+        )
         // The factory builds a ReadingSession.
         as ReadingSession;
     addTearDown(session.dispose);
@@ -138,5 +153,56 @@ void main() {
         reason: broken,
       );
     }
+  });
+
+  test(
+    "N46.1: the snapshot's recognition values reach the recognizer",
+    () async {
+      recognizerConfigs.clear();
+      const changed = config_package.RecognitionConfig(
+        asrThreads: 1,
+        partialIntervalMs: 1000,
+        maxPartialWindowMs: 6000,
+        deviceTestSmallMax: 0.3,
+        deviceTestTinyMax: 0.6,
+      );
+      await read('{}', recognition: changed);
+      final config = recognizerConfigs.single;
+      expect(config.asrThreads, 1);
+      expect(config.partialIntervalMs, 1000);
+      expect(config.maxPartialWindowMs, 6000);
+    },
+  );
+
+  test("N46.1: the snapshot's sound values reach the capture", () {
+    const changed = config_package.AudioConfig(
+      ringBufferSec: 30,
+      preRollMs: 300,
+      postRollMs: 300,
+      segmentEndPauseMs: 500,
+      maxSegmentMs: 15000,
+      reviewSnippetPadMs: 3000,
+      quietDbfs: -42,
+      noisyDbfs: -35,
+      clippingRatio: 0.01,
+      signalHoldMs: 3000,
+      activityAboveFloorDb: 12,
+      noiseFloorWindowMs: 20000,
+    );
+    final config = audioCaptureConfigOf(changed);
+    expect(config.segmentEndPauseMs, 500);
+    expect(config.activityAboveFloorDb, 12);
+    expect(config.noiseFloorWindowMs, 20000);
+    // Every value of the built-in 12.4 table maps onto the capture's own
+    // defaults: the path changes nothing until a signed config does.
+    final defaults = audioCaptureConfigOf(config_package.AudioConfig.defaults);
+    expect(defaults.toMessage(), const AudioCaptureConfig().toMessage());
+  });
+
+  test('N46.1: no recognition values stop the session', () {
+    expect(
+      () => recognizerConfigOf(null),
+      throwsA(isA<PrototypeRealSessionException>()),
+    );
   });
 }

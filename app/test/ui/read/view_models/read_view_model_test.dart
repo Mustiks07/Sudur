@@ -394,4 +394,27 @@ void main() {
     final started = sessions.session.commands.whereType<StartSession>().single;
     expect(started.fromWordKey, w1);
   });
+
+  test(
+    'N46.2: the versions of SessionStarted go with a clean reading',
+    () async {
+      await viewModel.start();
+      sessions.session.emit(
+        const SessionStarted(
+          sessionId: 's',
+          atMs: 0,
+          fromWordKey: w1,
+          toWordKey: w3,
+          mode: SessionMode.recall,
+          versions: versions,
+        ),
+      );
+      final finishing = viewModel.finish();
+      sessions.session.emit(finishedEvent());
+      await finishing;
+      final result = user.readings.single;
+      expect(result.checks, isEmpty);
+      expect(result.versions, versions);
+    },
+  );
 }

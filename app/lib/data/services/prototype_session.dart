@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:content/content.dart' as content;
 import 'package:contracts/contracts.dart';
 
 /// Audio input selected for a prototype reading session.
@@ -100,6 +101,7 @@ final class PrototypeSessionConfiguration {
     required this.textVersion,
     required this.rulesVersion,
     this.wholeQuranText = false,
+    this.parameters = content.AppConfig.defaults,
   });
 
   /// Canonical reading range shown by the prototype.
@@ -131,6 +133,11 @@ final class PrototypeSessionConfiguration {
 
   /// Follow/check parameter revision used by events.
   final String rulesVersion;
+
+  /// The app's parameters of 12.4 (the signed `config`, or the built-in
+  /// values): sound capture and recognition take theirs from here, once,
+  /// for the whole session (review N46.1).
+  final content.AppConfig parameters;
 }
 
 /// Scripted session used until S05 is merged and retained for UI tests.
