@@ -733,6 +733,14 @@ final class StorageAppUserRepository implements AppUserRepository {
           ];
           await _rebuildUnit(storage, canon, unit, corrected, now);
         }
+        // A hard spot made by this mistake alone goes with it (review
+        // N36.1); one with another confirmed mistake in it stays.
+        await _reviewHardSpots(
+          storage,
+          profile.id,
+          event.wordIndexes.value,
+          now,
+        );
         if (unitId == null) return;
         final state = _unwrap(await storage.units.getState(unitId));
         if (state == null) return;
@@ -1038,6 +1046,62 @@ final class StorageAppUserRepository implements AppUserRepository {
   /// `exerciseContextWords` around them inside their ayahs — the same
   /// place the exercise trains (УП-01). Created once, under the passage
   /// that holds it, due tomorrow; an existing one is left as it is.
+  /// Closes every open hard spot over [words] that no confirmed mistake
+  /// supports any more: without a made-up successful reading, only the
+  /// grounds are gone (review N36.1).
+  Future<void> _reviewHardSpots(
+    StorageService storage,
+    String profileId,
+    List<int> words,
+    int nowMs,
+  ) async {
+    if (words.isEmpty) return;
+    final first = words.reduce(_minInt);
+    final last = words.reduce(_maxInt);
+    final spots = [
+      for (final unit in _unwrap(await storage.units.listForProfile(profileId)))
+        if (unit.kind == UnitKind.hardSpot &&
+            (unit.fromWordIndex ?? last + 1) <= last &&
+            (unit.toWordIndex ?? first - 1) >= first)
+          unit,
+    ];
+    if (spots.isEmpty) return;
+    final grounds = <List<int>>[
+      for (final session in _unwrap(
+        await storage.sessions.listForProfile(profileId),
+      ))
+        for (final e in _unwrap(
+          await storage.checkEvents.listForSession(session.id),
+        ))
+          if (e.state == CheckState.confirmed && _isMistake(e.kind))
+            e.wordIndexes.value,
+    ];
+    for (final spot in spots) {
+      // Units listed above have a range.
+      final from = spot.fromWordIndex!;
+      final to = spot.toWordIndex!;
+      final supported = grounds.any(
+        (indexes) => indexes.any((i) => i >= from && i <= to),
+      );
+      if (supported) continue;
+      final state = _unwrap(await storage.units.getState(spot.id));
+      if (state == null || state.queue == UnitQueue.closed) continue;
+      _unwrap(
+        await storage.units.putState((
+          unitId: state.unitId,
+          queue: UnitQueue.closed,
+          memoryState: state.memoryState,
+          fsrsCard: state.fsrsCard,
+          dueAt: state.dueAt,
+          recentSince: state.recentSince,
+          lastAttemptAt: state.lastAttemptAt,
+          lastMethod: state.lastMethod,
+          updatedAt: nowMs,
+        )),
+      );
+    }
+  }
+
   Future<void> _ensureHardSpot(
     StorageService storage,
     CanonIndex canon,
@@ -1052,12 +1116,32 @@ final class StorageAppUserRepository implements AppUserRepository {
     final from = _maxInt(first - context, canon.ayahOf(first).firstWordIndex);
     final to = _minInt(last + context, canon.ayahOf(last).lastWordIndex);
     final units = _unwrap(await storage.units.listForProfile(profileId));
-    if (units.any(
-      (u) =>
-          u.kind == UnitKind.hardSpot &&
-          u.fromWordIndex == from &&
-          u.toWordIndex == to,
-    )) {
+    final existing = units
+        .where(
+          (u) =>
+              u.kind == UnitKind.hardSpot &&
+              u.fromWordIndex == from &&
+              u.toWordIndex == to,
+        )
+        .firstOrNull;
+    if (existing != null) {
+      // Closed after a dispute, the mistake came again: open it again.
+      final state = _unwrap(await storage.units.getState(existing.id));
+      if (state != null && state.queue == UnitQueue.closed) {
+        _unwrap(
+          await storage.units.putState((
+            unitId: state.unitId,
+            queue: UnitQueue.learning,
+            memoryState: state.memoryState,
+            fsrsCard: state.fsrsCard,
+            dueAt: now.add(const Duration(days: 1)).millisecondsSinceEpoch,
+            recentSince: state.recentSince,
+            lastAttemptAt: state.lastAttemptAt,
+            lastMethod: state.lastMethod,
+            updatedAt: now.millisecondsSinceEpoch,
+          )),
+        );
+      }
       return;
     }
     final parent = units

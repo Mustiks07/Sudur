@@ -909,6 +909,57 @@ void main() {
     expect(after?.queue, before?.queue);
   });
 
+  test('DEC01 R36 disputed sole error leaves no active hard spot', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    final spots = (await units()).where((u) => u.kind == UnitKind.hardSpot);
+    for (final spot in spots) {
+      final state = _value(await storage.units.getState(spot.id));
+      expect(state?.queue, UnitQueue.closed);
+    }
+  });
+
+  test('N36.1: the mistake coming again opens the closed hard spot', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    clock.advance(const Duration(days: 1));
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final spots = (await units()).where((u) => u.kind == UnitKind.hardSpot);
+    expect(spots, isNotEmpty);
+    for (final spot in spots) {
+      final state = _value(await storage.units.getState(spot.id));
+      expect(state?.queue, isNot(UnitQueue.closed));
+    }
+  });
+
   test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps
