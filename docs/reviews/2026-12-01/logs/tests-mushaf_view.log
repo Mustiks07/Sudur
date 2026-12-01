@@ -1,0 +1,7 @@
+00:00 +0: loading /workspace/Sudur-review-dec01/packages/mushaf_view/test/mushaf_page_test.dart
+00:00 +0: MushafPage returns the WordKey for a tapped glyph
+00:00 +1: MushafPage hiding half of the words preserves every rectangle
+00:00 +2: MushafPage uses the supplied builder for the semantics label
+00:00 +3: MushafPage puts the page and each line in repaint boundaries
+00:00 +4: PageFontLoader loads the current page and a ±3 window
+00:00 +5: All tests passed!

@@ -1,0 +1,36 @@
+../flutter/packages/flutter/lib/foundation.dart:12:1: Error: Dart library 'dart:ui' is not available on this platform.
+export 'dart:ui' show VoidCallback;
+^
+Context: The unavailable library 'dart:ui' is imported through these packages:
+
+    audio_audit.dart => package:asr_sherpa => package:flutter => dart:ui
+
+Detailed import paths for (some of) these imports:
+
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/binding.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/binding.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/binding.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/binding.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/binding.dart => package:flutter/src/foundation/debug.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/binding.dart => package:flutter/src/foundation/debug.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/debug.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/debug.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/diagnostics.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/key.dart => package:flutter/src/foundation/diagnostics.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/key.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/key.dart => package:flutter/src/foundation/diagnostics.dart => package:flutter/src/foundation/debug.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/memory_allocations.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/sherpa_ctc_recognizer.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => dart:ui
+    audio_audit.dart => package:asr_sherpa/asr_sherpa.dart => package:asr_sherpa/src/sherpa_ctc_recognizer.dart => package:asr_sherpa/src/recognition_load.dart => package:flutter/foundation.dart => package:flutter/src/foundation/assertions.dart => package:flutter/src/foundation/diagnostics.dart => dart:ui
+    ...
+
+../flutter/packages/flutter/lib/src/foundation/binding.dart:19:8: Error: Dart library 'dart:ui' is not available on this platform.
+import 'dart:ui' as ui show Brightness, PlatformDispatcher, SingletonFlutterWindow, window;
+       ^
+[Remaining repetitive Flutter dart:ui errors omitted.]

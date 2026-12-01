@@ -1,0 +1,6 @@
+432 files checked as UTF-8 text.
+No audio/model/database/git-bundle files.
+No Arabic characters or private-key/token patterns.
+Delivered event traces exclude ASR payloads/tokens/recognized hashes.
+Canonical keys and ground-truth metadata retained.
+SHA-256 manifest included.

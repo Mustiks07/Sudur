@@ -1,0 +1,15 @@
+00:00 +0: loading /workspace/Sudur-review-dec01/packages/storage/test/data_archive_test.dart
+00:00 +0: DEC01 R28 archive cannot contain orphan error event ids
+00:00 +0 -1: DEC01 R28 archive cannot contain orphan error event ids [E]
+  Expected: <Instance of 'Error<void>'>
+    Actual: Ok<void>:<Result<void>.ok(null)>
+     Which: is not an instance of 'Error<void>'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/data_archive_test.dart 111:5                   main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Sudur-review-dec01/packages/storage/test/data_archive_test.dart: DEC01 R28 archive cannot contain orphan error event ids

@@ -1,0 +1,29 @@
+{
+  "model": "/workspace/audio-audit-private/models/quran-asr-small",
+  "canon": "/workspace/Sudur-audio-dec01/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-rerun-2026-12-01/results/robustness-input.json",
+  "output": "/workspace/audio-rerun-2026-12-01/results/vad-study-threshold03.jsonl",
+  "mode": "pipeline",
+  "vad": "/workspace/review-models/silero_vad.onnx",
+  "ids": [
+    "alafasy-robust-clean-control",
+    "alafasy-robust-gain-minus24",
+    "alafasy-robust-telephone",
+    "husary-robust-clean-control",
+    "husary-robust-gain-minus24",
+    "husary-robust-telephone",
+    "sudais-robust-clean-control",
+    "sudais-robust-gain-minus24",
+    "sudais-robust-telephone",
+    "alafasy-robust-long-clean-control",
+    "alafasy-robust-long-gain-minus24",
+    "alafasy-robust-long-telephone",
+    "husary-robust-long-clean-control",
+    "husary-robust-long-gain-minus24",
+    "husary-robust-long-telephone",
+    "sudais-robust-long-clean-control",
+    "sudais-robust-long-gain-minus24",
+    "sudais-robust-long-telephone"
+  ],
+  "vadThreshold": 0.3
+}

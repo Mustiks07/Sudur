@@ -261,5 +261,18 @@
   "courseDemoOnly": "Это демонстрационные уроки: они показывают, как устроен курс. Учебного содержания в них пока нет, и навыки по ним не считаются освоенными.",
   "remindersFailing": "Время сохранено, но телефон не принял напоминания: пока они не придут. Попробуйте ещё раз позже.",
   "reportNoAddress": "Адрес поддержки ещё не задан: выберите в списке, кому отправить сообщение.",
-  "reportText": "Проблема в приложении Sudur. Опишите, что случилось:"
+  "reportText": "Проблема в приложении Sudur. Опишите, что случилось:",
+  "prototypeStrict": "Строгий режим",
+  "checkOmission": "Пропуск",
+  "checkSubstitution": "Замена",
+  "checkInsertion": "Лишнее слово",
+  "checkJump": "Перескок",
+  "checkRepetition": "Повтор",
+  "checkHesitation": "Запинка",
+  "checkPreliminary": "предварительно",
+  "checkConfirmed": "подтверждено",
+  "checkCorrected": "исправлено",
+  "checkUnverified": "не удалось проверить",
+  "checkDisputed": "оспорено",
+  "prototypeCheckTexts": "ожидалось: {expected} · услышано: {heard}"
 }

@@ -1,0 +1,88 @@
+[
+  {
+    "label": "content",
+    "counts": [
+      "0",
+      "1"
+    ],
+    "failedTests": [
+      "DEC01 R24 late arrival cannot overwrite newer config"
+    ],
+    "compileErrors": false
+  },
+  {
+    "label": "follow",
+    "counts": [
+      "0",
+      "1"
+    ],
+    "failedTests": [
+      "DEC01 QA1 repeated word in a new acoustic window is new"
+    ],
+    "compileErrors": false
+  },
+  {
+    "label": "storage",
+    "counts": [
+      "0",
+      "1"
+    ],
+    "failedTests": [
+      "DEC01 R28 archive cannot contain orphan error event ids"
+    ],
+    "compileErrors": false
+  },
+  {
+    "label": "eval",
+    "counts": [
+      "0",
+      "2"
+    ],
+    "failedTests": [
+      "DEC01 QA6 partial coverage is not zero refusals",
+      "DEC01 QA6 one detection must not consume two gold errors"
+    ],
+    "compileErrors": false
+  },
+  {
+    "label": "app",
+    "counts": [
+      "1",
+      "6"
+    ],
+    "failedTests": [
+      "DEC01 R33 background during microphone startup stays paused",
+      "DEC01 QA7 evaluated label without group evidence fails closed",
+      "DEC01 R34 disputed mistake disappears from summary errors",
+      "DEC01 R34 self correction cannot pass a clean learning check",
+      "DEC01 R33 checkpoint preserves heard word in test",
+      "DEC01 QA3 first-letter hint does not speak the whole word"
+    ],
+    "compileErrors": false
+  },
+  {
+    "label": "privacy",
+    "counts": [
+      "0",
+      "1"
+    ],
+    "failedTests": [
+      "DEC01 R40 unknown exception does not export arbitrary payload"
+    ],
+    "compileErrors": false
+  },
+  {
+    "label": "repository",
+    "counts": [
+      "2",
+      "4"
+    ],
+    "failedTests": [
+      "DEC01 R34 dispute rebuild respects unrated partial: true",
+      "DEC01 R38 demo lessons must not feed real skill planning",
+      "DEC01 R36 disputed sole error leaves no active hard spot",
+      "DEC01 QA5 clean reading retains the actual rules version"
+    ],
+    "compileErrors": false
+  }
+]
