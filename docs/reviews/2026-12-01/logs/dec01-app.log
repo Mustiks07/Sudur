@@ -1,0 +1,88 @@
+00:00 +0: loading /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart
+00:00 +0: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 background during microphone startup stays paused
+00:00 +0 -1: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 background during microphone startup stays paused [E]
+  Expected: not ReadState:<ReadState.listening>
+    Actual: ReadState:<ReadState.listening>
+  
+  package:matcher                                           expect
+  package:flutter_test/src/widget_tester.dart 473:18        expect
+  test/ui/read/view_models/dec01_regression_test.dart 31:5  main.<fn>
+  
+00:00 +0 -1: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 QA7 evaluated label without group evidence fails closed
+00:00 +0 -2: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 QA7 evaluated label without group evidence fails closed [E]
+  Expected: ReleaseMode:<ReleaseMode.d>
+    Actual: ReleaseMode:<ReleaseMode.a>
+  
+  package:matcher                                           expect
+  package:flutter_test/src/widget_tester.dart 473:18        expect
+  test/ui/read/view_models/dec01_regression_test.dart 34:5  main.<fn>
+  
+00:00 +0 -2: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 disputed mistake disappears from summary errors
+00:00 +0 -3: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 disputed mistake disappears from summary errors [E]
+  Expected: <0>
+    Actual: <1>
+  
+  package:matcher                                           expect
+  package:flutter_test/src/widget_tester.dart 473:18        expect
+  test/ui/read/view_models/dec01_regression_test.dart 74:5  main.<fn>
+  
+00:00 +0 -3: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 self correction cannot pass a clean learning check
+00:00 +0 -4: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 self correction cannot pass a clean learning check [E]
+  Expected: false
+    Actual: <true>
+  
+  package:matcher                                            expect
+  package:flutter_test/src/widget_tester.dart 473:18         expect
+  test/ui/read/view_models/dec01_regression_test.dart 111:7  main.<fn>
+  
+00:00 +0 -4: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 checkpoint preserves heard word in recall
+00:00 +1 -4: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 checkpoint preserves heard word in test
+00:00 +1 -5: /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 checkpoint preserves heard word in test [E]
+  Expected: SessionWordOutcome:<SessionWordOutcome.read>
+    Actual: SessionWordOutcome:<SessionWordOutcome.notRead>
+  
+  package:matcher                                            expect
+  package:flutter_test/src/widget_tester.dart 473:18         expect
+  test/ui/read/view_models/dec01_regression_test.dart 130:7  main.<fn>
+  
+00:06 +1 -5: /workspace/Sudur-review-dec01/app/test/ui/read/views/dec01_semantics_test.dart: DEC01 QA3 first-letter hint does not speak the whole word
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: not contains 'test-2'
+  Actual: 'SemanticsNode#7\n'
+            '   Rect.fromLTRB(24.0, 72.0, 776.0, 120.0)\n'
+            '   tags: RenderViewport.twoPane\n'
+            '   label:\n'
+            '     "test-2\n'
+            '     ‪(255)‬"\n'
+            '   textDirection: rtl\n'
+            '   indexInParent: 2\n'
+            ''
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/Sudur-review-dec01/app/test/ui/read/views/dec01_semantics_test.dart:38:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/Sudur-review-dec01/app/test/ui/read/views/dec01_semantics_test.dart line 38
+The test description was:
+  DEC01 QA3 first-letter hint does not speak the whole word
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +1 -6: /workspace/Sudur-review-dec01/app/test/ui/read/views/dec01_semantics_test.dart: DEC01 QA3 first-letter hint does not speak the whole word [E]
+  Test failed. See exception logs above.
+  The test description was: DEC01 QA3 first-letter hint does not speak the whole word
+  
+00:07 +1 -6: Some tests failed.
+
+Failing tests:
+  /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 QA7 evaluated label without group evidence fails closed
+  /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 background during microphone startup stays paused
+  /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 checkpoint preserves heard word in test
+  /workspace/Sudur-review-dec01/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 disputed mistake disappears from summary errors
+  ... and 2 more
