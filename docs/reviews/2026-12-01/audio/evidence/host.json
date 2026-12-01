@@ -1,0 +1,7 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpuQuota": "400000 100000",
+  "cpuAffinity": 5,
+  "repo": "/workspace/Sudur-audio-dec01",
+  "head": "598001318bbeeaf7b9d6e7780c6e5a717e86b4d9"
+}

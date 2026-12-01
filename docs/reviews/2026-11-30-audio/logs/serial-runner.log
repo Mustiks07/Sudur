@@ -1,0 +1,7 @@
+No competing audit inference; serial benchmark starts
+{'model': 'small', 'mode': 'performance', 'wallSeconds': 30.526477209001314, 'exitCode': 0, 'maxRssKiB': 722932, 'userSeconds': 57.39409, 'systemSeconds': 2.257737}
+{'model': 'small', 'mode': 'serial', 'wallSeconds': 7.949572774999979, 'exitCode': 0, 'maxRssKiB': 600684, 'userSeconds': 12.163798, 'systemSeconds': 1.100857}
+{'model': 'small', 'mode': 'realtime', 'wallSeconds': 58.973798289000115, 'exitCode': 0, 'maxRssKiB': 602004, 'userSeconds': 16.154888, 'systemSeconds': 1.29043}
+{'model': 'tiny', 'mode': 'performance', 'wallSeconds': 22.216876341999523, 'exitCode': 0, 'maxRssKiB': 658376, 'userSeconds': 42.298616, 'systemSeconds': 1.269099}
+{'model': 'tiny', 'mode': 'serial', 'wallSeconds': 5.927327359000628, 'exitCode': 0, 'maxRssKiB': 501652, 'userSeconds': 9.58735, 'systemSeconds': 0.785195}
+{'model': 'tiny', 'mode': 'realtime', 'wallSeconds': 57.73866492200068, 'exitCode': 0, 'maxRssKiB': 520464, 'userSeconds': 14.506295, 'systemSeconds': 1.156124}

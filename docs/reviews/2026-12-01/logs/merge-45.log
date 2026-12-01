@@ -1,0 +1,10 @@
+Merge made by the 'ort' strategy.
+ .../lib/src/audio_capture_config.dart              |  19 +++
+ packages/audio_capture/lib/src/audio_worker.dart   |  86 ++++++------
+ .../audio_capture/lib/src/segment_stream_plan.dart | 156 +++++++++++++++++++++
+ .../lib/src/signal_quality_estimator.dart          |  36 ++++-
+ .../test/src/segment_stream_plan_test.dart         |  80 +++++++++++
+ .../test/src/signal_quality_estimator_test.dart    |  63 +++++++++
+ 6 files changed, 394 insertions(+), 46 deletions(-)
+ create mode 100644 packages/audio_capture/lib/src/segment_stream_plan.dart
+ create mode 100644 packages/audio_capture/test/src/segment_stream_plan_test.dart
