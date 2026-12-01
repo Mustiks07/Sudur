@@ -1,0 +1,17 @@
+[
+  {
+    "file": "libonnxruntime.so",
+    "sha256": "4b3607aebd1784b26b6f9b20e4bd974c7ab8287043e4d095cb7d2cb40b5e566e",
+    "bytes": 27026609
+  },
+  {
+    "file": "libsherpa-onnx-c-api.so",
+    "sha256": "a62a3c62ee1eefb1c925b1ac1d59d6a941b06e5ceea74308094adef7739458e0",
+    "bytes": 4900704
+  },
+  {
+    "file": "libsherpa-onnx-cxx-api.so",
+    "sha256": "8fabb752c79fb2755040b80884006039c6c0c1981f299ac4b898af04c4649551",
+    "bytes": 266872
+  }
+]

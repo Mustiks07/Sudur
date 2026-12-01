@@ -1,0 +1,29 @@
+00:00 +0: loading test/audio_audit_regression_test.dart
+00:00 +0: AUD-02: a final correction must not silently lose a heard word
+00:00 +0 -1: AUD-02: a final correction must not silently lose a heard word [E]
+  Expected: contains 'b'
+    Actual: MappedListIterable<({String key, String text}), String>:['a', 'x', 'c']
+     Which: does not contain 'b'
+  Final evidence replaces x with b; offset-only consumption loses b.
+  
+  package:matcher                             expect
+  test/audio_audit_regression_test.dart 22:5  main.<fn>
+  
+00:00 +0 -1: AUD-04: alignment must retain distinct acoustic times within a segment
+00:00 +0 -2: AUD-04: alignment must retain distinct acoustic times within a segment [E]
+  Expected: a value less than <5000>
+    Actual: <5000>
+     Which: is not a value less than <5000>
+  A 5-second segment is not a point in time for self-correction and poor-signal attribution.
+  
+  package:matcher                             expect
+  test/audio_audit_regression_test.dart 65:5  main.<fn>
+  
+00:00 +0 -2: Some tests failed.
+
+Failing tests:
+  test/audio_audit_regression_test.dart: AUD-02: a final correction must not silently lose a heard word
+  test/audio_audit_regression_test.dart: AUD-04: alignment must retain distinct acoustic times within a segment
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
