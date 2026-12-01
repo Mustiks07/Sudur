@@ -447,6 +447,8 @@ void main() {
 
       viewModel.closeReview();
       expect(sessions.session.reviewsClosed, 1);
+      // The player and its copy of the audio are dropped (N34.4).
+      expect(device.releases, 1);
       expect(viewModel.canListenToSelf('c1'), isFalse);
     },
   );

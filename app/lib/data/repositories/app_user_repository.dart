@@ -771,6 +771,25 @@ final class StorageAppUserRepository implements AppUserRepository {
     );
   }
 
+  AttemptData _withRating(AttemptData attempt, AttemptRating rating) => (
+    id: attempt.id,
+    unitId: attempt.unitId,
+    sessionId: attempt.sessionId,
+    mode: attempt.mode,
+    outcome: attempt.outcome,
+    hints: attempt.hints,
+    errorEventIds: attempt.errorEventIds,
+    rating: rating,
+    method: attempt.method,
+    durationMs: attempt.durationMs,
+    words: attempt.words,
+    modelId: attempt.modelId,
+    modelVersion: attempt.modelVersion,
+    rulesVersion: attempt.rulesVersion,
+    textVersion: attempt.textVersion,
+    createdAt: attempt.createdAt,
+  );
+
   /// Rebuilds [unit] from the start through its attempts in order, so a
   /// rating taken away leaves no trace in the card, the queue or the due
   /// date; ratings of the other attempts are judged again the same way.
@@ -818,14 +837,26 @@ final class StorageAppUserRepository implements AppUserRepository {
         duration: Duration(milliseconds: a.durationMs),
         wordCount: a.words == 0 ? 1 : a.words,
       );
+      // Only what was rated is replayed (review N34.2): an attempt without
+      // a rating — a partial reading, a disputed one, reading with support
+      // — never moved the card and does not move it now.
       plan =
-          a.outcome == AttemptOutcome.disputed ||
+          a.rating == null ||
+              a.outcome == AttemptOutcome.disputed ||
               a.mode == StoredReadingMode.supported
           ? plan
           : _planner.applyReading(plan, attempt);
-      // The disputed attempt is stored without its rating.
+      // The disputed attempt is stored without its rating; a rated one
+      // keeps the rating the replay gave it, so the stored history matches
+      // the card (review N34.2).
       if (a.outcome == AttemptOutcome.disputed) {
         _unwrap(await storage.attempts.replace(a));
+      } else if (a.rating != null) {
+        final rating = plan.history.last.assessment.rating;
+        final replayed = rating == null ? null : _storedRating(rating);
+        if (replayed != null && replayed != a.rating) {
+          _unwrap(await storage.attempts.replace(_withRating(a, replayed)));
+        }
       }
     }
     _unwrap(

@@ -833,6 +833,82 @@ void main() {
     expect(_value(await repository.recoverInterruptedReading()), isFalse);
   });
 
+  for (final withPartial in [false, true]) {
+    test(
+      'DEC01 R34 dispute rebuild respects unrated partial: $withPartial',
+      () async {
+        _value(await repository.completeOnboarding(draft()));
+        final step = _value(await repository.loadToday()).steps
+            .firstWhere((s) => s.unitId != null);
+        final before = _value(await storage.units.getState(step.unitId!));
+        if (withPartial) {
+          final full = reading(step);
+          final partial = ReadingResult(
+            from: full.from,
+            to: full.to,
+            mode: full.mode,
+            behavior: full.behavior,
+            startedAt: full.startedAt,
+            duration: full.duration,
+            words: [
+              for (final (i, w) in full.words.indexed)
+                SessionWordResult(
+                  wordKey: w.wordKey,
+                  outcome: i == 0
+                      ? SessionWordOutcome.readWithHint
+                      : SessionWordOutcome.notRead,
+                ),
+            ],
+            hints: const {HintKind.word: 1},
+            checks: const [],
+            unlocked: {},
+          );
+          _value(await repository.recordReading(partial));
+          expect(
+            _value(await storage.attempts.listForUnit(step.unitId!))
+                .single
+                .rating,
+            isNull,
+          );
+        }
+        clock.advance(const Duration(days: 1));
+        final saved = _value(
+          await repository.recordReading(
+            reading(step, checks: [confirmed(step.from!)]),
+          ),
+        );
+        _value(
+          await repository.disputeCheck(
+            saved.eventIds['e1']!,
+            unitId: saved.unitId,
+          ),
+        );
+        final after = _value(await storage.units.getState(step.unitId!));
+        expect(after?.fsrsCard?.value, before?.fsrsCard?.value);
+      },
+    );
+  }
+
+  test('DEC01 R34 dispute preserves the originally familiar queue', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    final before = _value(await storage.units.getState(step.unitId!));
+    final saved = _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    _value(
+      await repository.disputeCheck(
+        saved.eventIds['e1']!,
+        unitId: saved.unitId,
+      ),
+    );
+    final after = _value(await storage.units.getState(step.unitId!));
+    expect(after?.queue, before?.queue);
+  });
+
   test('REVIEW R34 disputing a mistake must remove its FSRS rating', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps

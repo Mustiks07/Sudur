@@ -263,7 +263,7 @@ final class ReadViewModel extends ChangeNotifier {
 
   /// Counts of the summary (РБ-05).
   ReviewSummary get summary {
-    final words = _result?.words ?? const <SessionWordResult>[];
+    final words = _currentWords;
     var independent = 0;
     var hinted = 0;
     var errors = 0;
@@ -292,38 +292,62 @@ final class ReadViewModel extends ChangeNotifier {
     );
   }
 
-  /// «Прочитано чисто» (13.4) only for a reading that was checked: every
-  /// word read (with a hint or a correction at most), none skipped, none
-  /// that could not be checked, the sound good enough, and no confirmed
-  /// mistake. Silence is never clean (review F34.2).
-  bool get clean {
-    final result = _result;
-    if (result == null || !_audioSuitable || result.words.isEmpty) {
-      return false;
+  /// The words of the result as they stand now (review N34.3): a mistake
+  /// the reader disputed («Не согласен») is no longer an error but a word
+  /// that needs checking again; other mistakes stay.
+  List<SessionWordResult> get _currentWords {
+    final words = _result?.words ?? const <SessionWordResult>[];
+    final confirmed = <WordKey>{};
+    final disputed = <WordKey>{};
+    for (final check in _checks.values) {
+      if (!_isMistake(check.kind)) continue;
+      if (check.state == CheckState.confirmed) confirmed.addAll(check.words);
+      if (check.state == CheckState.disputed) disputed.addAll(check.words);
     }
-    final allChecked = result.words.every(
+    return [
+      for (final word in words)
+        if (word.outcome == SessionWordOutcome.error &&
+            disputed.contains(word.wordKey) &&
+            !confirmed.contains(word.wordKey))
+          SessionWordResult(
+            wordKey: word.wordKey,
+            outcome: SessionWordOutcome.unverified,
+          )
+        else
+          word,
+    ];
+  }
+
+  /// «Прочитано чисто» (13.4) only for a reading that was checked and read
+  /// on one's own: every word read (a hint at most), none corrected,
+  /// disputed, skipped or unchecked, the sound good enough, no confirmed
+  /// mistake. Silence is never clean (F34.2); a self-correction is «Трудно»
+  /// in 3.4, not a clean reading (review N34.1).
+  bool get clean {
+    final words = _currentWords;
+    if (_result == null || !_audioSuitable || words.isEmpty) return false;
+    final allRead = words.every(
       (w) => switch (w.outcome) {
-        SessionWordOutcome.read ||
-        SessionWordOutcome.readWithHint ||
-        SessionWordOutcome.corrected => true,
+        SessionWordOutcome.read || SessionWordOutcome.readWithHint => true,
         _ => false,
       },
     );
-    return allChecked &&
-        result.unlocked.isEmpty &&
+    return allRead &&
+        _unlocked.isEmpty &&
         !_checks.values.any(
-          (c) => _isMistake(c.kind) && c.state == CheckState.confirmed,
+          (c) =>
+              _isMistake(c.kind) &&
+              (c.state == CheckState.confirmed ||
+                  c.state == CheckState.disputed),
         );
   }
 
-  /// Clean and with no hint: a step of learning or an exercise is passed.
+  /// Clean and with no hint: a step of learning or an exercise is passed
+  /// (ЗН-02, УП-07).
   bool get cleanWithoutHints =>
       clean &&
       !_hints.values.any((n) => n > 0) &&
-      !(_result?.words.any(
-            (w) => w.outcome == SessionWordOutcome.readWithHint,
-          ) ??
-          true);
+      _currentWords.every((w) => w.outcome == SessionWordOutcome.read);
 
   var _audioSuitable = false;
 
@@ -349,7 +373,8 @@ final class ReadViewModel extends ChangeNotifier {
 
   /// Leaving «Разбор»: kept audio is dropped (ЗВ-07).
   void closeReview() {
-    unawaited(_device.stopPlaying());
+    // The player and its copy of the audio go, not only the sound (N34.4).
+    unawaited(_device.releasePlayback());
     _session?.closeReview();
   }
 
