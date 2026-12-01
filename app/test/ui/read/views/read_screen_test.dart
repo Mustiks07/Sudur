@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/read/view_models/read_view_model.dart';
 import 'package:sudur/ui/read/views/read_screen.dart';
@@ -66,6 +67,38 @@ void main() {
     final hidden = tester.widget<Text>(find.text('test-2'));
     expect(hidden.style?.color, Colors.transparent);
     expect(find.text('Начинайте читать'), findsOneWidget);
+    expect(find.byKey(const ValueKey('read-mode')), findsOneWidget);
+  });
+
+  testWidgets('QA7 / AUD-01: a model not evaluated offers no strict '
+      'behavior and no hidden text, and says mistakes are not marked', (
+    tester,
+  ) async {
+    reading.release = ReleaseGate.closed;
+    await pump(tester);
+
+    expect(find.byKey(const ValueKey('read-mode')), findsNothing);
+    expect(find.text('Строгий режим'), findsNothing);
+    expect(find.byKey(const ValueKey('read-experiment')), findsNothing);
+    expect(
+      find.text(
+        'Ошибки пока не отмечаются: проверка ошибок ещё не прошла оценку. '
+        'Проверьте себя сами.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('QA7 / AUD-01: the development build marks the experiment', (
+    tester,
+  ) async {
+    reading.release = const ReleaseGate(
+      mode: ReleaseMode.d,
+      experimental: true,
+    );
+    await pump(tester);
+
+    expect(find.byKey(const ValueKey('read-experiment')), findsOneWidget);
     expect(find.byKey(const ValueKey('read-mode')), findsOneWidget);
   });
 

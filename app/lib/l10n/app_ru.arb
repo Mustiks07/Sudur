@@ -262,5 +262,13 @@
   "courseDemoOnly": "Это демонстрационные уроки: они показывают, как устроен курс. Учебного содержания в них пока нет, и навыки по ним не считаются освоенными.",
   "remindersFailing": "Время сохранено, но телефон не принял напоминания: пока они не придут. Попробуйте ещё раз позже.",
   "reportNoAddress": "Адрес поддержки ещё не задан: выберите в списке, кому отправить сообщение.",
-  "reportText": "Проблема в приложении Sudur. Опишите, что случилось:"
+  "reportText": "Проблема в приложении Sudur. Опишите, что случилось:",
+  "readExperimentLabel": "Эксперимент: проверка ошибок ещё не оценена",
+  "@readExperimentLabel": {
+    "description": "Development build only: checking is shown although the model has not passed the evaluation (docs/tz 5.3)."
+  },
+  "readChecksNotEvaluated": "Ошибки пока не отмечаются: проверка ошибок ещё не прошла оценку. Проверьте себя сами.",
+  "@readChecksNotEvaluated": {
+    "description": "Shown instead of the checks notice while the model has not passed the evaluation (release mode below Б)."
+  }
 }

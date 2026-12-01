@@ -860,4 +860,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportText => '[Нужен перевод]';
+
+  @override
+  String get readExperimentLabel => '[Нужен перевод]';
+
+  @override
+  String get readChecksNotEvaluated => '[Нужен перевод]';
 }

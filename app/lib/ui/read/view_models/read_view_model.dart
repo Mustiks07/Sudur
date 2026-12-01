@@ -226,6 +226,22 @@ final class ReadViewModel extends ChangeNotifier {
 
   /// Strict behavior (ЭЧ-05); changes only before the start.
   bool get strict => _strict;
+
+  ReleaseGate get _release => _passage?.release ?? ReleaseGate.closed;
+
+  /// Whether mistakes are announced and go into the plan: only when the
+  /// model's evaluation allows it (docs/tz 5.3, review AUD-01).
+  bool get announcesMistakes => _release.announcesMistakes;
+
+  /// Whether strict behavior may be chosen (release mode А).
+  bool get strictAvailable => _release.strictAllowed;
+
+  /// Whether reading with hidden text may be chosen (not in mode Г).
+  bool get hiddenTextAvailable => _release.hiddenTextAllowed;
+
+  /// Development build with a model not evaluated for mode А: the screen
+  /// says «experiment, no evaluation».
+  bool get experimentLabel => _release.showsExperimentLabel;
   var _strict = false;
 
   /// Whether the first word of the passage stays visible (ЭЧ-13).
@@ -312,7 +328,7 @@ final class ReadViewModel extends ChangeNotifier {
     return allChecked &&
         result.unlocked.isEmpty &&
         !_checks.values.any(
-          (c) => _isMistake(c.kind) && c.state == CheckState.confirmed,
+          (c) => _announces(c) && c.state == CheckState.confirmed,
         );
   }
 
@@ -366,12 +382,13 @@ final class ReadViewModel extends ChangeNotifier {
   /// Events of the passage for the list, in order, filtered.
   List<CheckEvent> get reviewChecks => [
     for (final check in _checks.values)
-      if (switch (_reviewFilter) {
-        ReviewFilter.all => true,
-        ReviewFilter.errors => check.state == CheckState.confirmed,
-        ReviewFilter.corrections => check.state == CheckState.corrected,
-        ReviewFilter.unverified => check.state == CheckState.unverified,
-      })
+      if ((announcesMistakes || !_isMistake(check.kind)) &&
+          switch (_reviewFilter) {
+            ReviewFilter.all => true,
+            ReviewFilter.errors => check.state == CheckState.confirmed,
+            ReviewFilter.corrections => check.state == CheckState.corrected,
+            ReviewFilter.unverified => check.state == CheckState.unverified,
+          })
         check,
   ];
 
@@ -445,6 +462,9 @@ final class ReadViewModel extends ChangeNotifier {
           _fail(ReadError.modelMissing);
           return;
         }
+        // What the model's evaluation allows (docs/tz 5.3, AUD-01).
+        if (!value.release.strictAllowed) _strict = false;
+        if (!value.release.hiddenTextAllowed) _mode = ReadMode.supported;
         _resetWords();
         _state = ReadState.ready;
       case Error(:final error):
@@ -483,6 +503,7 @@ final class ReadViewModel extends ChangeNotifier {
   /// Chooses the mode before the start.
   void setMode(ReadMode value) {
     if (_state != ReadState.ready || value == _mode || exercise) return;
+    if (value != ReadMode.supported && !hiddenTextAvailable) return;
     _mode = value;
     _resetWords();
     notifyListeners();
@@ -490,7 +511,7 @@ final class ReadViewModel extends ChangeNotifier {
 
   /// Chooses strict behavior before the start.
   void setStrict({required bool value}) {
-    if (_state != ReadState.ready) return;
+    if (_state != ReadState.ready || (value && !strictAvailable)) return;
     _strict = value;
     notifyListeners();
   }
@@ -597,7 +618,7 @@ final class ReadViewModel extends ChangeNotifier {
           ),
       ],
       hints: _hints,
-      checks: _checks.values.toList(),
+      checks: announcesMistakes ? _checks.values.toList() : const [],
       unlocked: _unlocked,
     );
   }
@@ -691,9 +712,10 @@ final class ReadViewModel extends ChangeNotifier {
       behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
       startedAt: _startedAt ?? _now(),
       duration: _now().difference(_startedAt ?? _now()),
-      words: event.words,
+      words: [for (final w in event.words) _announced(w)],
       hints: _hints,
-      checks: _checks.values.toList(),
+      // Without an evaluated check no mistake goes into the plan.
+      checks: announcesMistakes ? _checks.values.toList() : const [],
       unlocked: _unlocked,
     );
     _keepScreenOn(on: false);
@@ -707,7 +729,7 @@ final class ReadViewModel extends ChangeNotifier {
     }
     // «Проверяю себя» showed nothing while reading: the marks appear now.
     for (final check in _checks.values) {
-      if (_isMistake(check.kind)) _markCheck(check.words, check.state);
+      if (_announces(check)) _markCheck(check.words, check.state);
     }
     _result = result;
     _state = ReadState.finished;
@@ -748,7 +770,7 @@ final class ReadViewModel extends ChangeNotifier {
         _checks[event.eventId] = event;
         // A repetition or a hesitation is an observation, not a mistake:
         // the word keeps its colour (AUD-03).
-        if (_mode != ReadMode.test && _isMistake(event.kind)) {
+        if (_mode != ReadMode.test && _announces(event)) {
           _markCheck(event.words, event.state);
         }
         if (_strict && _isMistake(event.kind)) _onStrictMistake(event);
@@ -756,7 +778,7 @@ final class ReadViewModel extends ChangeNotifier {
         final check = _checks[eventId];
         if (check != null) {
           _checks[eventId] = _withState(check, to);
-          if (_mode != ReadMode.test && _isMistake(check.kind)) {
+          if (_mode != ReadMode.test && _announces(check)) {
             _markCheck(check.words, to);
           }
         }
@@ -770,7 +792,7 @@ final class ReadViewModel extends ChangeNotifier {
         for (final word in event.words) {
           _wordStates[word.wordKey] = _unlocked.contains(word.wordKey)
               ? MushafWordState.notHeard
-              : _stateOfOutcome(word.outcome);
+              : _stateOfOutcome(_announced(word).outcome);
         }
         final finished = _finished ??= Completer<SessionFinished?>();
         if (!finished.isCompleted) finished.complete(event);
@@ -814,6 +836,21 @@ final class ReadViewModel extends ChangeNotifier {
     _strictFails = 0;
     _offerHint = false;
   }
+
+  /// Whether [check] is a mistake the screen may announce.
+  bool _announces(CheckEvent check) =>
+      announcesMistakes && _isMistake(check.kind);
+
+  /// [word] as the reader may see it: without an evaluated check a mistake
+  /// is not announced — the word could not be checked (AUD-01). What was
+  /// heard is never changed (ПО-13); only the verdict is withheld.
+  SessionWordResult _announced(SessionWordResult word) =>
+      announcesMistakes || word.outcome != SessionWordOutcome.error
+      ? word
+      : SessionWordResult(
+          wordKey: word.wordKey,
+          outcome: SessionWordOutcome.unverified,
+        );
 
   void _markCheck(List<WordKey> words, CheckState state) {
     final visual = switch (state) {

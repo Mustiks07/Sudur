@@ -348,7 +348,14 @@ final class _Options extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.small),
       child: Column(
         children: [
-          if (!viewModel.exercise)
+          if (viewModel.experimentLabel)
+            Text(
+              l10n.readExperimentLabel,
+              key: const ValueKey('read-experiment'),
+              style: Theme.of(context).textTheme.labelLarge,
+              textAlign: TextAlign.center,
+            ),
+          if (!viewModel.exercise && viewModel.hiddenTextAvailable)
             SegmentedButton<ReadMode>(
               key: const ValueKey('read-mode'),
               segments: [
@@ -372,11 +379,12 @@ final class _Options extends StatelessWidget {
             spacing: AppSpacing.medium,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _Toggle(
-                label: l10n.readStrict,
-                value: viewModel.strict,
-                onChanged: (v) => viewModel.setStrict(value: v),
-              ),
+              if (viewModel.strictAvailable)
+                _Toggle(
+                  label: l10n.readStrict,
+                  value: viewModel.strict,
+                  onChanged: (v) => viewModel.setStrict(value: v),
+                ),
               if (viewModel.mode != ReadMode.supported)
                 _Toggle(
                   label: l10n.readShowFirstWord,
@@ -386,7 +394,9 @@ final class _Options extends StatelessWidget {
             ],
           ),
           Text(
-            l10n.readChecksNotice,
+            viewModel.announcesMistakes
+                ? l10n.readChecksNotice
+                : l10n.readChecksNotEvaluated,
             style: Theme.of(context).textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),

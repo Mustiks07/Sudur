@@ -1687,6 +1687,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get reportText;
+
+  /// No description provided for @readExperimentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readExperimentLabel;
+
+  /// No description provided for @readChecksNotEvaluated.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readChecksNotEvaluated;
 }
 
 class _AppLocalizationsDelegate

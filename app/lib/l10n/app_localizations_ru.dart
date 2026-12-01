@@ -887,4 +887,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reportText =>
       'Проблема в приложении Sudur. Опишите, что случилось:';
+
+  @override
+  String get readExperimentLabel =>
+      'Эксперимент: проверка ошибок ещё не оценена';
+
+  @override
+  String get readChecksNotEvaluated =>
+      'Ошибки пока не отмечаются: проверка ошибок ещё не прошла оценку. Проверьте себя сами.';
 }

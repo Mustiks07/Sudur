@@ -42,12 +42,16 @@ const List<int> _layoutPages = [582, 583];
 final class LocalReadingRepository implements ReadingRepository {
   /// Creates the repository.
   const LocalReadingRepository(
-    this._installer, [
+    this._installer, {
     this._parser = const PrototypeContentParser(),
-  ]);
+    this._experimentalCheck = false,
+  });
 
   final PrototypeAssetInstaller _installer;
   final PrototypeContentParser _parser;
+
+  /// Development build: checking stays available, marked as an experiment.
+  final bool _experimentalCheck;
 
   @override
   Future<Result<ReadingPassage>> prepare({
@@ -85,6 +89,15 @@ final class LocalReadingRepository implements ReadingRepository {
                 )
               : null,
           limits: withVoice ? await _limits(model) : null,
+          release: ReleaseGate(
+            mode: withVoice
+                ? releaseModeOf(
+                    await File('$model/eval.json').readAsString(),
+                    rulesVersion: readingRulesVersion,
+                  )
+                : ReleaseMode.d,
+            experimental: _experimentalCheck,
+          ),
         ),
       );
     } on Exception catch (error) {
@@ -150,6 +163,37 @@ final class LocalReadingRepository implements ReadingRepository {
       strictMaxWaitMs: value('strictMaxWaitMs'),
     );
   }
+}
+
+/// The release mode an `eval.json` grants (docs/tz 5.3, review AUD-01).
+///
+/// Only a real evaluation counts: `releaseMode` as the evaluation report
+/// writes it («А»…«Г»), made with [rulesVersion]. Anything else — a model
+/// never evaluated (`status: notEvaluated`), an evaluation of other rules,
+/// a broken file — is mode Г.
+@visibleForTesting
+ReleaseMode releaseModeOf(String evalJson, {required String rulesVersion}) {
+  final Object? json;
+  try {
+    json = jsonDecode(evalJson);
+  } on FormatException {
+    return ReleaseMode.d;
+  }
+  if (json
+      case {
+        'status': 'evaluated',
+        'rulesVersion': final String rules,
+        'releaseMode': final String letter,
+      }
+      when rules == rulesVersion) {
+    return switch (letter) {
+      'А' => ReleaseMode.a,
+      'Б' => ReleaseMode.b,
+      'В' => ReleaseMode.c,
+      _ => ReleaseMode.d,
+    };
+  }
+  return ReleaseMode.d;
 }
 
 /// The words of [from]–[to] from the whole-Quran text JSON (format 2),

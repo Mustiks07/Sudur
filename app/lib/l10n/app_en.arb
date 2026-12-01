@@ -457,5 +457,7 @@
   "courseDemoOnly": "[Нужен перевод]",
   "remindersFailing": "[Нужен перевод]",
   "reportNoAddress": "[Нужен перевод]",
-  "reportText": "[Нужен перевод]"
+  "reportText": "[Нужен перевод]",
+  "readExperimentLabel": "[Нужен перевод]",
+  "readChecksNotEvaluated": "[Нужен перевод]"
 }

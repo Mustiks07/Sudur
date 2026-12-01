@@ -1,4 +1,5 @@
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 
@@ -67,6 +68,7 @@ final class ReadingPassage {
     required this.limits,
     this.pages,
     this.fontFamilies = const {},
+    this.release = ReleaseGate.closed,
   }) : ayahs = List.unmodifiable(ayahs);
 
   /// First word.
@@ -92,11 +94,65 @@ final class ReadingPassage {
   /// Limits from the model package; `null` without a model.
   final ReadingLimits? limits;
 
+  /// What the model's evaluation allows (docs/tz 5.3, review AUD-01).
+  final ReleaseGate release;
+
   /// Words of the passage in reading order.
   List<WordKey> get words => [
     for (final ayah in ayahs)
       for (final word in ayah.words) word.key,
   ];
+}
+
+/// Release mode by the result of the model's evaluation (docs/tz 5.3).
+enum ReleaseMode {
+  /// А: every threshold passed — checking while reading, gentle and strict.
+  a,
+
+  /// Б: precision and false alarms fine, recall lower — checking, no
+  /// strict behavior.
+  b,
+
+  /// В: precision or false alarms not fine — following and self-check;
+  /// the app announces no mistakes.
+  c,
+
+  /// Г: following failed too, or the model was never evaluated — reading
+  /// with support on the visible text and self-check.
+  d,
+}
+
+/// What the reading screen may do with a model (review AUD-01): the
+/// release mode from the model package's `eval.json`, and whether this is
+/// the development build, where everything stays available as an
+/// experiment with an explicit label.
+@immutable
+final class ReleaseGate {
+  /// Creates a gate.
+  const ReleaseGate({required this.mode, this.experimental = false});
+
+  /// No evaluation: mode Г, no experiment.
+  static const ReleaseGate closed = ReleaseGate(mode: ReleaseMode.d);
+
+  /// Release mode by the evaluation.
+  final ReleaseMode mode;
+
+  /// Development build: everything available, marked as an experiment.
+  final bool experimental;
+
+  /// Whether mistakes are announced and affect the plan (А, Б).
+  bool get announcesMistakes =>
+      experimental || mode == ReleaseMode.a || mode == ReleaseMode.b;
+
+  /// Whether strict behavior is offered (А only).
+  bool get strictAllowed => experimental || mode == ReleaseMode.a;
+
+  /// Whether reading with hidden text is offered: it relies on following,
+  /// which failed in Г.
+  bool get hiddenTextAllowed => experimental || mode != ReleaseMode.d;
+
+  /// Whether the screen shows «experiment, no evaluation».
+  bool get showsExperimentLabel => experimental && mode != ReleaseMode.a;
 }
 
 /// Where a written reading is stored: ids for later actions in «Разбор».

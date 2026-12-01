@@ -10,7 +10,13 @@ const w1 = WordKey(2, 255, 1);
 const w2 = WordKey(2, 255, 2);
 const w3 = WordKey(2, 255, 3);
 
-ReadingPassage testPassage({bool voice = true}) => ReadingPassage(
+/// [release] is mode А by default: the tests of checking need a model
+/// whose evaluation allows it (AUD-01 has its own tests).
+ReadingPassage testPassage({
+  bool voice = true,
+  ReleaseGate release = const ReleaseGate(mode: ReleaseMode.a),
+}) => ReadingPassage(
+  release: release,
   from: w1,
   to: w3,
   ayahs: [
@@ -49,9 +55,15 @@ ReadingPassage testPassage({bool voice = true}) => ReadingPassage(
 final class FakeReadingRepository implements ReadingRepository {
   // The class name keeps the fake easy to scan.
   // ignore: unnecessary_type_name_in_constructor
-  FakeReadingRepository({this.voice = true});
+  FakeReadingRepository({
+    this.voice = true,
+    this.release = const ReleaseGate(mode: ReleaseMode.a),
+  });
 
   bool voice;
+
+  /// What the model's evaluation allows (AUD-01).
+  ReleaseGate release;
   int downloads = 0;
 
   /// The model counts as installed but its files are damaged: preparing
@@ -67,7 +79,7 @@ final class FakeReadingRepository implements ReadingRepository {
     if (voice && brokenVoice) {
       return const Result.error(FormatException('normalizer.json broken'));
     }
-    return Result.ok(testPassage(voice: voice && this.voice));
+    return Result.ok(testPassage(voice: voice && this.voice, release: release));
   }
 
   @override

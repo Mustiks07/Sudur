@@ -90,7 +90,10 @@ class AppDependencies extends StatelessWidget {
         Provider<PrototypeRepository>.value(value: repository),
         Provider<DeviceService>.value(value: device),
         Provider<ReadingRepository>.value(
-          value: LocalReadingRepository(installer),
+          value: LocalReadingRepository(
+            installer,
+            experimentalCheck: config == AppConfig.dev,
+          ),
         ),
         Provider<ExerciseRepository>.value(
           value: LocalExerciseRepository(
