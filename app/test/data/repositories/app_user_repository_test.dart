@@ -1496,7 +1496,9 @@ void main() {
       'when the database cannot be read', () async {
     final broken = StorageAppUserRepository(
       storage: AppStorageService.opening(
-        () async => throw StateError('libsqlite3.so not found'),
+        () async => throw ArgumentError(
+          "Failed to load dynamic library 'libsqlite3.so': dlopen failed",
+        ),
       ),
       files: const AppFileService(_FakePlatform()),
       modelInstaller: PrototypeAssetInstaller(const _FakePlatform()),
@@ -1509,15 +1511,30 @@ void main() {
     _value(
       await broken.reportProblem(
         withDiagnostics: true,
-        failure: 'ArgumentError: libsqlite3.so not found',
+        failure: 'ArgumentError: library not loaded: libsqlite3.so',
       ),
     );
     final data = jsonDecode(
       File('/tmp/sudur-e01-test/diagnostics/sudur-diagnostics.json')
           .readAsStringSync(),
     ) as Map<String, Object?>;
-    expect(data['failure'], 'ArgumentError: libsqlite3.so not found');
-    expect(data['storageError'], contains('libsqlite3.so'));
+    expect(data['failure'], 'ArgumentError: library not loaded: libsqlite3.so');
+    expect(
+      data['storageError'],
+      'ArgumentError: library not loaded: libsqlite3.so',
+    );
+
+    // N29.1: a reason not in that shape never reaches the file.
+    _value(
+      await broken.reportProblem(
+        withDiagnostics: false,
+        failure: 'StateError: private-sentinel',
+      ),
+    );
+    final file = File('/tmp/sudur-e01-test/diagnostics/sudur-diagnostics.json')
+        .readAsStringSync();
+    expect(file, isNot(contains('private-sentinel')));
+    expect(jsonDecode(file), containsPair('failure', 'unrecognized'));
   });
 
   test('review F39.3: reminders the phone refused are reported, then '
