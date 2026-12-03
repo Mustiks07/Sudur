@@ -404,10 +404,242 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get readPreparing => 'Готовлю…';
+
+  @override
+  String get readReady => 'Начинайте читать';
+
+  @override
+  String get readModeSupported => 'С поддержкой';
+
+  @override
+  String get readModeRecall => 'Пробую вспомнить';
+
+  @override
+  String get readModeTest => 'Проверяю себя';
+
+  @override
+  String get readStart => 'Начать';
+
+  @override
+  String get readHint => 'Подсказка';
+
+  @override
+  String get readPause => 'Пауза';
+
+  @override
+  String get readResume => 'Продолжить';
+
+  @override
+  String get readFinish => 'Закончить';
+
+  @override
+  String get readPaused => 'Пауза';
+
+  @override
+  String get readMicDenied => 'Нужен доступ к микрофону';
+
+  @override
+  String get readWithoutMic => 'Без микрофона';
+
+  @override
+  String get readModelMissing => 'Модель не скачана';
+
+  @override
+  String get readDownload => 'Скачать';
+
+  @override
+  String get readWithoutVoice => 'Без голоса';
+
+  @override
+  String get readDeviceTooSlow =>
+      'Телефон не успевает проверять. Продолжим без проверки';
+
+  @override
+  String get readFailed => 'Не удалось подготовить чтение';
+
+  @override
+  String get readUnlock => 'Открыть без штрафа';
+
+  @override
+  String get readStrictAgain => 'Прочитайте это слово ещё раз';
+
+  @override
+  String get readOfferHint => 'Подсказать?';
+
+  @override
+  String get readChecksNotice =>
+      'Проверяются слова. Огласовки и таджвид пока не проверяются';
+
+  @override
+  String readTitle(int surah, int from, int to) {
+    return 'Сура $surah, аяты $from–$to';
+  }
+
+  @override
+  String get readShowFirstWord => 'Первое слово видно';
+
+  @override
+  String get readStrict => 'Строгий режим';
+
+  @override
+  String get readTextView =>
+      'Временный текстовый вид: разметки страниц для этого места пока нет';
+
+  @override
+  String get readSaving => 'Сохраняю результат…';
+
+  @override
+  String get reviewTitle => 'Разбор';
+
+  @override
+  String get reviewClean => 'Прочитано чисто';
+
+  @override
+  String reviewIndependent(int count) {
+    return 'Самостоятельно: $count';
+  }
+
+  @override
+  String reviewWithHints(int count) {
+    return 'С подсказками: $count';
+  }
+
+  @override
+  String reviewErrors(int count) {
+    return 'Ошибок: $count';
+  }
+
+  @override
+  String reviewUnverified(int count) {
+    return 'Не удалось проверить: $count';
+  }
+
+  @override
+  String get reviewFilterAll => 'Все';
+
+  @override
+  String get reviewFilterErrors => 'Ошибки';
+
+  @override
+  String get reviewFilterCorrections => 'Исправления';
+
+  @override
+  String get reviewFilterUnverified => 'Не расслышал';
+
+  @override
+  String get reviewKindOmission => 'пропущено слово';
+
+  @override
+  String get reviewKindSubstitution => 'другое слово';
+
+  @override
+  String get reviewKindInsertion => 'лишнее слово';
+
+  @override
+  String get reviewKindJump => 'перешли на похожий аят';
+
+  @override
+  String get reviewKindRepetition => 'повтор';
+
+  @override
+  String get reviewKindHesitation => 'запинка';
+
+  @override
+  String get reviewStatePreliminary => 'предварительно';
+
+  @override
+  String get reviewStateConfirmed => 'подтверждено';
+
+  @override
+  String get reviewStateCorrected => 'исправлено';
+
+  @override
+  String get reviewStateUnverified => 'не удалось проверить';
+
+  @override
+  String get reviewStateDisputed => 'оспорено';
+
+  @override
+  String get reviewListenSelf => 'Послушать себя';
+
+  @override
+  String get reviewListenReciter => 'Послушать чтеца';
+
+  @override
+  String get reviewDispute => 'Не согласен';
+
+  @override
+  String get reviewPractice => 'Потренировать это место';
+
+  @override
+  String get reviewNext => 'Дальше';
+
+  @override
+  String get reviewAudioSoon =>
+      'Своя запись и чтец появятся в следующей версии';
+
+  @override
+  String get reviewNoEvents => 'Событий нет';
+
+  @override
+  String get selfTitle => 'Самопроверка';
+
+  @override
+  String selfPrompt(int surah, int from, int to) {
+    return 'Прочитайте про себя суру $surah, аяты $from–$to';
+  }
+
+  @override
+  String get selfDone => 'Готово';
+
+  @override
+  String get selfHowWasIt => 'Как получилось?';
+
+  @override
+  String get selfRemembered => 'Вспомнил';
+
+  @override
+  String get selfDifficulty => 'С трудом';
+
+  @override
+  String get selfForgot => 'Не вспомнил';
+
+  @override
+  String get readOpenSettings => 'Открыть настройки';
+
+  @override
+  String get reviewShare => 'Поделиться итогом';
+
+  @override
+  String reviewShareText(
+    int surah,
+    int from,
+    int to,
+    int independent,
+    int hints,
+    int errors,
+    int unverified,
+  ) {
+    return 'Сура $surah, аяты $from–$to: самостоятельно $independent, с подсказками $hints, ошибок $errors, не удалось проверить $unverified.';
+  }
+
+  @override
   String get todayNothingDue => 'На сегодня повторять нечего.';
 
   @override
   String get restoreData => 'Восстановить мои данные';
+
+  @override
+  String get readPausedBackground =>
+      'Пауза: приложение было свёрнуто. Прочитанное сохранено.';
+
+  @override
+  String get reviewListenNotHere =>
+      'На этом телефоне пока недоступно: звук остаётся только в памяти';
+
+  @override
+  String get selfSaveFailed => 'Не удалось сохранить ответ. Выберите ещё раз.';
 
   @override
   String get prototypeStrict => 'Строгий режим';
@@ -449,4 +681,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return 'ожидалось: $expected · услышано: $heard';
   }
+
+  @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return 'Сура $surah, аят $ayah. Текст скрыт';
+  }
+
+  @override
+  String get readContinueFromStop => 'Продолжить с места остановки';
 }

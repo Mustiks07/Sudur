@@ -68,8 +68,18 @@ final class MushafAyahSemantics {
     required this.surah,
     required this.ayah,
     required this.canonicalText,
+    this.textHidden = false,
   })  : assert(surah >= 1 && surah <= 114, 'surah must be in 1..114'),
         assert(ayah >= 1, 'ayah must be positive');
+
+  /// The same ayah for a screen reader while some of its words are hidden:
+  /// no text, so hidden words are not read out (ЭЧ-01, review QA3/Q21).
+  MushafAyahSemantics withTextHidden() => MushafAyahSemantics(
+        surah: surah,
+        ayah: ayah,
+        canonicalText: '',
+        textHidden: true,
+      );
 
   /// The 1-based surah number.
   final int surah;
@@ -77,8 +87,12 @@ final class MushafAyahSemantics {
   /// The 1-based ayah number.
   final int ayah;
 
-  /// Plain canonical ayah text, never derived from page-font glyphs.
+  /// Plain canonical ayah text, never derived from page-font glyphs; empty
+  /// when [textHidden].
   final String canonicalText;
+
+  /// Whether words of the ayah are hidden, so its text is not exposed.
+  final bool textHidden;
 }
 
 /// Complete render data for one 15-line Mushaf page.

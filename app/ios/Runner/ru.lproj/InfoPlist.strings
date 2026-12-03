@@ -1,0 +1,2 @@
+/* Why the app asks for the microphone (review F29.3). */
+"NSMicrophoneUsageDescription" = "Чтобы слушать ваше чтение и находить ошибки. Звук обрабатывается на телефоне и никуда не отправляется.";
