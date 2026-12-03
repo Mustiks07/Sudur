@@ -132,10 +132,18 @@ final class AudioPipeline {
     final padding = paddingMs ?? config.reviewSnippetPadMs;
     final paddedStartMs = startMs > padding ? startMs - padding : 0;
     final paddedEndMs = endMs + padding;
-    return _ring.read(
-      paddedStartMs * config.sampleRate ~/ 1000,
-      paddedEndMs * config.sampleRate ~/ 1000,
-    );
+    // The padding after the event may not be recorded yet (or ever, at the
+    // end of the reading): the snippet takes what there is (review F34.3).
+    final start = paddedStartMs * config.sampleRate ~/ 1000;
+    final wantedEnd = paddedEndMs * config.sampleRate ~/ 1000;
+    final end = wantedEnd < _ring.totalSamples ? wantedEnd : _ring.totalSamples;
+    if (end <= start) {
+      throw const AudioCaptureException(
+        'snippetNotRecorded',
+        'The snippet range is not recorded yet.',
+      );
+    }
+    return _ring.read(start, end);
   }
 
   /// Zeros retained audio and resets state, optionally keeping session time.
