@@ -1,0 +1,94 @@
+{
+  "packages": [
+    {
+      "package": "annotate",
+      "passed": 12,
+      "skipped": 0
+    },
+    {
+      "package": "app",
+      "passed": 239,
+      "skipped": 0
+    },
+    {
+      "package": "asr_sherpa",
+      "passed": 22,
+      "skipped": 1
+    },
+    {
+      "package": "audio_capture",
+      "passed": 39,
+      "skipped": 2
+    },
+    {
+      "package": "check",
+      "passed": 27,
+      "skipped": 0
+    },
+    {
+      "package": "content",
+      "passed": 65,
+      "skipped": 0
+    },
+    {
+      "package": "content_build",
+      "passed": 76,
+      "skipped": 0
+    },
+    {
+      "package": "contracts",
+      "passed": 12,
+      "skipped": 0
+    },
+    {
+      "package": "eval",
+      "passed": 57,
+      "skipped": 0
+    },
+    {
+      "package": "follow",
+      "passed": 42,
+      "skipped": 0
+    },
+    {
+      "package": "lessons",
+      "passed": 103,
+      "skipped": 0
+    },
+    {
+      "package": "mushaf_view",
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "package": "planner",
+      "passed": 44,
+      "skipped": 0
+    },
+    {
+      "package": "quran_text",
+      "passed": 44,
+      "skipped": 0
+    },
+    {
+      "package": "session",
+      "passed": 23,
+      "skipped": 0
+    },
+    {
+      "package": "storage",
+      "passed": 33,
+      "skipped": 0
+    },
+    {
+      "package": "testing",
+      "passed": 5,
+      "skipped": 0
+    }
+  ],
+  "baselinePassed": 849,
+  "baselineSkipped": 3,
+  "nativePreviouslySkippedPassed": 3,
+  "uniqueBaselinePassedIncludingNative": 852,
+  "newRegressionsFailing": 10
+}

@@ -1,0 +1,11 @@
+Merge made by the 'ort' strategy.
+ packages/storage/README.md                         |   12 +-
+ .../storage/drift_schemas/drift_schema_v2.json     | 2017 ++++++++++++++++++++
+ packages/storage/lib/src/data_archive.dart         |  185 +-
+ packages/storage/lib/src/database.dart             |   23 +-
+ packages/storage/test/data_archive_test.dart       |  175 +-
+ packages/storage/test/database_test.dart           |   89 +-
+ packages/storage/test/repositories_test.dart       |   29 +-
+ packages/storage/tool/drift_generator/generate.sh  |    6 +-
+ 8 files changed, 2509 insertions(+), 27 deletions(-)
+ create mode 100644 packages/storage/drift_schemas/drift_schema_v2.json

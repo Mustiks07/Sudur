@@ -1,0 +1,36 @@
+Merge made by the 'ort' strategy.
+ app/lib/config/dependencies.dart                   |  19 +
+ app/lib/config/e01_config.dart                     |   8 +
+ app/lib/data/repositories/app_user_repository.dart | 123 ++++++
+ app/lib/data/repositories/course_repository.dart   | 232 +++++++++++
+ .../data/services/prototype_asset_installer.dart   |  21 +
+ app/lib/l10n/app_en.arb                            |  54 ++-
+ app/lib/l10n/app_kk.arb                            |  26 +-
+ app/lib/l10n/app_localizations.dart                | 156 ++++++-
+ app/lib/l10n/app_localizations_en.dart             |  86 +++-
+ app/lib/l10n/app_localizations_kk.dart             |  86 +++-
+ app/lib/l10n/app_localizations_ru.dart             |  90 ++++-
+ app/lib/l10n/app_localizations_uz.dart             |  86 +++-
+ app/lib/l10n/app_ru.arb                            |  26 +-
+ app/lib/l10n/app_uz.arb                            |  26 +-
+ app/lib/routing/app_router.dart                    |  77 ++++
+ .../ui/course/view_models/course_view_models.dart  | 153 +++++++
+ .../view_models/skill_review_view_model.dart       |  57 +++
+ app/lib/ui/course/views/course_screens.dart        | 448 +++++++++++++++++++++
+ app/lib/ui/course/views/skill_review_screen.dart   |  99 +++++
+ app/lib/ui/home/views/home_screen.dart             |  17 +-
+ app/pubspec.yaml                                   |   2 +
+ .../repositories/app_user_repository_test.dart     |  66 +++
+ .../test_helpers/fake_app_user_repository.dart     |  13 +
+ app/test/test_helpers/fake_course_repository.dart  |  53 +++
+ app/test/ui/course/course_test.dart                | 133 ++++++
+ app/test/ui/home/views/home_screen_test.dart       |   6 +
+ app/test/ui/today/views/today_screen_test.dart     |  13 +-
+ 27 files changed, 2125 insertions(+), 51 deletions(-)
+ create mode 100644 app/lib/data/repositories/course_repository.dart
+ create mode 100644 app/lib/ui/course/view_models/course_view_models.dart
+ create mode 100644 app/lib/ui/course/view_models/skill_review_view_model.dart
+ create mode 100644 app/lib/ui/course/views/course_screens.dart
+ create mode 100644 app/lib/ui/course/views/skill_review_screen.dart
+ create mode 100644 app/test/test_helpers/fake_course_repository.dart
+ create mode 100644 app/test/ui/course/course_test.dart
