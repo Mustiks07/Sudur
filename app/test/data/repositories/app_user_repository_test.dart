@@ -931,6 +931,98 @@ void main() {
     }
   });
 
+  test('DEC02 R36 a trained hard spot reopens its learning stage', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final spot = (await units()).singleWhere(
+      (u) => u.kind == UnitKind.hardSpot,
+    );
+    final old = _value(await storage.units.getState(spot.id))!;
+    // State left by successful spaced hard-spot practice, not a dispute.
+    _value(
+      await storage.units.putState((
+        unitId: old.unitId,
+        queue: UnitQueue.closed,
+        memoryState: JsonObjectData.fromJson(
+          const PlanMemoryState(hardSpotStage: HardSpotStage.closed).toJson(),
+        ),
+        fsrsCard: old.fsrsCard,
+        dueAt: old.dueAt,
+        recentSince: old.recentSince,
+        lastAttemptAt: old.lastAttemptAt,
+        lastMethod: old.lastMethod,
+        updatedAt: old.updatedAt,
+      )),
+    );
+    clock.advance(const Duration(days: 1));
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final reopened = _value(await storage.units.getState(spot.id))!;
+    expect(reopened.queue, UnitQueue.learning);
+    expect(
+      PlanMemoryState.fromJson(reopened.memoryState?.value).hardSpotStage,
+      isNot(HardSpotStage.closed),
+    );
+  });
+
+  test('T36.1: the reopened hard spot forgets its clean reading and comes '
+      'back in the plan', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final spot = (await units()).singleWhere(
+      (u) => u.kind == UnitKind.hardSpot,
+    );
+    final old = _value(await storage.units.getState(spot.id))!;
+    _value(
+      await storage.units.putState((
+        unitId: old.unitId,
+        queue: UnitQueue.closed,
+        memoryState: JsonObjectData.fromJson(
+          PlanMemoryState(
+            hardSpotStage: HardSpotStage.closed,
+            hardSpotCleanAt: clock.now(),
+          ).toJson(),
+        ),
+        fsrsCard: old.fsrsCard,
+        dueAt: old.dueAt,
+        recentSince: old.recentSince,
+        lastAttemptAt: old.lastAttemptAt,
+        lastMethod: old.lastMethod,
+        updatedAt: old.updatedAt,
+      )),
+    );
+    clock.advance(const Duration(days: 1));
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final reopened = _value(await storage.units.getState(spot.id))!;
+    final memory = PlanMemoryState.fromJson(reopened.memoryState?.value);
+    expect(memory.hardSpotStage, HardSpotStage.open);
+    expect(memory.hardSpotCleanAt, isNull);
+    expect(reopened.fsrsCard?.value, old.fsrsCard?.value, reason: 'kept');
+
+    clock.advance(const Duration(days: 1));
+    final today = _value(await repository.loadToday());
+    expect(today.steps.map((s) => s.unitId), contains(spot.id));
+  });
+
   test('N36.1: the mistake coming again opens the closed hard spot', () async {
     _value(await repository.completeOnboarding(draft()));
     final step = _value(await repository.loadToday()).steps

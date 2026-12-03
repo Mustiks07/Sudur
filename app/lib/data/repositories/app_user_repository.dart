@@ -1121,16 +1121,35 @@ final class StorageAppUserRepository implements AppUserRepository {
         )
         .firstOrNull;
     if (existing != null) {
-      // Closed after a dispute, the mistake came again: open it again.
+      // Closed — after a dispute or after spaced clean practice — and the
+      // mistake came again: open it again the way the planner opens a hard
+      // spot after a mistake (review T36.1): stage open, the first clean
+      // reading forgotten, due after the first `hardSpotReviewDays` step.
+      // Its card and history stay.
       final state = _unwrap(await storage.units.getState(existing.id));
-      if (state != null && state.queue == UnitQueue.closed) {
+      final memory = PlanMemoryState.fromJson(state?.memoryState?.value);
+      if (state != null &&
+          (state.queue == UnitQueue.closed ||
+              memory.hardSpotStage == HardSpotStage.closed)) {
         _unwrap(
           await storage.units.putState((
             unitId: state.unitId,
             queue: UnitQueue.learning,
-            memoryState: state.memoryState,
+            memoryState: JsonObjectData.fromJson(
+              PlanMemoryState(
+                hardSpotStage: HardSpotStage.open,
+                skillStage: memory.skillStage,
+                recentStartedAt: memory.recentStartedAt,
+                learningStartedAt: memory.learningStartedAt,
+                recentReviewIndex: memory.recentReviewIndex,
+                consecutiveForgot: memory.consecutiveForgot,
+                acceleratedLearning: memory.acceleratedLearning,
+              ).toJson(),
+            ),
             fsrsCard: state.fsrsCard,
-            dueAt: now.add(const Duration(days: 1)).millisecondsSinceEpoch,
+            dueAt: now
+                .add(Duration(days: _planner.hardSpotOpenDays))
+                .millisecondsSinceEpoch,
             recentSince: state.recentSince,
             lastAttemptAt: state.lastAttemptAt,
             lastMethod: state.lastMethod,
@@ -1149,7 +1168,7 @@ final class StorageAppUserRepository implements AppUserRepository {
         )
         .firstOrNull;
     final id = _createId();
-    final tomorrow = now.add(const Duration(days: 1));
+    final tomorrow = now.add(Duration(days: _planner.hardSpotOpenDays));
     _unwrap(
       await storage.units.putUnit((
         id: id,
