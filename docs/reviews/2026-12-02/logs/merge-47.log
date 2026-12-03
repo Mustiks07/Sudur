@@ -1,0 +1,18 @@
+Merge made by the 'ort' strategy.
+ tools/eval/README.md                             |   5 +
+ tools/eval/bin/eval.dart                         |  20 ++-
+ tools/eval/lib/src/counts.dart                   | 182 +++++++++++++++++++----
+ tools/eval/lib/src/metrics.dart                  |   2 +
+ tools/eval/lib/src/report.dart                   |  44 ++++++
+ tools/eval/lib/src/runner.dart                   |  27 ++++
+ tools/eval/pubspec.yaml                          |   1 +
+ tools/eval/test/audio_audit_regression_test.dart |  44 ++++++
+ tools/eval/test/corpus_test.dart                 |  38 ++++-
+ tools/eval/test/dec01_regression_test.dart       |  39 +++++
+ tools/eval/test/metrics_test.dart                | 105 ++++++++++++-
+ tools/eval/test/reference_test.dart              |   1 +
+ tools/eval/test/report_test.dart                 |  20 +++
+ tools/eval/test/whole_quran_test.dart            |   1 +
+ 14 files changed, 485 insertions(+), 44 deletions(-)
+ create mode 100644 tools/eval/test/audio_audit_regression_test.dart
+ create mode 100644 tools/eval/test/dec01_regression_test.dart

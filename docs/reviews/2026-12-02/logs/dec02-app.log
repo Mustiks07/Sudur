@@ -1,0 +1,76 @@
+00:00 +0: loading /workspace/Sudur-review-dec02/app/test/config/dec02_overload_regression_test.dart
+00:00 +0: /workspace/Sudur-review-dec02/app/test/config/dec02_overload_regression_test.dart: DEC02 R49 real factory stops capture and exposes queue overload
+00:00 +0 -1: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: DEC02 R46 runtime recognition changes invalidate rules identity
+00:00 +0 -1: /workspace/Sudur-review-dec02/app/test/config/dec02_overload_regression_test.dart: DEC02 R49 real factory stops capture and exposes queue overload [E]
+  Expected: ReadingSessionError:<ReadingSessionError.deviceTooSlow>
+    Actual: <null>
+  
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test/config/dec02_overload_regression_test.dart 73:7  main.<fn>
+  
+00:00 +0 -2: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: DEC02 R46 runtime recognition changes invalidate rules identity [E]
+  Expected: not 'test-rules+thresholds-sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a'
+    Actual: 'test-rules+thresholds-sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a'
+  An evaluation of 500 ms partials does not evaluate 1000 ms partials.
+  
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test/config/session_params_snapshot_test.dart 216:7  main.<fn>
+  
+00:01 +0 -2: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: (setUpAll)
+00:01 +0 -2: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R33 upgrade clears legacy private export
+00:02 +0 -3: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R33 upgrade clears legacy private export
+00:02 +0 -3: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode DEC02 R48 one subgroup cannot prove mode A [E]
+  Expected: not ReleaseMode:<ReleaseMode.a>
+    Actual: ReleaseMode:<ReleaseMode.a>
+  
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/ui/read/view_models/release_gate_test.dart 118:7  main.<fn>.<fn>
+  
+00:02 +0 -4: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R33 upgrade clears legacy private export
+00:02 +0 -4: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: working build, model not evaluated (mode Г) DEC02 R48 mode G checkpoint has no automatic error outcomes [E]
+  Expected: SessionWordOutcome:<SessionWordOutcome.unverified>
+    Actual: SessionWordOutcome:<SessionWordOutcome.error>
+  
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/ui/read/view_models/release_gate_test.dart 270:9  main.<fn>.<fn>
+  
+00:02 +0 -5: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R33 upgrade clears legacy private export
+00:02 +0 -5: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: working build, model not evaluated (mode Г) DEC02 R48 mode G cannot claim an automatically clean reading [E]
+  Expected: false
+    Actual: <true>
+  
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/ui/read/view_models/release_gate_test.dart 285:9  main.<fn>.<fn>
+  
+00:02 +0 -6: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R33 upgrade clears legacy private export [E]
+  Expected: false
+    Actual: <true>
+  Privacy migration must also remove pre-existing internal exports.
+  
+  package:matcher                                             expect
+  package:flutter_test/src/widget_tester.dart 473:18          expect
+  test/data/repositories/app_user_repository_test.dart 107:5  main.<fn>
+  
+00:02 +0 -6: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R36 a trained hard spot reopens its learning stage
+00:02 +0 -7: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R36 a trained hard spot reopens its learning stage [E]
+  Expected: not HardSpotStage:<HardSpotStage.closed>
+    Actual: HardSpotStage:<HardSpotStage.closed>
+  
+  package:matcher                                              expect
+  package:flutter_test/src/widget_tester.dart 473:18           expect
+  test/data/repositories/app_user_repository_test.dart 1037:5  main.<fn>
+  
+00:02 +0 -7: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: (tearDownAll)
+00:03 +0 -7: Some tests failed.
+
+Failing tests:
+  /workspace/Sudur-review-dec02/app/test/config/dec02_overload_regression_test.dart: DEC02 R49 real factory stops capture and exposes queue overload
+  /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: DEC02 R46 runtime recognition changes invalidate rules identity
+  /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R33 upgrade clears legacy private export
+  /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC02 R36 a trained hard spot reopens its learning stage
+  ... and 3 more

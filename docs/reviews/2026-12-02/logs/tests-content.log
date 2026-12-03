@@ -1,0 +1,71 @@
+00:00 +0: loading test/manifest_test.dart
+00:00 +0: test/manifest_test.dart: (setUpAll)
+00:00 +0: test/manifest_test.dart: the manifest signed by tools/content_build is accepted
+00:00 +1: test/config_test.dart: REVIEW R24 invalid UTF-8 store falls back rather than throwing
+00:00 +2: test/manifest_test.dart: the backup key is accepted too (ДФ-06, 8.10)
+00:00 +3: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +4: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +5: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +6: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +7: test/config_test.dart: REVIEW R24 concurrent accepts must not roll back a newer config
+00:00 +8: test/manifest_test.dart: a signed manifest with wrong content is still refused
+00:00 +9: test/config_test.dart: DEC01 R24 late arrival cannot overwrite newer config
+00:00 +10: test/manifest_test.dart: unknown fields are allowed and covered by the signature
+00:00 +11: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +12: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +13: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +14: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +15: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +16: test/config_test.dart: built-in values match docs/tz 12.4 every parameter of the spec tables, with its value
+00:00 +17: test/config_test.dart: built-in values match docs/tz 12.4 model thresholds are not in config (РС-02)
+00:00 +18: test/config_test.dart: built-in values match docs/tz 12.4 the typed defaults are the schema defaults
+00:00 +19: test/config_test.dart: signed config file the file signed by tools/content_build is accepted
+00:00 +20: test/config_test.dart: signed config file a changed file is refused: bad signature
+00:00 +21: test/config_test.dart: signed config file garbage is refused
+00:00 +22: test/config_test.dart: signed config file values out of bounds or of a wrong kind: refused with the name
+00:00 +23: test/config_test.dart: signed config file unknown parameters and sections are refused
+00:00 +24: test/config_test.dart: signed config file rules between values
+00:00 +25: test/config_test.dart: signed config file a newer config format is refused as unsupported
+00:00 +26: test/zip_extractor_test.dart: entry paths that leave the folder are refused
+00:00 +27: test/zip_extractor_test.dart: entry paths that leave the folder are refused
+00:00 +28: test/zip_extractor_test.dart: entry paths that leave the folder are refused
+00:00 +29: test/zip_extractor_test.dart: entry paths that leave the folder are refused
+00:00 +30: test/config_test.dart: file store two writes at once use their own temporary files
+00:00 +31: test/zip_extractor_test.dart: a good archive is unpacked
+00:00 +32: test/zip_extractor_test.dart: a good archive is unpacked
+00:00 +33: test/zip_extractor_test.dart: a good archive is unpacked
+00:00 +34: test/zip_extractor_test.dart: a good archive is unpacked
+00:00 +35: test/config_test.dart: the loader keeps the last verified copy a valid file is taken and stored; a broken one rolls back
+00:00 +36: test/config_test.dart: the loader keeps the last verified copy a valid file is taken and stored; a broken one rolls back
+00:00 +37: test/config_test.dart: the loader keeps the last verified copy a valid file is taken and stored; a broken one rolls back
+00:00 +38: test/zip_extractor_test.dart: the isolate extractor gives the same result
+00:00 +39: test/config_test.dart: the loader keeps the last verified copy an older file than the stored one is refused
+00:00 +40: test/config_test.dart: the loader keeps the last verified copy the store cannot be read: built-in values, no crash (review #24)
+00:00 +41: test/config_test.dart: the loader keeps the last verified copy the store cannot be written: the previous verified copy stays (review #24)
+00:00 +42: test/config_test.dart: the loader keeps the last verified copy nothing stored yet and the store cannot be written: built-in values
+00:00 +43: test/config_test.dart: the loader keeps the last verified copy a store that throws IOException does not break the loader
+00:00 +44: test/config_test.dart: the loader keeps the last verified copy a damaged stored copy: built-in values
+00:00 +45: test/config_test.dart: (tearDownAll)
+00:00 +45: test/installer_test.dart: (setUpAll)
+00:00 +45: test/installer_test.dart: the fixture package from the signed fixture manifest installs
+00:00 +46: test/installer_test.dart: a broken download resumes from where it stopped (ДФ-04)
+00:00 +47: test/installer_test.dart: a server that ignores Range: the download starts over
+00:00 +48: test/installer_test.dart: a corrupted archive does not break the installed version (ДФ-05)
+00:00 +49: test/installer_test.dart: an archive with ../ is refused and writes nothing (zip-slip)
+00:00 +50: test/installer_test.dart: a signed archive that is not a zip: bad archive, version kept
+00:00 +51: test/installer_test.dart: more bytes than the manifest says: refused
+00:00 +52: test/installer_test.dart: minAppVersion above the app: «Обновите приложение», no download
+00:00 +53: test/installer_test.dart: not enough space: size × 2 needed (ДФ-03)
+00:00 +54: test/installer_test.dart: a missing dependency stops the install
+00:00 +55: test/installer_test.dart: the database does not switch: the new files are removed
+00:00 +56: test/installer_test.dart: active version unknown: live files of the same version kept (review #22)
+00:00 +57: test/installer_test.dart: active version unknown on an update: nothing replaced
+00:00 +58: test/installer_test.dart: clean-up failing after activation: still installed, retried later (review #22)
+00:00 +59: test/installer_test.dart: no network at all: failed, retry later
+00:00 +60: test/installer_test.dart: roll back to the previous version until the next launch
+00:01 +61: test/installer_test.dart: clean up keeps an unfinished download to resume
+00:01 +62: test/installer_test.dart: package states (11.4) allowed and forbidden moves
+00:01 +63: test/installer_test.dart: package states (11.4) state from the manifest and the active version
+00:01 +64: test/installer_test.dart: package states (11.4) download percent
+00:01 +65: test/installer_test.dart: (tearDownAll)
+00:01 +65: All tests passed!

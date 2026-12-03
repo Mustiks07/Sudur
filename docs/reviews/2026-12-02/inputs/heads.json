@@ -1,0 +1,191 @@
+[
+  {
+    "number": 24,
+    "sha": "6b2ac6d834fa5420fa1b2fb2915345ae0ad3f933",
+    "latest": "6b2ac6d834fa5420fa1b2fb2915345ae0ad3f933",
+    "url": "https://github.com/Mustiks07/Sudur/pull/24",
+    "title": "[O11] content: пакет параметров config",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 28,
+    "sha": "47e019cc2a32f70cb97a34947c35b432b7cf4a97",
+    "latest": "47e019cc2a32f70cb97a34947c35b432b7cf4a97",
+    "url": "https://github.com/Mustiks07/Sudur/pull/28",
+    "title": "[O04] download states v2 (№28)",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 29,
+    "sha": "e51405e771f483e1514d9bf4aa75d308641a30ae",
+    "latest": "e51405e771f483e1514d9bf4aa75d308641a30ae",
+    "url": "https://github.com/Mustiks07/Sudur/pull/29",
+    "title": "[E01] start, today, more (№29)",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 33,
+    "sha": "dc150d836160d7c42ef08d99ecaa0e74c8b893e4",
+    "latest": "dc150d836160d7c42ef08d99ecaa0e74c8b893e4",
+    "url": "https://github.com/Mustiks07/Sudur/pull/33",
+    "title": "[Q7] экран «Чтение»",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 34,
+    "sha": "17c5a88306e6911e727f97c42cf61b00de7fcf78",
+    "latest": "17c5a88306e6911e727f97c42cf61b00de7fcf78",
+    "url": "https://github.com/Mustiks07/Sudur/pull/34",
+    "title": "[Q8] экран «Разбор»",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 35,
+    "sha": "7af8c11181b8a76d45be4b767520b9b14ad6929c",
+    "latest": "7af8c11181b8a76d45be4b767520b9b14ad6929c",
+    "url": "https://github.com/Mustiks07/Sudur/pull/35",
+    "title": "[Q9] самопроверка и чтение без микрофона",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 36,
+    "sha": "c1e341a60587f1ad9752f2ba3edaf6f437a9bdcb",
+    "latest": "c1e341a60587f1ad9752f2ba3edaf6f437a9bdcb",
+    "url": "https://github.com/Mustiks07/Sudur/pull/36",
+    "title": "[Q10] упражнения после ошибок",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 37,
+    "sha": "21cb3d653919d9c02ff0f35d653e56b1279f60a9",
+    "latest": "21cb3d653919d9c02ff0f35d653e56b1279f60a9",
+    "url": "https://github.com/Mustiks07/Sudur/pull/37",
+    "title": "[Q11] заучивание нового",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 38,
+    "sha": "f624fc038964d13032562624acd3aa55627d3755",
+    "latest": "f624fc038964d13032562624acd3aa55627d3755",
+    "url": "https://github.com/Mustiks07/Sudur/pull/38",
+    "title": "[Q12] курс «Учусь читать»",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 39,
+    "sha": "e344c0f039e8040013e1c2621a427ab2cae97cdd",
+    "latest": "e344c0f039e8040013e1c2621a427ab2cae97cdd",
+    "url": "https://github.com/Mustiks07/Sudur/pull/39",
+    "title": "[Q13] прогресс и напоминания",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 40,
+    "sha": "ba037b8d26ff26fa2601c92d4b8fb16467e7b3ef",
+    "latest": "ba037b8d26ff26fa2601c92d4b8fb16467e7b3ef",
+    "url": "https://github.com/Mustiks07/Sudur/pull/40",
+    "title": "[Q14] «Сообщить о проблеме» и диагностика",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 41,
+    "sha": "686f13ddf28a9556a1c9c31238d5f247ddf7d54c",
+    "latest": "686f13ddf28a9556a1c9c31238d5f247ddf7d54c",
+    "url": "https://github.com/Mustiks07/Sudur/pull/41",
+    "title": "[DEV] сборка для разработки открывает приложение",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 43,
+    "sha": "5273e3f061f8f97609c0c6645ee2d3b1716298ae",
+    "latest": "5273e3f061f8f97609c0c6645ee2d3b1716298ae",
+    "url": "https://github.com/Mustiks07/Sudur/pull/43",
+    "title": "[QA1] follow: гипотеза по вхождениям слов и время слова",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 46,
+    "sha": "796dfd4c30cc3bb0391e4bb7862bf657294a1cb8",
+    "latest": "796dfd4c30cc3bb0391e4bb7862bf657294a1cb8",
+    "url": "https://github.com/Mustiks07/Sudur/pull/46",
+    "title": "[QA5] model parameters reach the session as one snapshot (AUD-10)",
+    "base": "opus/q7-reading",
+    "base_sha": "dc150d836160d7c42ef08d99ecaa0e74c8b893e4"
+  },
+  {
+    "number": 47,
+    "sha": "59b672163e4bec72ecc924d2fdea66d313e264be",
+    "latest": "59b672163e4bec72ecc924d2fdea66d313e264be",
+    "url": "https://github.com/Mustiks07/Sudur/pull/47",
+    "title": "[QA6] eval: no observations are not zero refusals, one-to-one matching (AUD-05, AUD-06)",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 48,
+    "sha": "3d07574090dcb4a144f05578c733f9510cde058e",
+    "latest": "3d07574090dcb4a144f05578c733f9510cde058e",
+    "url": "https://github.com/Mustiks07/Sudur/pull/48",
+    "title": "[QA7] release mode from eval.json (AUD-01)",
+    "base": "opus/dev-start-app",
+    "base_sha": "686f13ddf28a9556a1c9c31238d5f247ddf7d54c"
+  },
+  {
+    "number": 49,
+    "sha": "bb39c99e515645d4e6eb61d7c61ea23c9d7ae073",
+    "latest": "bb39c99e515645d4e6eb61d7c61ea23c9d7ae073",
+    "url": "https://github.com/Mustiks07/Sudur/pull/49",
+    "title": "[QA8] recognizer load on the real partial + final schedule (AUD-09)",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 50,
+    "sha": "3fc201d7cc39bdf0403da0a3612590b8232b7d98",
+    "latest": "3fc201d7cc39bdf0403da0a3612590b8232b7d98",
+    "url": "https://github.com/Mustiks07/Sudur/pull/50",
+    "title": "[ADR 0006] recognizer load in the session contract (AUD-09) — proposal",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 51,
+    "sha": "1054e1c0573c959748c7788db5a888be59e0ce75",
+    "latest": "1054e1c0573c959748c7788db5a888be59e0ce75",
+    "url": "https://github.com/Mustiks07/Sudur/pull/51",
+    "title": "[Q18] iOS «Послушать себя» from memory (F34.1)",
+    "base": "opus/q8-review",
+    "base_sha": "17c5a88306e6911e727f97c42cf61b00de7fcf78"
+  },
+  {
+    "number": 52,
+    "sha": "1db4d45d8251d22679ea41dc309f2249cfc1f17c",
+    "latest": "1db4d45d8251d22679ea41dc309f2249cfc1f17c",
+    "url": "https://github.com/Mustiks07/Sudur/pull/52",
+    "title": "[ADR 0007] capture pause with its reason in the session contract (F33.6) — proposal",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  },
+  {
+    "number": 55,
+    "sha": "8cb177eae7d9a94aa0ec6e7ffabb3992eb464c22",
+    "latest": "8cb177eae7d9a94aa0ec6e7ffabb3992eb464c22",
+    "url": "https://github.com/Mustiks07/Sudur/pull/55",
+    "title": "[ADR 0008] hypothesis revisions, word occurrences and unknown time (N43.2, N43.3) — proposal",
+    "base": "main",
+    "base_sha": "94c10bf498ef68527333551722865ce3ba619783"
+  }
+]
