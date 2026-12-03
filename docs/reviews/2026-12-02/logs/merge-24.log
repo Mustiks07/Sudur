@@ -1,0 +1,26 @@
+Merge made by the 'ort' strategy.
+ packages/content/README.md                         |  70 ++-
+ packages/content/lib/content.dart                  |   2 +
+ packages/content/lib/src/app_config.dart           | 547 ++++++++++++++++++
+ packages/content/lib/src/canonical_json.dart       |  10 +-
+ packages/content/lib/src/config_schema.dart        | 639 +++++++++++++++++++++
+ packages/content/lib/src/manifest_verifier.dart    |  94 +--
+ packages/content/test/config_test.dart             | 565 ++++++++++++++++++
+ packages/content/test/manifest_test.dart           |  13 +-
+ packages/testing/README.md                         |   1 +
+ packages/testing/fixtures/README.md                |   1 +
+ packages/testing/fixtures/config/config.test.json  |  81 +++
+ .../testing/fixtures/config/config.values.json     |  74 +++
+ tools/content_build/README.md                      |   8 +-
+ tools/content_build/bin/config.dart                |  98 ++++
+ tools/content_build/lib/src/manifest_signer.dart   |  47 +-
+ tools/content_build/test/config_signer_test.dart   |  59 ++
+ tools/content_build/test/manifest_signer_test.dart |   4 +-
+ 17 files changed, 2266 insertions(+), 47 deletions(-)
+ create mode 100644 packages/content/lib/src/app_config.dart
+ create mode 100644 packages/content/lib/src/config_schema.dart
+ create mode 100644 packages/content/test/config_test.dart
+ create mode 100644 packages/testing/fixtures/config/config.test.json
+ create mode 100644 packages/testing/fixtures/config/config.values.json
+ create mode 100644 tools/content_build/bin/config.dart
+ create mode 100644 tools/content_build/test/config_signer_test.dart

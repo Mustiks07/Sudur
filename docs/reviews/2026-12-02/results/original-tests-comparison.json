@@ -1,0 +1,275 @@
+{
+  "tests": [
+    {
+      "file": "tools/eval/test/audio_audit_regression_test.dart",
+      "test": "AUD-05: no observed words and no decisions are not zero refusals",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "tools/eval/test/audio_audit_regression_test.dart",
+      "test": "AUD-06: one annotated omission cannot generate two true positives",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "tools/eval/test/dec01_regression_test.dart",
+      "test": "DEC01 QA6 partial coverage is not zero refusals",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "tools/eval/test/dec01_regression_test.dart",
+      "test": "DEC01 QA6 one detection must not consume two gold errors",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/content/test/config_test.dart",
+      "test": "REVIEW R24 invalid UTF-8 store falls back rather than throwing",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/content/test/config_test.dart",
+      "test": "REVIEW R24 concurrent accepts must not roll back a newer config",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/content/test/config_test.dart",
+      "test": "DEC01 R24 late arrival cannot overwrite newer config",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/audio_capture/test/src/audio_capture_service_test.dart",
+      "test": "REVIEW R27 worker death must release the microphone immediately",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/audio_capture/test/src/audio_capture_service_test.dart",
+      "test": "REVIEW R27 an in-flight snippet must not survive closing review",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/session/test/audio_audit_regression_test.dart",
+      "test": "AUD-03: an exact repetition is not an error in the session result",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/follow/test/audio_audit_regression_test.dart",
+      "test": "AUD-02: a final correction must not silently lose a heard word",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/follow/test/audio_audit_regression_test.dart",
+      "test": "AUD-04: alignment must retain distinct acoustic times within a segment",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/follow/test/dec01_regression_test.dart",
+      "test": "DEC01 QA1 repeated word in a new acoustic window is new",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/storage/test/data_archive_test.dart",
+      "test": "REVIEW R28 corrupted v1 relationships must be rejected atomically",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "packages/storage/test/data_archive_test.dart",
+      "test": "DEC01 R28 archive cannot contain orphan error event ids",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/config/session_params_snapshot_test.dart",
+      "test": "AUD-10: a check value from thresholds.json changes the result",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/config/session_params_snapshot_test.dart",
+      "test": "AUD-10: a follow value from thresholds.json changes the result",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/config/session_params_snapshot_test.dart",
+      "test": "AUD-10: events carry the hash of the exact parameters used",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/config/session_params_snapshot_test.dart",
+      "test": "AUD-10: broken parameters stop the session, no silent defaults",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/learn/learn_view_model_test.dart",
+      "test": "REVIEW R37 failed junction check must not finish learning",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/self_check/self_check_test.dart",
+      "test": "REVIEW R35 rapid answer taps must save only once",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/course/course_test.dart",
+      "test": "REVIEW R38 reopening a lesson resumes the saved step",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/audio_audit_regression_test.dart",
+      "test": "AUD-13: a position update alone must not expose text in ${mode.name}",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/audio_audit_regression_test.dart",
+      "test": "AUD-03 UI: a repetition must not repaint a correct word as error",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/read_view_model_test.dart",
+      "test": "REVIEW R33 finishing settles when the session worker fails",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/read_view_model_test.dart",
+      "test": "REVIEW R33 position tracking must not reveal a word in test mode",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/read_view_model_test.dart",
+      "test": "REVIEW R33 first-letter hint must not reveal the whole word",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/read_view_model_test.dart",
+      "test": "AUD-14: «слышу» only while speech is picked out, not for a good level alone",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/read_view_model_test.dart",
+      "test": "REVIEW R34 no speech must not pass the learning or exercise check",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/read_view_model_test.dart",
+      "test": "REVIEW R36 downloading a model must preserve an exercise fixed mode",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/dec01_regression_test.dart",
+      "test": "DEC01 R33 background during microphone startup stays paused",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/dec01_regression_test.dart",
+      "test": "DEC01 QA7 evaluated label without group evidence fails closed",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/dec01_regression_test.dart",
+      "test": "DEC01 R34 disputed mistake disappears from summary errors",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/dec01_regression_test.dart",
+      "test": "DEC01 R34 self correction cannot pass a clean learning check",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/view_models/dec01_regression_test.dart",
+      "test": "DEC01 R33 checkpoint preserves heard word in ${mode.name}",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/views/read_screen_test.dart",
+      "test": "AUD-13: the reader reaching a hidden word neither shows it nor reads it out to a screen reader",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/ui/read/views/dec01_semantics_test.dart",
+      "test": "DEC01 QA3 first-letter hint does not speak the whole word",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/models/dec01_failure_reason_test.dart",
+      "test": "DEC01 R40 unknown exception does not export arbitrary payload",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R29 erase all removes the internal export copy",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R29 failed onboarding leaves a resumable visible step",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R29 no due material must not create a step with no range",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R33 replaying one result must not duplicate an attempt",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R33 a partial hinted passage must not receive a rating",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R33 a reading crossing midnight still belongs to its unit",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R39 repeat from progress without Today step updates the unit",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R33 passage transaction rolls back after a late write failure",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "DEC01 R34 dispute rebuild respects unrated partial: $withPartial",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "DEC01 R38 demo lessons must not feed real skill planning",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "DEC01 R36 disputed sole error leaves no active hard spot",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "DEC01 R34 dispute preserves the originally familiar queue",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "DEC01 QA5 clean reading retains the actual rules version",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R34 disputing a mistake must remove its FSRS rating",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R33 recognized text must not enter persistent storage",
+      "unchangedAssertionsAndBody": true
+    },
+    {
+      "file": "app/test/data/repositories/app_user_repository_test.dart",
+      "test": "REVIEW R36 a confirmed error creates a hard spot before exercise",
+      "unchangedAssertionsAndBody": true
+    }
+  ],
+  "differences": []
+}
