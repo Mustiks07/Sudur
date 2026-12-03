@@ -48,6 +48,54 @@ void main() {
     expect(_errorCode(failedNew.result), 'workerStopped');
   });
 
+  test(
+      'N49.1: audio waiting for a stalled worker is bounded; then the '
+      'recognizer says the phone does not keep up', () async {
+    final recognizer = SherpaCtcRecognizer(
+      sessionId: 'stalled',
+      workerEntrypoint: _runStalledWorker,
+    );
+    addTearDown(recognizer.dispose);
+    final errors = <String>[];
+    recognizer.outcomes.listen((outcome) {
+      if (outcome.result case Error(:final error)) {
+        errors.add((error as SherpaRecognizerException).code);
+      }
+    });
+    expect(await recognizer.load('/model'), isA<Ok<void>>());
+
+    // 40 ms frames at 16 kHz for 20 s; the worker answers none of them.
+    const sampleRate = 16000;
+    final frame = Float32List(sampleRate * 40 ~/ 1000);
+    for (var i = 0; i < 500; i++) {
+      recognizer.acceptAudio(frame, sampleRate, i * 40);
+    }
+    await Future<void>.delayed(Duration.zero);
+
+    const bound = SherpaRecognizerConfig();
+    expect(recognizer.overloaded, isTrue);
+    // Everything past the bound was refused, not queued.
+    final refused = errors.where((c) => c == 'deviceTooSlow').length;
+    expect(refused, 500 - bound.maxPartialWindowMs ~/ 40);
+  });
+
+  test('N49.1: a worker that keeps up never overloads', () async {
+    final recognizer = SherpaCtcRecognizer(
+      sessionId: 'fast',
+      workerEntrypoint: _runDelayedWorker,
+    );
+    addTearDown(recognizer.dispose);
+    expect(await recognizer.load('/model'), isA<Ok<void>>());
+    const sampleRate = 16000;
+    final frame = Float32List(sampleRate * 40 ~/ 1000);
+    for (var i = 0; i < 500; i++) {
+      recognizer.acceptAudio(frame, sampleRate, i * 40);
+      // The worker answers between frames, as a phone that keeps up.
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    expect(recognizer.overloaded, isFalse);
+  });
+
   test('loads an active directory through the content package interface',
       () async {
     final recognizer = SherpaCtcRecognizer(
@@ -181,3 +229,30 @@ String? _errorCode<T>(Result<T> result) => switch (result) {
       Error(:final error) when error is SherpaRecognizerException => error.code,
       _ => null,
     };
+
+/// Loads, then never answers audio: a phone far slower than speech.
+void _runStalledWorker(SendPort ownerPort) {
+  final requests = ReceivePort();
+  ownerPort.send(requests.sendPort);
+  requests.listen((message) {
+    if (message is! Map<String, Object?>) return;
+    final requestId = message['requestId'];
+    final operation = message['operation'];
+    if (requestId is! int || operation is! String) return;
+    if (operation == 'acceptAudio') return;
+    ownerPort.send(<String, Object?>{
+      'requestId': requestId,
+      'ok': true,
+      'value': operation == 'load'
+          ? <String, Object?>{
+              'modelId': 'test/model',
+              'modelVersion': '1',
+              'output': 'uthmaniLettersNoDiacritics',
+              'isStreaming': false,
+              'hasTokenTimes': true,
+            }
+          : null,
+    });
+    if (operation == 'dispose') requests.close();
+  });
+}
