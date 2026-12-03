@@ -70,10 +70,19 @@ final class _AudioPlayersBytesPlayer implements MemoryBytesPlayer {
 /// `wakelock_plus` and `app_settings`.
 final class PluginDeviceService implements DeviceService {
   /// Creates the service; [createPlayer] is the test seam of the player.
-  new({MemoryBytesPlayer Function()? createPlayer})
-    : _createPlayer = createPlayer ?? _AudioPlayersBytesPlayer.new;
+  ///
+  /// `iosMemoryPlayer` turns on the iOS player of `AppDelegate.swift`. It
+  /// stays off until a native build and a check on a real iPhone (review
+  /// T51.1): until then iOS does not offer «Послушать себя» and the screen
+  /// says why. It never falls back to audioplayers on iOS, which writes the
+  /// bytes to a file.
+  new({
+    MemoryBytesPlayer Function()? createPlayer,
+    this._iosMemoryPlayer = false,
+  }) : _createPlayer = createPlayer ?? _AudioPlayersBytesPlayer.new;
 
   final MemoryBytesPlayer Function() _createPlayer;
+  final bool _iosMemoryPlayer;
 
   @override
   Future<void> keepScreenOn({required bool on}) =>
@@ -96,7 +105,7 @@ final class PluginDeviceService implements DeviceService {
   bool get playsFromMemory =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
-          (_ios && !_memoryPlayerFailed));
+          (_ios && _iosMemoryPlayer && !_memoryPlayerFailed));
 
   // The iOS player failed once (no channel on this build, or the audio
   // engine refused): «Послушать себя» turns off instead of failing again.

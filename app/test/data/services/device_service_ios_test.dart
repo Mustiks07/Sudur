@@ -33,7 +33,8 @@ void main() {
         return null;
       },
     );
-    final device = PluginDeviceService();
+    // Turned on explicitly, as after the iPhone check (T51.1).
+    final device = PluginDeviceService(iosMemoryPlayer: true);
     expect(device.playsFromMemory, isTrue);
     final samples = Float32List.fromList([0, 0.5, -0.5]);
 
@@ -53,7 +54,7 @@ void main() {
         PluginDeviceService.memoryPlayerChannel,
         (call) async => throw PlatformException(code: 'playFailed'),
       );
-      final device = PluginDeviceService();
+      final device = PluginDeviceService(iosMemoryPlayer: true);
 
       await device.play(
         ReviewAudio(samples: Float32List(10), sampleRate: 16000),
@@ -62,6 +63,23 @@ void main() {
       expect(device.playsFromMemory, isFalse);
     },
   );
+
+  test('T51.1: until checked on an iPhone the iOS player is off and '
+      'nothing reaches the native channel', () async {
+    messenger.setMockMethodCallHandler(
+      PluginDeviceService.memoryPlayerChannel,
+      (call) async {
+        calls.add(call);
+        return null;
+      },
+    );
+    final device = PluginDeviceService();
+    expect(device.playsFromMemory, isFalse);
+
+    await device.play(ReviewAudio(samples: Float32List(10), sampleRate: 16000));
+
+    expect(calls.where((c) => c.method == 'play'), isEmpty);
+  });
 
   test('other desktop platforms never play (the player would use a file)', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;

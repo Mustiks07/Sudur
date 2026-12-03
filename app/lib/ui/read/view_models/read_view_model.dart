@@ -622,7 +622,13 @@ final class ReadViewModel extends ChangeNotifier {
 
   /// The app went to the background (a call, another app): the reading
   /// pauses and is kept, and the pause says why (ЗВ-05, ЭЧ-07).
-  Future<void> appInBackground() => pause(reason: PauseReason.background);
+  ///
+  /// «Послушать себя» stops too: nothing plays from a hidden app (review
+  /// T51.1).
+  Future<void> appInBackground() async {
+    await _device.stopPlaying();
+    await pause(reason: PauseReason.background);
+  }
 
   SessionMode get _sessionMode => switch (_mode) {
     ReadMode.supported => SessionMode.supported,
