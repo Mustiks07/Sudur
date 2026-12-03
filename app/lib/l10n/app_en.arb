@@ -168,8 +168,134 @@
       }
     }
   },
+  "readPreparing": "[Нужен перевод]",
+  "readReady": "[Нужен перевод]",
+  "readModeSupported": "[Нужен перевод]",
+  "readModeRecall": "[Нужен перевод]",
+  "readModeTest": "[Нужен перевод]",
+  "readStart": "[Нужен перевод]",
+  "readHint": "[Нужен перевод]",
+  "readPause": "[Нужен перевод]",
+  "readResume": "[Нужен перевод]",
+  "readFinish": "[Нужен перевод]",
+  "readPaused": "[Нужен перевод]",
+  "readMicDenied": "[Нужен перевод]",
+  "readWithoutMic": "[Нужен перевод]",
+  "readModelMissing": "[Нужен перевод]",
+  "readDownload": "[Нужен перевод]",
+  "readWithoutVoice": "[Нужен перевод]",
+  "readDeviceTooSlow": "[Нужен перевод]",
+  "readFailed": "[Нужен перевод]",
+  "readUnlock": "[Нужен перевод]",
+  "readStrictAgain": "[Нужен перевод]",
+  "readOfferHint": "[Нужен перевод]",
+  "readChecksNotice": "[Нужен перевод]",
+  "readTitle": "[Нужен перевод] {surah} {from} {to}",
+  "readShowFirstWord": "[Нужен перевод]",
+  "readStrict": "[Нужен перевод]",
+  "readTextView": "[Нужен перевод]",
+  "readSaving": "[Нужен перевод]",
+  "@readTitle": {
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTitle": "[Нужен перевод]",
+  "reviewClean": "[Нужен перевод]",
+  "reviewIndependent": "[Нужен перевод] {count}",
+  "reviewWithHints": "[Нужен перевод] {count}",
+  "reviewErrors": "[Нужен перевод] {count}",
+  "reviewUnverified": "[Нужен перевод] {count}",
+  "reviewFilterAll": "[Нужен перевод]",
+  "reviewFilterErrors": "[Нужен перевод]",
+  "reviewFilterCorrections": "[Нужен перевод]",
+  "reviewFilterUnverified": "[Нужен перевод]",
+  "reviewKindOmission": "[Нужен перевод]",
+  "reviewKindSubstitution": "[Нужен перевод]",
+  "reviewKindInsertion": "[Нужен перевод]",
+  "reviewKindJump": "[Нужен перевод]",
+  "reviewKindRepetition": "[Нужен перевод]",
+  "reviewKindHesitation": "[Нужен перевод]",
+  "reviewStatePreliminary": "[Нужен перевод]",
+  "reviewStateConfirmed": "[Нужен перевод]",
+  "reviewStateCorrected": "[Нужен перевод]",
+  "reviewStateUnverified": "[Нужен перевод]",
+  "reviewStateDisputed": "[Нужен перевод]",
+  "reviewListenSelf": "[Нужен перевод]",
+  "reviewListenReciter": "[Нужен перевод]",
+  "reviewDispute": "[Нужен перевод]",
+  "reviewPractice": "[Нужен перевод]",
+  "reviewNext": "[Нужен перевод]",
+  "reviewAudioSoon": "[Нужен перевод]",
+  "reviewNoEvents": "[Нужен перевод]",
+  "@reviewIndependent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewWithHints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewUnverified": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readOpenSettings": "[Нужен перевод]",
+  "reviewShare": "[Нужен перевод]",
+  "reviewShareText": "[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}",
+  "@reviewShareText": {
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "independent": {
+        "type": "int"
+      },
+      "hints": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
+  "readPausedBackground": "[Нужен перевод]",
+  "reviewListenNotHere": "[Нужен перевод]",
   "prototypeStrict": "[Нужен перевод]",
   "checkOmission": "[Нужен перевод]",
   "checkSubstitution": "[Нужен перевод]",
@@ -192,5 +318,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "readContinueFromStop": "[Нужен перевод]"
 }

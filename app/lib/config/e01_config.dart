@@ -11,6 +11,7 @@ final class E01Config {
     this.defaultMemorizationRepeats = 3,
     this.firstSurah = 1,
     this.firstShortSurah = 114,
+    this.readingCheckpointInterval = const Duration(seconds: 30),
   });
 
   /// Delay before a loading skeleton is shown (spec section 13).
@@ -32,4 +33,8 @@ final class E01Config {
   /// (docs/tz 13.1): the last surah; later ones are added by learning new
   /// material (Q11).
   final int firstShortSurah;
+
+  /// How often a reading in progress is kept (docs/tz 10.6: every 30 s and
+  /// at a pause).
+  final Duration readingCheckpointInterval;
 }

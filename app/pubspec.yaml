@@ -8,10 +8,12 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  app_settings: 9.0.1
   asr_sherpa:
     path: ../packages/asr_sherpa
   audio_capture:
     path: ../packages/audio_capture
+  audioplayers: 6.8.1
   contracts:
     path: ../packages/contracts
   crypto: 3.0.6
@@ -30,10 +32,12 @@ dependencies:
     path: ../packages/quran_text
   session:
     path: ../packages/session
+  share_plus: 13.3.1
   # Bundles libsqlite3.so for drift's NativeDatabase on Android and iOS.
   sqlite3_flutter_libs: 0.5.42
   storage:
     path: ../packages/storage
+  wakelock_plus: 1.8.2
 
 dev_dependencies:
   check:
