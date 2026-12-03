@@ -193,6 +193,11 @@ final class StorageAppUserRepository implements AppUserRepository {
 
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
+  static const _privacyMigrationKey = 'privacyMigrationVersion';
+
+  /// Version of the privacy migration (review T33.1): 2 also removes the
+  /// app's own old exports and import copies.
+  static const _privacyMigrationVersion = 2;
   static const _readingCheckpointKey = 'readingCheckpoint';
   static const _remindersFailingKey = 'remindersFailing';
   static const _readingResumeKey = 'readingResume';
@@ -517,7 +522,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   Future<Result<TodayDashboardData>> loadToday() => _guard(() async {
     final storage = await _storageService.storage;
     final profile = await _requiredProfile(storage);
-    await _clearHeardTextOnce(storage);
+    await _migratePrivacy(storage);
     final date = _localDate(_clock.now());
     final saved = _unwrap(await storage.dailyPlans.get(date));
     final plan = saved == null
@@ -1049,6 +1054,22 @@ final class StorageAppUserRepository implements AppUserRepository {
     return true;
   });
 
+  /// The privacy migration (review T33.1), versioned and repeatable: what
+  /// older versions heard is cleared from the rows, and the app's own copies
+  /// of user data (an old private export, an import copy, diagnostics) are
+  /// deleted. The version is stored only after every step succeeded, so a
+  /// crash in between repeats it at the next start; an older «cleared» flag
+  /// does not skip it. Exports the person saved outside the app stay.
+  Future<void> _migratePrivacy(StorageService storage) async {
+    final done = _unwrap(await storage.settings.get(_privacyMigrationKey))
+        ?.value
+        .value;
+    if (done is int && done >= _privacyMigrationVersion) return;
+    await _clearHeardTextOnce(storage, force: true);
+    await _files.deleteInternalCopies();
+    await _putSetting(storage, _privacyMigrationKey, _privacyMigrationVersion);
+  }
+
   /// Older versions stored what was heard: it is removed once, and after
   /// every import (review F33.4). The canonical expected text stays.
   Future<void> _clearHeardTextOnce(
@@ -1172,16 +1193,35 @@ final class StorageAppUserRepository implements AppUserRepository {
         )
         .firstOrNull;
     if (existing != null) {
-      // Closed after a dispute, the mistake came again: open it again.
+      // Closed — after a dispute or after spaced clean practice — and the
+      // mistake came again: open it again the way the planner opens a hard
+      // spot after a mistake (review T36.1): stage open, the first clean
+      // reading forgotten, due after the first `hardSpotReviewDays` step.
+      // Its card and history stay.
       final state = _unwrap(await storage.units.getState(existing.id));
-      if (state != null && state.queue == UnitQueue.closed) {
+      final memory = PlanMemoryState.fromJson(state?.memoryState?.value);
+      if (state != null &&
+          (state.queue == UnitQueue.closed ||
+              memory.hardSpotStage == HardSpotStage.closed)) {
         _unwrap(
           await storage.units.putState((
             unitId: state.unitId,
             queue: UnitQueue.learning,
-            memoryState: state.memoryState,
+            memoryState: JsonObjectData.fromJson(
+              PlanMemoryState(
+                hardSpotStage: HardSpotStage.open,
+                skillStage: memory.skillStage,
+                recentStartedAt: memory.recentStartedAt,
+                learningStartedAt: memory.learningStartedAt,
+                recentReviewIndex: memory.recentReviewIndex,
+                consecutiveForgot: memory.consecutiveForgot,
+                acceleratedLearning: memory.acceleratedLearning,
+              ).toJson(),
+            ),
             fsrsCard: state.fsrsCard,
-            dueAt: now.add(const Duration(days: 1)).millisecondsSinceEpoch,
+            dueAt: now
+                .add(Duration(days: _planner.hardSpotOpenDays))
+                .millisecondsSinceEpoch,
             recentSince: state.recentSince,
             lastAttemptAt: state.lastAttemptAt,
             lastMethod: state.lastMethod,
@@ -1200,7 +1240,7 @@ final class StorageAppUserRepository implements AppUserRepository {
         )
         .firstOrNull;
     final id = _createId();
-    final tomorrow = now.add(const Duration(days: 1));
+    final tomorrow = now.add(Duration(days: _planner.hardSpotOpenDays));
     _unwrap(
       await storage.units.putUnit((
         id: id,
