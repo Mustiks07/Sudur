@@ -185,4 +185,58 @@ void main() {
     expect([for (final t in chars) t.atMs], [100, 400]);
     expect([for (final t in stable.tokenize('a b')) t.atMs], [null, null]);
   });
+
+  group('T43.1: a slid window pairs words by their own sound', () {
+    RecognitionResult timed(
+      int start,
+      int end,
+      List<(String, int)> words,
+    ) =>
+        RecognitionResult(
+          sessionId: 's',
+          segmentId: 1,
+          isFinal: false,
+          text: words.map((w) => w.$1).join(' '),
+          tokens: [for (final (t, at) in words) AsrToken(text: t, startMs: at)],
+          audioStartMs: start,
+          audioEndMs: end,
+          decodeMs: 0,
+          info: scriptedRecognizerInfo,
+        );
+
+    late StableWords one;
+    setUp(
+      () => one = StableWords(normalizer: Normalizer.builtIn, confirmations: 1),
+    );
+
+    test('the same word decoded again a little later is not doubled', () {
+      expect(texts(one.accept(timed(0, 4000, [('a', 1000), ('b', 2000)]))), [
+        'a',
+        'b',
+      ]);
+      // The window slid; both words are the same sound, their times moved
+      // by a frame or two; one new word follows.
+      expect(
+        texts(
+          one.accept(
+            timed(500, 5000, [('a', 1040), ('b', 1960), ('c', 4500)]),
+          ),
+        ),
+        ['c'],
+      );
+    });
+
+    test('the same text again past the middle of the old word gap is new', () {
+      expect(texts(one.accept(timed(0, 4000, [('a', 1000), ('b', 3000)]))), [
+        'a',
+        'b',
+      ]);
+      // «b» at 3600 is nearer to the end of the old audio than to the
+      // old «b»: a repetition the earlier hypothesis had not heard yet.
+      expect(
+        texts(one.accept(timed(500, 5000, [('b', 3600), ('c', 4600)]))),
+        ['b', 'c'],
+      );
+    });
+  });
 }

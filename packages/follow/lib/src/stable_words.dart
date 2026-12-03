@@ -27,9 +27,9 @@ final class StableWords {
   int? _segmentId;
   int _segmentStartMs = 0;
 
-  // End of the audio the segment's earlier results covered: a word that
-  // starts at or after it was not heard before, whatever its text (review
-  // N43.1).
+  // End of the audio the segment's earlier results covered: with token
+  // times, a word nearer to it than to the taken word of the same text was
+  // not heard before, whatever its text (reviews N43.1, T43.1).
   int? _coveredEndMs;
   bool _segmentClosed = false;
   final List<Token> _taken = [];
@@ -185,14 +185,32 @@ final class StableWords {
   }
 
   /// Index in [stable] right after the longest tail of the taken words that
-  /// starts [stable]. With no overlap at all every word is new. A word that
-  /// starts at or after [coveredEndMs] — past all audio heard before — is
-  /// a new occurrence even with the same text (review N43.1): the overlap
-  /// is a matter of the same sound, not only of the same letters.
+  /// starts [stable]. With no overlap at all every word is new.
+  ///
+  /// The overlap is a matter of the same sound, not only of the same
+  /// letters (reviews N43.1, T43.1): a word of [stable] pairs with a taken
+  /// word only when its own start time lies in that word's acoustic range —
+  /// nearer to it than to the taken words around it, and nearer to it than
+  /// to [coveredEndMs], the end of all audio heard before. A word that
+  /// starts later, even inside the overlap, was absent from the earlier
+  /// hypothesis and is a new occurrence. Without times on either side the
+  /// letters decide, as before. This is the interim rule until the stable
+  /// occurrence ids of ADR 0008.
   int _overlapEnd(List<Token> stable, int? coveredEndMs) {
-    bool heardBefore(Token token) {
+    bool sameSound(int takenIndex, Token token) {
       final at = token.atMs;
-      return at == null || coveredEndMs == null || at < coveredEndMs;
+      final was = _taken[takenIndex].atMs;
+      if (at == null || was == null) {
+        return at == null || coveredEndMs == null || at < coveredEndMs;
+      }
+      final before = takenIndex > 0 ? _taken[takenIndex - 1].atMs : null;
+      final after = takenIndex + 1 < _taken.length
+          ? _taken[takenIndex + 1].atMs
+          : coveredEndMs;
+      // Midpoints, compared doubled to stay in integers.
+      if (before != null && 2 * at < before + was) return false;
+      if (after != null && 2 * at >= was + after) return false;
+      return true;
     }
 
     final longest =
@@ -200,8 +218,9 @@ final class StableWords {
     for (var k = longest; k > 0; k--) {
       var same = true;
       for (var t = 0; t < k && same; t++) {
-        same = _taken[_taken.length - k + t].key == stable[t].key &&
-            heardBefore(stable[t]);
+        final takenIndex = _taken.length - k + t;
+        same = _taken[takenIndex].key == stable[t].key &&
+            sameSound(takenIndex, stable[t]);
       }
       if (same) return k;
     }
