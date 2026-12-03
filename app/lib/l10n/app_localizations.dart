@@ -996,6 +996,12 @@ abstract class AppLocalizations {
   /// **'[Нужен перевод]'**
   String get reviewClean;
 
+  /// No description provided for @reviewNotRated.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get reviewNotRated;
+
   /// No description provided for @reviewIndependent.
   ///
   /// In en, this message translates to:
@@ -1687,6 +1693,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get reportText;
+
+  /// No description provided for @readExperimentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readExperimentLabel;
+
+  /// No description provided for @readChecksNotEvaluated.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readChecksNotEvaluated;
 
   /// No description provided for @prototypeStrict.
   ///

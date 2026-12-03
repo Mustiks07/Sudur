@@ -51,6 +51,12 @@ GoRouter createAppRouter(AppConfig config) => GoRouter(
     ),
     GoRoute(
       path: '/read',
+      // Release mode Г (13.2, review N48.1): review goes straight to
+      // self-check before any text is shown — from «Сегодня», «Повторить
+      // сейчас» and exercises alike. Reading with visible support stays
+      // for an explicit choice (`mode=supported`) and gives no rating.
+      redirect: (context, state) =>
+          readRedirect(context.read<AppUserRepository>(), state.uri),
       builder: (context, state) {
         final query = state.uri.queryParameters;
         final from = _wordKey(query['from']);
@@ -262,6 +268,24 @@ String locationOfStep(TodayStepData step) {
     stepId: step.id,
     path: step.selfCheck ? '/self' : '/read',
   );
+}
+
+/// Where a request for `/read` really goes (13.2, review N48.1): in
+/// release mode Г review goes to `/self` before any text is shown, unless
+/// reading with support was chosen (`mode=supported`); `null` keeps it.
+Future<String?> readRedirect(AppUserRepository user, Uri uri) async {
+  final query = uri.queryParameters;
+  if (query['mode'] == ReadMode.supported.name) return null;
+  return switch (await user.reviewsWithVoice()) {
+    Ok(value: false) => Uri(
+      path: '/self',
+      queryParameters: {
+        for (final key in const ['from', 'to', 'step'])
+          if (query[key] case final String value) key: value,
+      },
+    ).toString(),
+    _ => null,
+  };
 }
 
 /// The self-check (or, with [path], reading) of [from]–[to].

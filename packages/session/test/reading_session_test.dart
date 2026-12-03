@@ -560,6 +560,25 @@ void main() {
       containsAll(store.saved.last.heardWords),
     );
   });
+
+  test(
+      'T49.1: an overloaded recognizer stops capture and ends in '
+      'deviceTooSlow', () async {
+    final words = ayahs(78, 1, 2);
+    final h = _harness();
+    addTearDown(h.session.dispose);
+    await h.session.execute(startFor(words));
+    h.recognizer.emitError(const RecognizerOverloaded());
+    await Future<void>.delayed(Duration.zero);
+
+    expect(h.audio.stopCalls, 1);
+    expect(h.session.state.phase, ReadingSessionPhase.error);
+    expect(h.session.state.error, ReadingSessionError.deviceTooSlow);
+    // Further errors change nothing and stop nothing twice.
+    h.recognizer.emitError(const RecognizerOverloaded());
+    await Future<void>.delayed(Duration.zero);
+    expect(h.audio.stopCalls, 1);
+  });
 }
 
 final class _FakeCheckpointStore implements SessionCheckpointStore {

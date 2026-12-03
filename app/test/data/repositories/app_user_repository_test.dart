@@ -481,10 +481,19 @@ void main() {
     SessionMode mode = SessionMode.test,
     List<CheckEvent> checks = const [],
     Map<HintKind, int> hints = const {},
+    bool rated = true,
     bool completesStep = false,
   }) {
     final words = index.passagesOf(78).first;
     return ReadingResult(
+      rated: rated,
+      // Every real reading carries what SessionStarted said (N46.2).
+      versions: const ReadingVersions(
+        modelId: 'model',
+        modelVersion: '1',
+        rulesVersion: 'rules+thresholds-sha256:test',
+        textVersion: 't',
+      ),
       completesStep: completesStep,
       stepId: step.id,
       from: step.from!,
@@ -546,6 +555,16 @@ void main() {
     );
   });
 
+  test('DEC01 QA5 clean reading retains the actual rules version', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(await repository.recordReading(reading(step)));
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rulesVersion, isNot('unknown'));
+  });
+
   CheckEvent confirmed(WordKey word) => CheckEvent(
     sessionId: 'session',
     atMs: 10,
@@ -580,6 +599,21 @@ void main() {
       );
     },
   );
+
+  test('mode Г: reading on the visible text gives the plan no rating '
+      '(13.2, owner decision 01.12.2026)', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(
+      await repository.recordReading(
+        reading(step, mode: SessionMode.supported, rated: false),
+      ),
+    );
+    final attempt = _value(await storage.attempts.listForUnit(step.unitId!))
+        .single;
+    expect(attempt.rating, isNull);
+  });
 
   group('Q19 / F33.6: continuing a reading from the same word', () {
     ReadingResult upTo(ReadingResult whole, int read, {int skip = 0}) =>

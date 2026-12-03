@@ -1,4 +1,5 @@
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 
@@ -67,6 +68,7 @@ final class ReadingPassage {
     required this.limits,
     this.pages,
     this.fontFamilies = const {},
+    this.release = ReleaseGate.closed,
   }) : ayahs = List.unmodifiable(ayahs);
 
   /// First word.
@@ -92,11 +94,73 @@ final class ReadingPassage {
   /// Limits from the model package; `null` without a model.
   final ReadingLimits? limits;
 
+  /// What the model's evaluation allows (docs/tz 5.3, review AUD-01).
+  final ReleaseGate release;
+
   /// Words of the passage in reading order.
   List<WordKey> get words => [
     for (final ayah in ayahs)
       for (final word in ayah.words) word.key,
   ];
+}
+
+/// Release mode by the result of the model's evaluation (docs/tz 5.3).
+enum ReleaseMode {
+  /// А: every threshold passed — checking while reading, gentle and strict.
+  a,
+
+  /// Б: precision and false alarms fine, recall lower — checking, no
+  /// strict behavior.
+  b,
+
+  /// В: precision or false alarms not fine — following and self-check;
+  /// the app announces no mistakes.
+  c,
+
+  /// Г: following failed too, or the model was never evaluated — reading
+  /// with support on the visible text and self-check.
+  d,
+}
+
+/// What the reading screen may do with a model (review AUD-01): the
+/// release mode from the model package's `eval.json`, and whether this is
+/// the development build, where everything stays available as an
+/// experiment with an explicit label.
+@immutable
+final class ReleaseGate {
+  /// Creates a gate.
+  const ReleaseGate({required this.mode, this.experimental = false});
+
+  /// No evaluation: mode Г, no experiment.
+  static const ReleaseGate closed = ReleaseGate(mode: ReleaseMode.d);
+
+  /// Release mode by the evaluation.
+  final ReleaseMode mode;
+
+  /// Development build: everything available, marked as an experiment.
+  final bool experimental;
+
+  /// Whether mistakes are announced and affect the plan (А, Б).
+  bool get announcesMistakes =>
+      experimental || mode == ReleaseMode.a || mode == ReleaseMode.b;
+
+  /// Whether review steps of «Сегодня» are read with voice: in Г they go
+  /// straight to self-check (13.2, owner decision 01.12.2026).
+  bool get reviewsWithVoice => experimental || mode != ReleaseMode.d;
+
+  /// Whether a reading gives the plan a rating: not without an evaluated
+  /// check in Г (13.2).
+  bool get ratesReading => experimental || mode != ReleaseMode.d;
+
+  /// Whether strict behavior is offered (А only).
+  bool get strictAllowed => experimental || mode == ReleaseMode.a;
+
+  /// Whether reading with hidden text is offered: it relies on following,
+  /// which failed in Г.
+  bool get hiddenTextAllowed => experimental || mode != ReleaseMode.d;
+
+  /// Whether the screen shows «experiment, no evaluation».
+  bool get showsExperimentLabel => experimental && mode != ReleaseMode.a;
 }
 
 /// Where a written reading is stored: ids for later actions in «Разбор».
@@ -134,7 +198,9 @@ final class ReadingResult {
     required List<CheckEvent> checks,
     required Set<WordKey> unlocked,
     this.stepId,
+    this.rated = true,
     this.completesStep = false,
+    this.versions,
   }) : words = List.unmodifiable(words),
        hints = Map.unmodifiable(hints),
        checks = List.unmodifiable(checks),
@@ -142,6 +208,15 @@ final class ReadingResult {
 
   /// Step of “Today” that was read, if any.
   final String? stepId;
+
+  /// Whether the reading gives the plan a rating: false for reading on the
+  /// visible text without an evaluated check (mode Г, 13.2).
+  final bool rated;
+
+  /// Model, rules (with the hash of the exact thresholds) and text the
+  /// session ran with, from `SessionStarted`: kept with every attempt, also
+  /// a clean one with no check event (review N46.2).
+  final ReadingVersions? versions;
 
   /// Whether this reading finishes its «Сегодня» step: written together
   /// with the reading, so a crash before «Дальше» does not reopen the step
@@ -214,6 +289,9 @@ final class ReadingResult {
         },
     ],
     'unlocked': [for (final w in unlocked) _key(w)],
+    'rated': rated,
+    if (versions case final v?)
+      'versions': [v.modelId, v.modelVersion, v.rulesVersion, v.textVersion],
   };
 
   /// Reads [toCheckpointJson]; throws [FormatException] on anything else.
@@ -222,8 +300,19 @@ final class ReadingResult {
   static ReadingResult fromCheckpointJson(Map<String, Object?> json) {
     try {
       final checks = json['checks']! as List<Object?>;
+      final versions = json['versions'] as List<Object?>?;
       return ReadingResult(
+        versions: versions == null
+            ? null
+            : ReadingVersions(
+                modelId: versions[0]! as String,
+                modelVersion: versions[1]! as String,
+                rulesVersion: versions[2]! as String,
+                textVersion: versions[3]! as String,
+              ),
         stepId: json['stepId'] as String?,
+        // Checkpoints written before 01.12.2026 were all rated.
+        rated: json['rated'] as bool? ?? true,
         from: _parseKey(json['from']),
         to: _parseKey(json['to']),
         mode: SessionMode.values.byName(json['mode']! as String),
@@ -510,6 +599,10 @@ enum ReadOutcome {
 
   /// Read with voice, not clean or not fully checked.
   voiceNotClean,
+
+  /// Read with voice while the check has not passed its evaluation: no
+  /// verdict either way, the step is not passed by it (review T48.2).
+  voiceUnchecked,
 
   /// Self-check: «Вспомнил».
   selfRemembered,

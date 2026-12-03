@@ -1,13 +1,21 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:asr_sherpa/asr_sherpa.dart';
 import 'package:audio_capture/audio_capture.dart' as audio;
+import 'package:check/check.dart';
 import 'package:contracts/contracts.dart';
+import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/foundation.dart';
+import 'package:follow/follow.dart';
 import 'package:quran_text/quran_text.dart';
 import 'package:session/session.dart';
 import 'package:sudur/data/services/prototype_session.dart';
+import 'package:sudur/data/services/session_identity.dart';
+
+export 'package:sudur/data/services/session_identity.dart'
+    show audioCaptureConfigOf, recognitionMessageOf, sessionRulesIdentity;
 
 /// Creates the isolate bridge used by a production prototype session.
 ///
@@ -68,6 +76,7 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   ReadingSessionIsolate? _isolate;
   Future<Result<ReadingSessionIsolate>>? _spawnResult;
   StreamSubscription<SessionEvent>? _eventSubscription;
+  StreamSubscription<ReadingSessionState>? _stateSubscription;
   StreamSubscription<SessionIsolateFailure>? _failureSubscription;
   ReceivePort? _diagnosticPort;
   StreamSubscription<Object?>? _diagnosticSubscription;
@@ -135,7 +144,10 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
     _diagnosticPort = diagnosticPort;
     _diagnosticSubscription = diagnosticPort.listen(_onDiagnosticMessage);
     late final PrototypeSessionAudioSource source;
-    final capture = audio.AudioCaptureService(sessionId: sessionId);
+    final capture = audio.AudioCaptureService(
+      sessionId: sessionId,
+      config: audioCaptureConfigOf(_configuration.parameters.audio),
+    );
     _capture = capture;
     source = PrototypeSessionAudioSource(
       capture: capture,
@@ -171,6 +183,18 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
       _eventSubscription = value.events.listen((event) {
         if (event is CheckEvent) _keepSnippet(event);
         _events.add(event);
+      });
+      // A session ending in an error reaches the screen as a failure: an
+      // overloaded recognizer stopped capture (review T49.1).
+      _stateSubscription = value.states.listen((state) {
+        if (state.error case final error?) {
+          _failures.add(
+            PrototypeRealSessionException(
+              error.name,
+              'The reading session stopped: ${error.name}.',
+            ),
+          );
+        }
       });
       _failureSubscription = value.failures.listen(_failures.add);
     }
@@ -249,6 +273,7 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
     _disposed = true;
     await _spawnResult;
     await _eventSubscription?.cancel();
+    await _stateSubscription?.cancel();
     await _failureSubscription?.cancel();
     await _diagnosticSubscription?.cancel();
     _diagnosticPort?.close();
@@ -385,7 +410,25 @@ final class PrototypeSessionAudioSource implements SessionAudioSource {
 SessionIsolateWorker createPrototypeSessionWorker(
   SessionAudioSource audioSource,
   Object? rawConfiguration,
-) {
+) => buildPrototypeSessionWorker(
+  audioSource,
+  rawConfiguration,
+  createRecognizer: (sessionId, config) =>
+      SherpaCtcRecognizer(sessionId: sessionId, config: config),
+);
+
+/// [createPrototypeSessionWorker] with the recognizer as a seam, so tests
+/// run the real factory with a scripted recognizer.
+@visibleForTesting
+SessionIsolateWorker buildPrototypeSessionWorker(
+  SessionAudioSource audioSource,
+  Object? rawConfiguration, {
+  required SpeechRecognizer Function(
+    String sessionId,
+    SherpaRecognizerConfig config,
+  )
+  createRecognizer,
+}) {
   if (rawConfiguration is! Map<String, Object?>) {
     throw const PrototypeRealSessionException(
       'invalidConfiguration',
@@ -402,6 +445,17 @@ SessionIsolateWorker createPrototypeSessionWorker(
       'The diagnostic port is invalid.',
     );
   }
+  // One snapshot of the model's parameters for the whole session (review
+  // AUD-10): parsed once here, never re-read while the session runs.
+  final params = SessionParamsSnapshot.parse(
+    _requiredString(rawConfiguration, 'thresholdsJson'),
+    rulesVersion: _requiredString(rawConfiguration, 'rulesVersion'),
+    runtime: {
+      'normalizer': _requiredString(rawConfiguration, 'normalizerJson'),
+      'recognition': rawConfiguration['recognition'],
+      'audio': rawConfiguration['audio'],
+    },
+  );
   // Either the prototype content (pages 582–583) or the whole-Quran text
   // (format 2, ADR 0004) for any passage.
   final loaded = rawConfiguration['wholeQuranText'] == true
@@ -418,11 +472,14 @@ SessionIsolateWorker createPrototypeSessionWorker(
   final text = InMemoryQuranText(
     words: words,
     normalizers: <Normalizer>[normalizer],
-    params: SearchParams.defaults,
+    params: params.search,
   );
   return ReadingSession(
     recognizer: _DiagnosticSpeechRecognizer(
-      SherpaCtcRecognizer(sessionId: sessionId),
+      createRecognizer(
+        sessionId,
+        recognizerConfigOf(rawConfiguration['recognition']),
+      ),
       diagnosticPort,
     ),
     audioSource: audioSource,
@@ -431,13 +488,103 @@ SessionIsolateWorker createPrototypeSessionWorker(
     versions: ReadingVersions(
       modelId: 'pending',
       modelVersion: 'pending',
-      rulesVersion: _requiredString(rawConfiguration, 'rulesVersion'),
+      rulesVersion: params.rulesVersion,
       textVersion: _requiredString(rawConfiguration, 'textVersion'),
     ),
     modelDirectory: _requiredString(rawConfiguration, 'modelDirectory'),
     createSessionId: () => sessionId,
+    followParams: params.follow,
+    checkParams: params.check,
     checkpointStore: _PortCheckpointStore(diagnosticPort),
   );
+}
+
+/// The recognizer's parameters from [recognitionMessageOf]; a missing or
+/// broken message stops the session instead of using other values.
+SherpaRecognizerConfig recognizerConfigOf(Object? message) {
+  if (message case {
+    'asrThreads': final int threads,
+    'partialIntervalMs': final int partial,
+    'maxPartialWindowMs': final int window,
+  }) {
+    return SherpaRecognizerConfig(
+      asrThreads: threads,
+      partialIntervalMs: partial,
+      maxPartialWindowMs: window,
+    );
+  }
+  throw const PrototypeRealSessionException(
+    'invalidConfiguration',
+    'The recognition parameters are invalid.',
+  );
+}
+
+/// The follow, check and search parameters of one session, from the
+/// model package's `thresholds.json` (review AUD-10).
+@immutable
+final class SessionParamsSnapshot {
+  const new _({
+    required this.follow,
+    required this.check,
+    required this.search,
+    required this.sha256,
+    required this.rulesVersion,
+  });
+
+  /// Validates [thresholdsJson] and takes its parameters. Throws
+  /// [PrototypeRealSessionException] for a broken file: a session never
+  /// silently falls back to the built-in values.
+  /// [runtime] is everything else that changes what the session decides —
+  /// the normalizer, the recognition schedule, the sound parameters: its
+  /// hash joins the rules identity, so an evaluation of one runtime never
+  /// passes for another (review T46.2).
+  factory parse(
+    String thresholdsJson, {
+    required String rulesVersion,
+    Map<String, Object?> runtime = const {},
+  }) {
+    try {
+      final json = jsonDecode(thresholdsJson);
+      if (json is! Map<String, Object?>) {
+        throw const FormatException('thresholds.json is not an object.');
+      }
+      final follow = FollowParams.fromJson(json);
+      final check = CheckParams.fromJson(json);
+      final hash = crypto.sha256.convert(utf8.encode(thresholdsJson));
+      return SessionParamsSnapshot._(
+        follow: follow,
+        check: check,
+        search: SearchParams(ngramSize: follow.ngramSize),
+        sha256: '$hash',
+        // The parameters a session used are stored with every attempt.
+        rulesVersion: sessionRulesIdentity(
+          rulesVersion: rulesVersion,
+          thresholdsJson: thresholdsJson,
+          runtime: runtime,
+        ),
+      );
+    } on FormatException {
+      throw const PrototypeRealSessionException(
+        'invalidThresholds',
+        'The model parameters are invalid.',
+      );
+    }
+  }
+
+  /// Following parameters.
+  final FollowParams follow;
+
+  /// Mistake detection parameters.
+  final CheckParams check;
+
+  /// Text search parameters.
+  final SearchParams search;
+
+  /// SHA-256 of the exact `thresholds.json` the session uses.
+  final String sha256;
+
+  /// The rules version with [sha256]: what the session's events carry.
+  final String rulesVersion;
 }
 
 /// Sends the session's checkpoints to the screen, which keeps them durably
@@ -465,6 +612,9 @@ Map<String, Object?> _workerConfiguration(
   'contentJson': configuration.contentJson,
   'wholeQuranText': configuration.wholeQuranText,
   'normalizerJson': configuration.normalizerJson,
+  'thresholdsJson': configuration.thresholdsJson,
+  'recognition': recognitionMessageOf(configuration.parameters.recognition),
+  'audio': audioCaptureConfigOf(configuration.parameters.audio).toMessage(),
   'modelDirectory': configuration.modelDirectory,
   'textVersion': configuration.textVersion,
   'rulesVersion': configuration.rulesVersion,
@@ -481,15 +631,44 @@ final class _DiagnosticSpeechRecognizer implements SpeechRecognizer {
   @override
   RecognizerInfo get info => _delegate.info;
 
+  /// Results with their timing for diagnostics; an overload of the sherpa
+  /// recognizer's queue arrives as [RecognizerOverloaded] (review T49.1),
+  /// so the session stops capture instead of losing speech silently.
   @override
-  Stream<RecognitionResult> get results => _delegate.results.map((result) {
-    _diagnosticPort.send(<Object?>[
-      'recognition',
-      result.isFinal,
-      result.decodeMs,
-    ]);
-    return result;
-  });
+  Stream<RecognitionResult> get results {
+    final delegate = _delegate;
+    final results = delegate.results.map((result) {
+      _diagnosticPort.send(<Object?>[
+        'recognition',
+        result.isFinal,
+        result.decodeMs,
+      ]);
+      return result;
+    });
+    if (delegate is! SherpaCtcRecognizer) return results;
+    final controller = StreamController<RecognitionResult>.broadcast();
+    StreamSubscription<RecognitionResult>? forwarded;
+    StreamSubscription<RecognizerRequestOutcome>? watched;
+    controller
+      ..onListen = () {
+        forwarded = results.listen(
+          controller.add,
+          onError: controller.addError,
+        );
+        watched = delegate.outcomes.listen((outcome) {
+          if (outcome.result case Error(
+            error: SherpaRecognizerException(code: 'deviceTooSlow'),
+          )) {
+            controller.addError(const RecognizerOverloaded());
+          }
+        });
+      }
+      ..onCancel = () async {
+        await forwarded?.cancel();
+        await watched?.cancel();
+      };
+    return controller.stream;
+  }
 
   @override
   Future<Result<void>> load(String modelDirectory) =>

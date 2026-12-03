@@ -96,6 +96,9 @@ final class FakeSpeechRecognizer implements SpeechRecognizer {
   /// Emits one result without closing the result stream.
   void emit(RecognitionResult result) => _results.add(result);
 
+  /// Emits [error] on the result stream, as a recognizer that fails.
+  void emitError(Object error) => _results.addError(error);
+
   /// Emits every scripted result, then closes the stream.
   Future<void> play() async {
     script.forEach(_results.add);

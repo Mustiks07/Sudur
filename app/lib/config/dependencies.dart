@@ -62,6 +62,10 @@ class AppDependencies extends StatelessWidget {
       clock: clock,
       createId: () => _uuid(random),
     );
+    // The 12.4 parameters of every new session (review T46.1): both
+    // repositories take them from an AppParametersService, by default the
+    // built-in values. A signed `config` needs the owner's public keys to
+    // check it; SignedParametersService is ready for them.
     final repository = LocalPrototypeRepository(installer, platform);
     final notifications = LocalNotificationService();
     final device = PluginDeviceService();
@@ -78,6 +82,7 @@ class AppDependencies extends StatelessWidget {
       notifications: notifications,
       reminderText: _reminderText,
       changes: dataChanges,
+      experimentalCheck: config == AppConfig.dev,
     );
     return MultiProvider(
       providers: [
@@ -90,7 +95,10 @@ class AppDependencies extends StatelessWidget {
         Provider<PrototypeRepository>.value(value: repository),
         Provider<DeviceService>.value(value: device),
         Provider<ReadingRepository>.value(
-          value: LocalReadingRepository(installer),
+          value: LocalReadingRepository(
+            installer,
+            experimentalCheck: config == AppConfig.dev,
+          ),
         ),
         Provider<ExerciseRepository>.value(
           value: LocalExerciseRepository(

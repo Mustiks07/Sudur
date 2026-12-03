@@ -131,6 +131,12 @@ final class FakeAppUserRepository implements AppUserRepository {
     required WordKey to,
   }) async => Result.ok(resumeAt);
 
+  /// Whether review is read with voice (not release mode Г).
+  bool voiceReview = true;
+
+  @override
+  Future<Result<bool>> reviewsWithVoice() async => Result.ok(voiceReview);
+
   @override
   Future<Result<bool>> recoverInterruptedReading() async {
     recoveries++;

@@ -348,13 +348,20 @@ final class _Options extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.small),
       child: Column(
         children: [
+          if (viewModel.experimentLabel)
+            Text(
+              l10n.readExperimentLabel,
+              key: const ValueKey('read-experiment'),
+              style: Theme.of(context).textTheme.labelLarge,
+              textAlign: TextAlign.center,
+            ),
           if (viewModel.resumeAt != null)
             FilledButton.tonal(
               key: const ValueKey('read-continue'),
               onPressed: viewModel.continueFromStop,
               child: Text(l10n.readContinueFromStop),
             ),
-          if (!viewModel.exercise)
+          if (!viewModel.exercise && viewModel.hiddenTextAvailable)
             SegmentedButton<ReadMode>(
               key: const ValueKey('read-mode'),
               segments: [
@@ -378,11 +385,12 @@ final class _Options extends StatelessWidget {
             spacing: AppSpacing.medium,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _Toggle(
-                label: l10n.readStrict,
-                value: viewModel.strict,
-                onChanged: (v) => viewModel.setStrict(value: v),
-              ),
+              if (viewModel.strictAvailable)
+                _Toggle(
+                  label: l10n.readStrict,
+                  value: viewModel.strict,
+                  onChanged: (v) => viewModel.setStrict(value: v),
+                ),
               if (viewModel.mode != ReadMode.supported)
                 _Toggle(
                   label: l10n.readShowFirstWord,
@@ -392,7 +400,9 @@ final class _Options extends StatelessWidget {
             ],
           ),
           Text(
-            l10n.readChecksNotice,
+            viewModel.announcesMistakes
+                ? l10n.readChecksNotice
+                : l10n.readChecksNotEvaluated,
             style: Theme.of(context).textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),
@@ -535,6 +545,12 @@ final class _ReviewBody extends StatelessWidget {
                   l10n.reviewClean,
                   key: const ValueKey('review-clean'),
                   style: theme.textTheme.titleMedium,
+                )
+              else if (!viewModel.announcesMistakes)
+                Text(
+                  l10n.reviewNotRated,
+                  key: const ValueKey('review-not-rated'),
+                  textAlign: TextAlign.center,
                 ),
               Wrap(
                 spacing: AppSpacing.medium,
@@ -611,16 +627,10 @@ final class _ReviewBody extends StatelessWidget {
           child: FilledButton(
             key: const ValueKey('review-next'),
             // The screen that opened the reading decides what counts
-            // (УП-07): only a clean voice reading passes.
+            // (УП-07): only a checked clean voice reading passes.
             onPressed: () {
               viewModel.closeReview();
-              // Exercise and learning steps need it clean without hints.
-              final passed = viewModel.exercise
-                  ? viewModel.cleanWithoutHints
-                  : viewModel.clean;
-              Navigator.of(context).pop(
-                passed ? ReadOutcome.voiceClean : ReadOutcome.voiceNotClean,
-              );
+              Navigator.of(context).pop(viewModel.outcome);
             },
             child: Text(l10n.reviewNext),
           ),

@@ -14,6 +14,10 @@ dependencies:
   audio_capture:
     path: ../packages/audio_capture
   audioplayers: 6.8.1
+  check:
+    path: ../packages/check
+  content:
+    path: ../packages/content
   contracts:
     path: ../packages/contracts
   crypto: 3.0.6
@@ -22,6 +26,8 @@ dependencies:
   flutter_local_notifications: 23.0.0
   flutter_localizations:
     sdk: flutter
+  follow:
+    path: ../packages/follow
   go_router: 18.1.4
   lessons:
     path: ../packages/lessons
@@ -44,12 +50,8 @@ dependencies:
   wakelock_plus: 1.8.2
 
 dev_dependencies:
-  check:
-    path: ../packages/check
   flutter_test:
     sdk: flutter
-  follow:
-    path: ../packages/follow
   testing:
     path: ../packages/testing
 

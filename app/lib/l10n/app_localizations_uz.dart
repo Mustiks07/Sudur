@@ -482,6 +482,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get reviewClean => '[Нужен перевод]';
 
   @override
+  String get reviewNotRated => '[Нужен перевод]';
+
+  @override
   String reviewIndependent(int count) {
     return '[Нужен перевод] $count';
   }
@@ -860,6 +863,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get reportText => '[Нужен перевод]';
+
+  @override
+  String get readExperimentLabel => '[Нужен перевод]';
+
+  @override
+  String get readChecksNotEvaluated => '[Нужен перевод]';
 
   @override
   String get prototypeStrict => '[Нужен перевод]';

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:asr_sherpa/asr_sherpa.dart';
 import 'package:contracts/contracts.dart';
 import 'package:mushaf_view/mushaf_view.dart';
+import 'package:sudur/data/services/app_parameters_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_content_parser.dart';
 import 'package:sudur/data/services/prototype_platform_service.dart';
@@ -44,11 +45,13 @@ final class PrototypeBundle {
       words: List.unmodifiable(words),
       contentJson: sessionConfiguration.contentJson,
       normalizerJson: sessionConfiguration.normalizerJson,
+      thresholdsJson: sessionConfiguration.thresholdsJson,
       modelDirectory: sessionConfiguration.modelDirectory,
       vadModelPath: sessionConfiguration.vadModelPath,
       textVersion: sessionConfiguration.textVersion,
       rulesVersion: sessionConfiguration.rulesVersion,
       wholeQuranText: sessionConfiguration.wholeQuranText,
+      parameters: sessionConfiguration.parameters,
     ),
   );
 }
@@ -78,11 +81,15 @@ final class LocalPrototypeRepository implements PrototypeRepository {
     this._installer,
     this._platform, [
     this._parser = const PrototypeContentParser(),
+    this._parameters = const BuiltInParametersService(),
   ]);
 
   final PrototypeAssetInstaller _installer;
   final PrototypePlatformService _platform;
   final PrototypeContentParser _parser;
+
+  /// The 12.4 parameters, read once per prepared bundle (review T46.1).
+  final AppParametersService _parameters;
 
   @override
   Future<PrototypeBundle> prepare(
@@ -112,9 +119,13 @@ final class LocalPrototypeRepository implements PrototypeRepository {
       sessionWords: content.sessionWords,
       modelDirectory: resources.modelDirectory,
       sessionConfiguration: PrototypeSessionConfiguration(
+        parameters: await _parameters.current(),
         words: content.sessionWords,
         contentJson: json,
         normalizerJson: normalizerJson,
+        thresholdsJson: await File(
+          '${resources.modelDirectory}/thresholds.json',
+        ).readAsString(),
         modelDirectory: resources.modelDirectory,
         vadModelPath: resources.vadModelPath,
         textVersion: 'content-p582-583-928326595eea',
