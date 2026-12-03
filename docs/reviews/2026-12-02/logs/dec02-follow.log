@@ -1,0 +1,17 @@
+00:00 +0: loading test/dec02_regression_test.dart
+00:00 +0: DEC02 R43 a late-recognized repetition in overlapping audio is new
+00:00 +0 -1: DEC02 R43 a late-recognized repetition in overlapping audio is new [E]
+  Expected: [1000, 7500]
+    Actual: MappedListIterable<({int? atMs, String key, String text}), int?>:[1000]
+     Which: at location [1] is MappedListIterable<({int? atMs, String key, String text}), int?>:[1000] which shorter than expected
+  
+  package:matcher                       expect
+  test/dec02_regression_test.dart 30:5  main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/dec02_regression_test.dart: DEC02 R43 a late-recognized repetition in overlapping audio is new
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

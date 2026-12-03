@@ -8,6 +8,10 @@ import 'package:storage/src/json_types.dart';
 import 'package:storage/src/storage_exception.dart';
 
 const _archiveFormat = 'sudur-user-data';
+
+/// The oldest archive schema that can still be imported. Each newer schema
+/// adds its row changes to [_upgradeRow], the same as the database migration.
+const _oldestArchiveVersion = 1;
 const _manifestName = 'manifest.json';
 
 /// Resource limits applied before an imported archive is decoded.
@@ -96,16 +100,31 @@ final class UserDataArchiveService {
         }
 
         final manifest = _decodeObject(entries[_manifestName], _manifestName);
+        final version = manifest['schemaVersion'];
         if (manifest['format'] != _archiveFormat ||
-            manifest['schemaVersion'] != _database.schemaVersion) {
+            version is! int ||
+            version < _oldestArchiveVersion ||
+            version > _database.schemaVersion) {
+          // A newer app wrote it: its rows may mean what this app cannot
+          // know, so it is refused rather than guessed.
           throw const FormatException('Unsupported user-data archive version.');
         }
 
+        // Every row is upgraded to the current schema first, then checked,
+        // and only then written in one transaction.
         final decoded = <_TableSpec, List<Map<String, Object?>>>{};
         for (final table in _tables) {
           final name = '${table.name}.json';
-          decoded[table] = _decodeRows(entries[name], table);
+          decoded[table] = _decodeRows(
+            entries[name],
+            table,
+            upgrade: (row) => _upgradeRow(table, row, from: version),
+          );
         }
+
+        // Links between rows are checked before anything is replaced: a
+        // row that points at nothing would vanish from its owner.
+        _checkReferences(decoded);
 
         await _database.transaction(() async {
           for (final table in _tables.reversed) {
@@ -119,6 +138,100 @@ final class UserDataArchiveService {
           }
         });
       });
+
+  /// Every link of [decoded] leads to a row of the archive, and every word
+  /// range is in order; otherwise the archive is refused as a whole.
+  void _checkReferences(Map<_TableSpec, List<Map<String, Object?>>> decoded) {
+    List<Map<String, Object?>> rows(String table) =>
+        decoded.entries.firstWhere((e) => e.key.name == table).value;
+    Set<Object?> keys(String table, String column) =>
+        {for (final row in rows(table)) row[column]};
+    for (final table in decoded.keys) {
+      final primary = _primaryKeys[table.name];
+      if (primary == null) continue;
+      final seen = <String>{};
+      for (final row in rows(table.name)) {
+        final key = [for (final column in primary) row[column]].join('\u0000');
+        if (!seen.add(key)) {
+          throw FormatException('Duplicate row in ${table.name}.json.');
+        }
+      }
+    }
+    for (final (table, column, target, nullable) in _references) {
+      final targets = keys(target, 'id');
+      for (final row in rows(table)) {
+        final value = row[column];
+        if (value == null && nullable) continue;
+        if (!targets.contains(value)) {
+          throw FormatException(
+            '$table.json: $column points at no $target row.',
+          );
+        }
+      }
+    }
+    // Links inside typed JSON and between owners (review N28.1): an
+    // attempt's error events exist and belong to its own session, the unit
+    // and the session of an attempt belong to one profile, a parent unit
+    // belongs to the same profile and parents never form a cycle.
+    final eventSession = {
+      for (final event in rows('check_event')) event['id']: event['session_id'],
+    };
+    final unitProfile = {
+      for (final unit in rows('unit')) unit['id']: unit['profile_id'],
+    };
+    final sessionProfile = {
+      for (final session in rows('session'))
+        session['id']: session['profile_id'],
+    };
+    for (final attempt in rows('attempt')) {
+      final ids = attempt['error_event_ids'];
+      for (final id in ids is List<Object?> ? ids : const <Object?>[]) {
+        if (!eventSession.containsKey(id)) {
+          throw const FormatException(
+            'attempt.json: error_event_ids points at no check_event row.',
+          );
+        }
+        if (eventSession[id] != attempt['session_id']) {
+          throw const FormatException(
+            'attempt.json: an error event belongs to another session.',
+          );
+        }
+      }
+      if (unitProfile[attempt['unit_id']] !=
+          sessionProfile[attempt['session_id']]) {
+        throw const FormatException(
+          'attempt.json: its unit and session belong to different profiles.',
+        );
+      }
+    }
+    final parentOf = {
+      for (final unit in rows('unit')) unit['id']: unit['parent_unit_id'],
+    };
+    for (final unit in rows('unit')) {
+      final parent = unit['parent_unit_id'];
+      if (parent != null && unitProfile[parent] != unit['profile_id']) {
+        throw const FormatException(
+          'unit.json: a parent unit belongs to another profile.',
+        );
+      }
+      final seen = <Object?>{unit['id']};
+      for (var at = parent; at != null; at = parentOf[at]) {
+        if (!seen.add(at)) {
+          throw const FormatException('unit.json: parent units form a cycle.');
+        }
+      }
+    }
+    for (final table in const ['unit', 'session']) {
+      for (final row in rows(table)) {
+        final from = row['from_word_index'];
+        final to = row['to_word_index'];
+        if ((from == null) != (to == null) ||
+            (from is int && to is int && (from < 1 || to < from))) {
+          throw FormatException('$table.json: a word range is out of order.');
+        }
+      }
+    }
+  }
 
   Future<void> _insertRow(
     _TableSpec table,
@@ -170,10 +283,26 @@ Map<String, Object?> _decodeObject(ArchiveFile? entry, String name) {
   return result;
 }
 
+/// Upgrades one archived [row] of [table] written with schema [from] to the
+/// current schema, as `SudurDatabase.migration` upgrades the database.
+Map<String, Object?> _upgradeRow(
+  _TableSpec table,
+  Map<String, Object?> row, {
+  required int from,
+}) {
+  var upgraded = row;
+  // Schema 2 (O04): the download state `pending` became `queued`.
+  if (from < 2 && table.name == 'download' && row['state'] == 'pending') {
+    upgraded = <String, Object?>{...upgraded, 'state': 'queued'};
+  }
+  return upgraded;
+}
+
 List<Map<String, Object?>> _decodeRows(
   ArchiveFile? entry,
-  _TableSpec table,
-) {
+  _TableSpec table, {
+  required Map<String, Object?> Function(Map<String, Object?> row) upgrade,
+}) {
   final bytes = entry?.readBytes();
   if (bytes == null) {
     throw FormatException('${table.name}.json has no content.');
@@ -194,15 +323,16 @@ List<Map<String, Object?>> _decodeRows(
       }
       row[key] = pair.value;
     }
+    final upgraded = upgrade(row);
     final expected = table.columns.map((column) => column.name).toSet();
-    if (row.keys.toSet().difference(expected).isNotEmpty ||
-        expected.difference(row.keys.toSet()).isNotEmpty) {
+    if (upgraded.keys.toSet().difference(expected).isNotEmpty ||
+        expected.difference(upgraded.keys.toSet()).isNotEmpty) {
       throw FormatException('${table.name}.json has invalid columns.');
     }
     for (final column in table.columns) {
-      column.validateJson(row[column.name]);
+      column.validateJson(upgraded[column.name]);
     }
-    return Map<String, Object?>.unmodifiable(row);
+    return Map<String, Object?>.unmodifiable(upgraded);
   }).toList(growable: false);
 }
 
@@ -379,8 +509,10 @@ const _downloadKinds = <String>{
   'config',
 };
 const _downloadStates = <String>{
-  'pending',
+  'queued',
   'downloading',
+  'verifying',
+  'installing',
   'installed',
   'failed',
 };
@@ -560,3 +692,38 @@ const _tables = <_TableSpec>[
     _ColumnSpec('created_at', _int),
   ]),
 ];
+
+/// Links between table rows: (table, column, target table, may be null).
+/// The target column is always `id`.
+const List<(String, String, String, bool)> _references = [
+  ('unit', 'profile_id', 'profile', false),
+  ('unit', 'parent_unit_id', 'unit', true),
+  ('unit_state', 'unit_id', 'unit', false),
+  ('session', 'profile_id', 'profile', false),
+  ('attempt', 'unit_id', 'unit', false),
+  ('attempt', 'session_id', 'session', false),
+  ('check_event', 'session_id', 'session', false),
+  ('saved_recording', 'session_id', 'session', false),
+  ('upload_queue', 'session_id', 'session', false),
+];
+
+/// Primary keys of the tables, as in the database schema.
+const Map<String, List<String>> _primaryKeys = {
+  'profile': ['id'],
+  'unit': ['id'],
+  'unit_state': ['unit_id'],
+  'attempt': ['id'],
+  'check_event': ['id'],
+  'session': ['id'],
+  'daily_plan': ['date'],
+  'lesson_progress': ['lesson_id'],
+  'setting': ['key'],
+  'download': ['package_id'],
+  'search_key_cache': ['normalizer_id', 'word_index'],
+  'ngram_cache': ['normalizer_id', 'ngram'],
+  'saved_recording': ['id'],
+  'upload_queue': ['id'],
+  'entitlement_cache': ['id'],
+  'free_usage': ['date'],
+  'outbox': ['id'],
+};

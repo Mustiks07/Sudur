@@ -1,0 +1,59 @@
+[
+  {
+    "label": "content",
+    "command": [
+      "/workspace/flutter/bin/dart",
+      "test",
+      "test/config_test.dart",
+      "--name",
+      "DEC02",
+      "--reporter",
+      "expanded"
+    ],
+    "exit": 1,
+    "seconds": 3.376
+  },
+  {
+    "label": "follow",
+    "command": [
+      "/workspace/flutter/bin/dart",
+      "test",
+      "test/dec02_regression_test.dart",
+      "--reporter",
+      "expanded"
+    ],
+    "exit": 1,
+    "seconds": 1.795
+  },
+  {
+    "label": "app",
+    "command": [
+      "/workspace/flutter/bin/flutter",
+      "test",
+      "test/config/dec02_overload_regression_test.dart",
+      "test/config/session_params_snapshot_test.dart",
+      "test/data/repositories/app_user_repository_test.dart",
+      "test/ui/read/view_models/release_gate_test.dart",
+      "--name",
+      "DEC02",
+      "--reporter",
+      "expanded"
+    ],
+    "exit": 1,
+    "seconds": 12.817
+  },
+  {
+    "label": "eval",
+    "command": [
+      "/workspace/flutter/bin/dart",
+      "test",
+      "test/report_test.dart",
+      "--name",
+      "DEC02",
+      "--reporter",
+      "expanded"
+    ],
+    "exit": 1,
+    "seconds": 1.848
+  }
+]

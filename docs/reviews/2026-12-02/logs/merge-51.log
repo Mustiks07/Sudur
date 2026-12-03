@@ -1,0 +1,13 @@
+Auto-merging app/ios/Runner/AppDelegate.swift
+Auto-merging app/lib/ui/read/view_models/read_view_model.dart
+Auto-merging app/test/ui/read/read_test_helpers.dart
+Auto-merging app/test/ui/read/view_models/read_view_model_test.dart
+Merge made by the 'ort' strategy.
+ app/ios/Runner/AppDelegate.swift                   | 93 ++++++++++++++++++++++
+ app/lib/data/services/device_service.dart          | 48 ++++++++++-
+ app/lib/ui/read/view_models/read_view_model.dart   |  3 +
+ .../data/services/device_service_ios_test.dart     | 70 ++++++++++++++++
+ app/test/ui/read/read_test_helpers.dart            |  7 +-
+ .../ui/read/view_models/read_view_model_test.dart  |  6 ++
+ 6 files changed, 223 insertions(+), 4 deletions(-)
+ create mode 100644 app/test/data/services/device_service_ios_test.dart

@@ -1,0 +1,20 @@
+--- a/packages/audio_capture/tool/audio_audit.dart
++++ b/packages/audio_capture/tool/audio_audit.dart
+@@ -379,8 +379,15 @@
+     if (mode == 'ayah') {
+       unwrap(await asr.load(model));
+       asr.inputMs = (pcm.samples.length / 16).round();
+-      asr.acceptAudio(pcm.samples, 16000, 0);
+-      await asr.drain();
++      // N49 bounds pending PCM. An isolated-ayah control still closes just
++      // once over the identical full audio; only transport is chunked.
++      final chunkSamples = asr.config.maxPartialWindowMs * 16;
++      for (var offset = 0; offset < pcm.samples.length; offset += chunkSamples) {
++        final end = math.min(offset + chunkSamples, pcm.samples.length);
++        asr.acceptAudio(Float32List.sublistView(pcm.samples, offset, end),
++            16000, offset ~/ 16);
++        await asr.drain();
++      }
+       asr.closeSegment(1);
+       await asr.drain();
+       final r = asr.resultsRaw.last;
