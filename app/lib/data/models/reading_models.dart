@@ -200,6 +200,7 @@ final class ReadingResult {
     this.stepId,
     this.rated = true,
     this.completesStep = false,
+    this.versions,
   }) : words = List.unmodifiable(words),
        hints = Map.unmodifiable(hints),
        checks = List.unmodifiable(checks),
@@ -211,6 +212,11 @@ final class ReadingResult {
   /// Whether the reading gives the plan a rating: false for reading on the
   /// visible text without an evaluated check (mode Г, 13.2).
   final bool rated;
+
+  /// Model, rules (with the hash of the exact thresholds) and text the
+  /// session ran with, from `SessionStarted`: kept with every attempt, also
+  /// a clean one with no check event (review N46.2).
+  final ReadingVersions? versions;
 
   /// Whether this reading finishes its «Сегодня» step: written together
   /// with the reading, so a crash before «Дальше» does not reopen the step
@@ -284,6 +290,8 @@ final class ReadingResult {
     ],
     'unlocked': [for (final w in unlocked) _key(w)],
     'rated': rated,
+    if (versions case final v?)
+      'versions': [v.modelId, v.modelVersion, v.rulesVersion, v.textVersion],
   };
 
   /// Reads [toCheckpointJson]; throws [FormatException] on anything else.
@@ -292,7 +300,16 @@ final class ReadingResult {
   static ReadingResult fromCheckpointJson(Map<String, Object?> json) {
     try {
       final checks = json['checks']! as List<Object?>;
+      final versions = json['versions'] as List<Object?>?;
       return ReadingResult(
+        versions: versions == null
+            ? null
+            : ReadingVersions(
+                modelId: versions[0]! as String,
+                modelVersion: versions[1]! as String,
+                rulesVersion: versions[2]! as String,
+                textVersion: versions[3]! as String,
+              ),
         stepId: json['stepId'] as String?,
         // Checkpoints written before 01.12.2026 were all rated.
         rated: json['rated'] as bool? ?? true,

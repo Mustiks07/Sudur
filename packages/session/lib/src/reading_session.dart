@@ -188,7 +188,10 @@ final class ReadingSession implements SessionIsolateWorker {
     _follower = follower;
     _checker = checker;
     _audioSubscription = _audioSource.events.listen(_onAudioResult);
-    _recognitionSubscription = _recognizer.results.listen(_onRecognition);
+    _recognitionSubscription = _recognizer.results.listen(
+      _onRecognition,
+      onError: _onRecognizerError,
+    );
 
     final started = await _audioSource.start(sessionId);
     if (started case Error<void>(:final error)) {
@@ -684,6 +687,24 @@ final class ReadingSession implements SessionIsolateWorker {
     if (_state.phase == state.phase && _state.error == state.error) return;
     _state = state;
     if (!_states.isClosed) _states.add(state);
+  }
+
+  /// The recognizer failed (review T49.1). An overload stops capture at
+  /// once — no audio keeps going into a recognizer that does not take it —
+  /// and ends the session in `deviceTooSlow`, so the screen offers
+  /// self-check. Any other error is the session's error as well.
+  void _onRecognizerError(Object error) {
+    if (_state.phase == ReadingSessionPhase.error ||
+        _state.phase == ReadingSessionPhase.finished) {
+      return;
+    }
+    _audioWasSuitable = false;
+    unawaited(_audioSource.stop());
+    _setError(
+      error is RecognizerOverloaded
+          ? ReadingSessionError.deviceTooSlow
+          : ReadingSessionError.modelMissing,
+    );
   }
 
   void _setError(ReadingSessionError error) {

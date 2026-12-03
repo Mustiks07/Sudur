@@ -6,6 +6,7 @@ import 'package:asr_sherpa/src/benchmark_audio.dart';
 import 'package:asr_sherpa/src/device_benchmark.dart';
 import 'package:asr_sherpa/src/isolate_protocol.dart';
 import 'package:asr_sherpa/src/model_package.dart';
+import 'package:asr_sherpa/src/recognition_load.dart';
 import 'package:asr_sherpa/src/recognizer_config.dart';
 import 'package:asr_sherpa/src/recognizer_exception.dart';
 import 'package:asr_sherpa/src/segment_audio.dart';
@@ -32,6 +33,14 @@ final class _RecognizerWorker {
   String _sessionId = '';
   int _currentSegmentId = 1;
   int? _lastPartialEndMs;
+  RecognitionLoad _recognitionLoad = RecognitionLoad(
+    partialIntervalMs: const SherpaRecognizerConfig().partialIntervalMs,
+    maxLagMs: const SherpaRecognizerConfig().maxPartialWindowMs,
+  );
+
+  /// How long the request sent at [sentAtUs] waited for the worker.
+  int _ageMs(Object? sentAtUs) =>
+      sentAtUs is int ? (monotonicMicros() - sentAtUs) ~/ 1000 : 0;
 
   void handle(Object? rawMessage) {
     if (rawMessage is! Map<String, Object?>) {
@@ -54,6 +63,9 @@ final class _RecognizerWorker {
         return;
       case 'benchmark':
         _benchmark(requestId);
+        return;
+      case 'loadStats':
+        _success(requestId, _recognitionLoad.stats.toMessage());
         return;
       case 'dispose':
         _dispose(requestId);
@@ -116,6 +128,12 @@ final class _RecognizerWorker {
             deviceTestAudioMs: deviceTestAudioMs,
           );
           _sessionId = sessionId;
+          // The phone does not keep up when a request waits longer than
+          // the partial window: its result would be older than its audio.
+          _recognitionLoad = RecognitionLoad(
+            partialIntervalMs: partialIntervalMs,
+            maxLagMs: maxPartialWindowMs,
+          );
           sherpa.initBindings();
           final recognizer = sherpa.OfflineRecognizer(
             sherpa.OfflineRecognizerConfig(
@@ -175,6 +193,10 @@ final class _RecognizerWorker {
       bytes.offsetInBytes,
       bytes.lengthInBytes ~/ 4,
     );
+    final ageMs = _ageMs(message['sentAtUs']);
+    _recognitionLoad
+      ..requestStarted(ageMs)
+      ..audioReceived(samples.length * 1000 ~/ sampleRate);
     _segment.add(samples, sampleRate, startMs);
     final endMs = _segment.endMs;
     if (endMs == null) {
@@ -182,7 +204,10 @@ final class _RecognizerWorker {
       return;
     }
     final previousPartial = _lastPartialEndMs ?? _segment.startMs ?? endMs;
-    if (endMs - previousPartial < _config.partialIntervalMs) {
+    // A stale partial is skipped (AUD-09): the audio stays in the segment
+    // and the next due request decodes it.
+    if (endMs - previousPartial < _config.partialIntervalMs ||
+        !_recognitionLoad.decodePartial(ageMs: ageMs)) {
       _success(requestId, null);
       return;
     }
@@ -199,6 +224,11 @@ final class _RecognizerWorker {
         isFinal: false,
         audioStartMs: endMs - windowDurationMs,
         audioEndMs: endMs,
+      );
+      _recognitionLoad.decoded(
+        ageMs: ageMs,
+        decodeMs: result.decodeMs,
+        isFinal: false,
       );
       _success(requestId, recognitionToMessage(result));
     } on Object {
@@ -228,13 +258,21 @@ final class _RecognizerWorker {
       return;
     }
     _currentSegmentId = segmentId;
+    final ageMs = _ageMs(message['sentAtUs']);
+    _recognitionLoad.requestStarted(ageMs);
     try {
+      // A final is never skipped: it decodes the whole segment.
       final result = _decode(
         samples: _segment.allSamples(),
         segmentId: segmentId,
         isFinal: true,
         audioStartMs: startMs,
         audioEndMs: endMs,
+      );
+      _recognitionLoad.decoded(
+        ageMs: ageMs,
+        decodeMs: result.decodeMs,
+        isFinal: true,
       );
       _success(requestId, recognitionToMessage(result));
     } on Object {

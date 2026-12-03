@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/models/reading_models.dart';
+import 'package:sudur/data/services/app_parameters_service.dart';
 import 'package:sudur/data/services/model_release.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_content_parser.dart';
@@ -43,6 +44,7 @@ final class LocalReadingRepository implements ReadingRepository {
     this._installer, {
     this._parser = const PrototypeContentParser(),
     this._experimentalCheck = false,
+    this._parameters = const BuiltInParametersService(),
   });
 
   final PrototypeAssetInstaller _installer;
@@ -50,6 +52,9 @@ final class LocalReadingRepository implements ReadingRepository {
 
   /// Development build: checking stays available, marked as an experiment.
   final bool _experimentalCheck;
+
+  /// The 12.4 parameters, read once per prepared passage (review T46.1).
+  final AppParametersService _parameters;
 
   @override
   Future<Result<ReadingPassage>> prepare({
@@ -65,7 +70,15 @@ final class LocalReadingRepository implements ReadingRepository {
       final pages = await _layout(installed, text.words);
       final model = voice ? installed.modelDirectory : null;
       final vad = voice ? installed.vadModelPath : null;
-      final withVoice = model != null && vad != null;
+      // One read: the limits, the session and the gate use the same
+      // parameters.
+      final thresholds = model != null && vad != null
+          ? await File('$model/thresholds.json').readAsString()
+          : null;
+      final normalizerJson = thresholds != null
+          ? await File('$model/normalizer.json').readAsString()
+          : null;
+      final parameters = await _parameters.current();
       return Result.ok(
         ReadingPassage(
           from: from,
@@ -73,23 +86,29 @@ final class LocalReadingRepository implements ReadingRepository {
           ayahs: text.ayahs,
           pages: pages?.pages,
           fontFamilies: pages?.fontFamilies ?? const {},
-          session: withVoice
+          session:
+              model != null &&
+                  vad != null &&
+                  thresholds != null &&
+                  normalizerJson != null
               ? PrototypeSessionConfiguration(
+                  parameters: parameters,
                   words: text.words,
                   contentJson: textJson,
                   wholeQuranText: true,
-                  normalizerJson: await File('$model/normalizer.json')
-                      .readAsString(),
+                  normalizerJson: normalizerJson,
+                  thresholdsJson: thresholds,
                   modelDirectory: model,
                   vadModelPath: vad,
                   textVersion: text.textVersion,
                   rulesVersion: readingRulesVersion,
                 )
               : null,
-          limits: withVoice ? await _limits(model) : null,
+          limits: thresholds == null ? null : _limits(thresholds),
           release: await releaseGateOf(
-            withVoice ? model : null,
+            thresholds == null ? null : model,
             experimental: _experimentalCheck,
+            parameters: parameters,
           ),
         ),
       );
@@ -140,10 +159,8 @@ final class LocalReadingRepository implements ReadingRepository {
     );
   }
 
-  Future<ReadingLimits> _limits(String modelDirectory) async {
-    final json = jsonDecode(
-      await File('$modelDirectory/thresholds.json').readAsString(),
-    );
+  ReadingLimits _limits(String thresholdsJson) {
+    final json = jsonDecode(thresholdsJson);
     int value(String key) => switch (json) {
       final Map<String, Object?> map when map[key] is num =>
         (map[key]! as num).toInt(),

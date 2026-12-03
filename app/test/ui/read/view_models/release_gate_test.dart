@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:content/content.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mushaf_view/mushaf_view.dart';
@@ -77,9 +78,14 @@ void main() {
   group('the installed model → gate (owner decisions 01.12.2026)', () {
     late Directory model;
     const thresholds = '{"maxSkip": 4}';
+    // Latin synthetic stand-in: the gate only hashes the file.
+    const normalizer = '{"name": "synthetic"}';
+    String identity() =>
+        rulesIdentityOf(thresholds, normalizerJson: normalizer);
     setUp(() {
       model = Directory.systemTemp.createTempSync('sudur-eval');
       File('${model.path}/thresholds.json').writeAsStringSync(thresholds);
+      File('${model.path}/normalizer.json').writeAsStringSync(normalizer);
     });
     tearDown(() => model.deleteSync(recursive: true));
 
@@ -95,7 +101,7 @@ void main() {
 
     test('N48.2: an evaluation of exactly these thresholds counts', () async {
       File('${model.path}/eval.json')
-          .writeAsStringSync(evalJson('В', rules: rulesIdentityOf(thresholds)));
+          .writeAsStringSync(evalJson('В', rules: identity()));
       final gate = await releaseGateOf(model.path, experimental: false);
       expect(gate.mode, ReleaseMode.c);
       expect(gate.reviewsWithVoice, isTrue);
@@ -105,13 +111,48 @@ void main() {
     test('N48.2: changed thresholds under the same rules version fail '
         'closed', () async {
       File('${model.path}/eval.json')
-          .writeAsStringSync(evalJson('А', rules: rulesIdentityOf(thresholds)));
+          .writeAsStringSync(evalJson('А', rules: identity()));
       File('${model.path}/thresholds.json').writeAsStringSync('{"maxSkip": 5}');
       final gate = await releaseGateOf(model.path, experimental: false);
       expect(gate.mode, ReleaseMode.d);
       // The bare rules version no longer opens it either.
       File('${model.path}/eval.json')
           .writeAsStringSync(evalJson('А', rules: readingRulesVersion));
+      expect(
+        (await releaseGateOf(model.path, experimental: false)).mode,
+        ReleaseMode.d,
+      );
+    });
+
+    test('T46.2: an evaluation made with other recognition values or '
+        'without the normalizer opens nothing', () async {
+      const slower = RecognitionConfig(
+        asrThreads: 2,
+        partialIntervalMs: 1000,
+        maxPartialWindowMs: 8000,
+        deviceTestSmallMax: 0.3,
+        deviceTestTinyMax: 0.6,
+      );
+      File('${model.path}/eval.json')
+          .writeAsStringSync(evalJson('В', rules: identity()));
+      expect(
+        (await releaseGateOf(model.path, experimental: false)).mode,
+        ReleaseMode.c,
+      );
+      expect(
+        (await releaseGateOf(
+          model.path,
+          experimental: false,
+          parameters: AppConfig(
+            audio: AppConfig.defaults.audio,
+            recognition: slower,
+            plan: AppConfig.defaults.plan,
+            other: AppConfig.defaults.other,
+          ),
+        )).mode,
+        ReleaseMode.d,
+      );
+      File('${model.path}/normalizer.json').deleteSync();
       expect(
         (await releaseGateOf(model.path, experimental: false)).mode,
         ReleaseMode.d,

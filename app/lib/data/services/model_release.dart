@@ -1,19 +1,31 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart' as crypto;
+import 'package:content/content.dart' as content;
 import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
+import 'package:sudur/data/services/session_identity.dart';
 
 /// Rules version written with every event (docs/tz 12.4 values).
 const String readingRulesVersion = 'tz-12.4-v1';
 
-/// The rules identity of a model: [readingRulesVersion] with the SHA-256
-/// of its exact `thresholds.json`, the same identity the session writes
-/// into its events (review QA5/N48.2). An evaluation is valid only for it.
-String rulesIdentityOf(String thresholdsJson) =>
-    '$readingRulesVersion+thresholds-sha256:'
-    '${crypto.sha256.convert(utf8.encode(thresholdsJson))}';
+/// The rules identity of a model run with [parameters]: the same string
+/// the session writes into its events (`sessionRulesIdentity` of
+/// [readingRulesVersion], the exact `thresholds.json`, the normalizer and
+/// the recognition and sound values; reviews QA5/N48.2, T46.2). An
+/// evaluation is valid only for it.
+String rulesIdentityOf(
+  String thresholdsJson, {
+  required String normalizerJson,
+  content.AppConfig parameters = content.AppConfig.defaults,
+}) => sessionRulesIdentity(
+  rulesVersion: readingRulesVersion,
+  thresholdsJson: thresholdsJson,
+  runtime: sessionRuntimeOf(
+    normalizerJson: normalizerJson,
+    parameters: parameters,
+  ),
+);
 
 /// Metrics an evaluation must carry (docs/tz 5.3), as `tools/eval` names
 /// them in its report.
@@ -143,14 +155,18 @@ ReleaseMode releaseModeOf(String evalJson, {required String rulesVersion}) {
 Future<ReleaseGate> releaseGateOf(
   String? modelDirectory, {
   required bool experimental,
+  content.AppConfig parameters = content.AppConfig.defaults,
 }) async {
   final closed = ReleaseGate(mode: ReleaseMode.d, experimental: experimental);
   if (modelDirectory == null) return closed;
   final String evalJson;
   final String thresholdsJson;
+  final String normalizerJson;
   try {
     evalJson = await File('$modelDirectory/eval.json').readAsString();
     thresholdsJson = await File('$modelDirectory/thresholds.json')
+        .readAsString();
+    normalizerJson = await File('$modelDirectory/normalizer.json')
         .readAsString();
   } on FileSystemException {
     // A missing or unreadable file closes the gate; self-check stays.
@@ -159,16 +175,26 @@ Future<ReleaseGate> releaseGateOf(
   return ReleaseGate(
     mode: releaseModeOf(
       evalJson,
-      rulesVersion: rulesIdentityOf(thresholdsJson),
+      rulesVersion: rulesIdentityOf(
+        thresholdsJson,
+        normalizerJson: normalizerJson,
+        parameters: parameters,
+      ),
     ),
     experimental: experimental,
   );
 }
 
-/// The gate of the model [installer] has installed.
+/// The gate of the model [installer] has installed, for sessions run with
+/// [parameters].
 Future<ReleaseGate> installedReleaseGate(
   PrototypeAssetInstaller installer, {
   required bool experimental,
+  content.AppConfig parameters = content.AppConfig.defaults,
 }) => installer.installedFiles().then(
-  (files) => releaseGateOf(files.modelDirectory, experimental: experimental),
+  (files) => releaseGateOf(
+    files.modelDirectory,
+    experimental: experimental,
+    parameters: parameters,
+  ),
 );
