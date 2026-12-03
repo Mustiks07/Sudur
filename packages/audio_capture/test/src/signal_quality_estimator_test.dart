@@ -122,4 +122,106 @@ void main() {
       );
     });
   });
+
+  group('QA11 / AUD-14: quiet reading from the first word and for long', () {
+    Float32List level(double amplitude) =>
+        Float32List.fromList(List<double>.filled(1000, amplitude));
+    final room = level(0.000316); // about −70 dBFS
+    final quietReading = level(0.00316); // about −50 dBFS, under quietDbfs
+
+    /// One second of quiet reading with pauses between syllables: 40 ms
+    /// frames (captureFrameMs) alternate between −50 dBFS and the room.
+    final syllables = Float32List.fromList([
+      for (var i = 0; i < 1000; i++)
+        if ((i ~/ 40).isEven) 0.00316 else 0.000316,
+    ]);
+    final steadyNoise = level(0.00316); // −50 dBFS without any pause
+
+    List<SignalQualityLevel> feed(
+      SignalQualityEstimator estimator,
+      Float32List window,
+      int count, {
+      bool isSpeech = false,
+    }) =>
+        [
+          for (var i = 0; i < count; i++)
+            estimator.add(window, isSpeech: isSpeech).single.level,
+        ];
+
+    test('quiet speech the VAD heard and activity it missed are one hold', () {
+      final estimator = SignalQualityEstimator(config);
+      feed(estimator, room, 2);
+      expect(
+        [
+          estimator.add(quietReading, isSpeech: true).single.level,
+          estimator.add(quietReading, isSpeech: false).single.level,
+        ],
+        everyElement(SignalQualityLevel.ok),
+      );
+      final bad = estimator.add(quietReading, isSpeech: true).single;
+      expect(bad.level, SignalQualityLevel.tooQuiet);
+      expect(bad.sinceSample, 2000);
+    });
+
+    test('reading at once with no pause first is found from its pauses', () {
+      final estimator = SignalQualityEstimator(config);
+      expect(
+        feed(estimator, syllables, 3),
+        everyElement(SignalQualityLevel.ok),
+      );
+      final bad = estimator.add(syllables, isSpeech: false).single;
+      expect(bad.level, SignalQualityLevel.tooQuiet);
+      expect(bad.sinceSample, 1000);
+    });
+
+    test('a quiet reading longer than the floor window stays too quiet', () {
+      final estimator = SignalQualityEstimator(config);
+      feed(estimator, room, 2);
+      final windows = config.noiseFloorWindowMs ~/ config.signalWindowMs;
+      final levels = feed(estimator, syllables, windows + 15);
+      expect(
+        levels.skip(2),
+        everyElement(SignalQualityLevel.tooQuiet),
+        reason: 'the reading must not become its own noise floor',
+      );
+    });
+
+    test('a steady background that stays becomes the floor', () {
+      final estimator = SignalQualityEstimator(config);
+      feed(estimator, room, 2);
+      final windows = config.noiseFloorWindowMs ~/ config.signalWindowMs;
+      final levels = feed(estimator, steadyNoise, windows + 10);
+      expect(levels[2], SignalQualityLevel.tooQuiet);
+      expect(
+        levels.skip(windows),
+        everyElement(SignalQualityLevel.ok),
+        reason: 'a fan switched on is no reading once it has lasted',
+      );
+    });
+
+    test('the part of a window the VAD did not take still counts', () {
+      final estimator = SignalQualityEstimator(config);
+      feed(estimator, room, 2);
+      final loud = Float32List.fromList(List<double>.filled(500, 0.05));
+      final missed = Float32List.fromList(List<double>.filled(500, 0.00316));
+      final levels = [
+        for (var i = 0; i < 3; i++)
+          [
+            ...estimator.add(loud, isSpeech: true),
+            ...estimator.add(missed, isSpeech: false),
+          ].single.level,
+      ];
+      expect(levels.last, SignalQualityLevel.tooQuiet);
+    });
+
+    test('a quiet room and a steady fan alone are never too quiet', () {
+      for (final background in [room, steadyNoise]) {
+        final estimator = SignalQualityEstimator(config);
+        expect(
+          feed(estimator, background, 40),
+          everyElement(SignalQualityLevel.ok),
+        );
+      }
+    });
+  });
 }
