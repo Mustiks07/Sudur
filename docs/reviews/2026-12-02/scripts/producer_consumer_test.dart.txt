@@ -1,0 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sudur/data/models/reading_models.dart';
+import 'package:sudur/data/services/model_release.dart';
+
+void main() {
+  test('actual generated eval JSON cannot open a release gate', () {
+    final raw = File('../build/eval/reference/report.json').readAsStringSync();
+    final report = jsonDecode(raw) as Map<String, Object?>;
+    expect(report['notReleaseEvidence'], isTrue);
+    expect(releaseModeOf(raw, rulesVersion: report['rulesVersion']! as String),
+        ReleaseMode.d);
+  });
+}
