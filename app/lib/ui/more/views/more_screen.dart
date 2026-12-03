@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/data/models/user_models.dart';
@@ -56,7 +57,12 @@ class MoreScreen extends StatelessWidget {
         ),
         const Divider(),
         _soon(context, Icons.workspace_premium_outlined, l10n.subscription),
-        _soon(context, Icons.notifications_outlined, l10n.reminders),
+        ListTile(
+          key: const ValueKey('more-reminders'),
+          leading: const Icon(Icons.notifications_outlined),
+          title: Text(l10n.reminders),
+          onTap: () => GoRouter.of(context).push('/reminders'),
+        ),
         _soon(context, Icons.science_outlined, l10n.improveChecking),
         _soon(context, Icons.bug_report_outlined, l10n.reportProblem),
         const Divider(),
@@ -111,7 +117,8 @@ class MoreScreen extends StatelessWidget {
     var minutes = current.profile.dailyMinutes;
     var strict = current.profile.strictBehavior;
     var firstWord = current.profile.showFirstWord;
-    var repeats = current.memorizationRepeats;
+    var listen = current.listenRepeats;
+    var supported = current.supportedRepeats;
     final l10n = AppLocalizations.of(context);
     final save = await showDialog<bool>(
       context: context,
@@ -147,20 +154,26 @@ class MoreScreen extends StatelessWidget {
                   onChanged: (value) => setState(() => firstWord = value),
                 ),
                 DropdownButtonFormField<int>(
-                  initialValue: repeats,
-                  decoration: InputDecoration(
-                    labelText: l10n.memorizationRepeats,
-                  ),
-                  items: [1, 2, 3, 4, 5]
-                      .map(
-                        (value) => DropdownMenuItem(
-                          value: value,
-                          child: Text('$value'),
-                        ),
-                      )
-                      .toList(),
+                  key: const Key('more-listen-repeats'),
+                  initialValue: listen,
+                  decoration: InputDecoration(labelText: l10n.listenRepeats),
+                  items: [
+                    for (var value = 1; value <= 5; value++)
+                      DropdownMenuItem(value: value, child: Text('$value')),
+                  ],
                   onChanged: (value) =>
-                      setState(() => repeats = value ?? repeats),
+                      setState(() => listen = value ?? listen),
+                ),
+                DropdownButtonFormField<int>(
+                  key: const Key('more-supported-repeats'),
+                  initialValue: supported,
+                  decoration: InputDecoration(labelText: l10n.supportedRepeats),
+                  items: [
+                    for (var value = 1; value <= 5; value++)
+                      DropdownMenuItem(value: value, child: Text('$value')),
+                  ],
+                  onChanged: (value) =>
+                      setState(() => supported = value ?? supported),
                 ),
               ],
             ),
@@ -183,7 +196,8 @@ class MoreScreen extends StatelessWidget {
         dailyMinutes: minutes,
         strictBehavior: strict,
         showFirstWord: firstWord,
-        memorizationRepeats: repeats,
+        listenRepeats: listen,
+        supportedRepeats: supported,
       );
     }
   }

@@ -39,6 +39,32 @@ final class PrototypeDownloadProgress {
   double get fraction => totalBytes == 0 ? 0 : completedBytes / totalBytes;
 }
 
+/// What is already installed; `null` for what is not.
+final class PrototypeInstalledFiles {
+  /// Creates the paths.
+  const new({
+    required this.modelDirectory,
+    required this.vadModelPath,
+    required this.contentPath,
+    required this.fontDirectory,
+  });
+
+  /// ASR model package directory.
+  final String? modelDirectory;
+
+  /// Silero VAD model.
+  final String? vadModelPath;
+
+  /// Prototype content (pages 582–583 with layout).
+  final String? contentPath;
+
+  /// Fonts of pages 582–583.
+  final String? fontDirectory;
+
+  /// Whether reading with voice is possible.
+  bool get voiceReady => modelDirectory != null && vadModelPath != null;
+}
+
 /// Verified local paths of the whole-Quran text and derived passages.
 final class PrototypeCanonFiles {
   /// Creates the paths.
@@ -133,12 +159,66 @@ final class PrototypeAssetInstaller {
     );
   }
 
+  /// What is installed for reading with voice, without downloading: the
+  /// model ([preferred] first, else the other one), the VAD model and the
+  /// page content and fonts of the prototype. Files are checked by size
+  /// here; their SHA-256 was checked on download and the model package is
+  /// checked again by `asr_sherpa` when the session loads it.
+  Future<PrototypeInstalledFiles> installedFiles({
+    PrototypeModelChoice preferred = PrototypeModelChoice.small,
+  }) async {
+    final root = await _platform.applicationDirectory();
+    Future<bool> present(_RemoteResource resource) async {
+      final file = File('$root/${resource.relativePath}');
+      return await file.exists() && await file.length() == resource.size;
+    }
+
+    Future<bool> all(Iterable<_RemoteResource> resources) async {
+      for (final resource in resources) {
+        if (!await present(resource)) return false;
+      }
+      return true;
+    }
+
+    String? modelDirectory;
+    for (final choice in [
+      preferred,
+      ...PrototypeModelChoice.values.where((c) => c != preferred),
+    ]) {
+      final manifest = _models[choice];
+      if (manifest != null && await all(manifest.files)) {
+        await refreshInstalledModelMetadata();
+        modelDirectory = '$root/models/${manifest.directoryName}';
+        break;
+      }
+    }
+    return PrototypeInstalledFiles(
+      modelDirectory: modelDirectory,
+      vadModelPath: await present(_vadModel)
+          ? '$root/${_vadModel.relativePath}'
+          : null,
+      contentPath: await present(_content)
+          ? '$root/${_content.relativePath}'
+          : null,
+      fontDirectory: await all(_fonts) ? '$root/fonts' : null,
+    );
+  }
+
   /// The installed, verified content JSON (pages 582–583 with their
   /// surahs), or `null` before the first install. Never downloads.
   Future<String?> installedContentPath() async {
     final root = await _platform.applicationDirectory();
     final file = File('$root/${_content.relativePath}');
     return await _isValid(file, _content) ? file.path : null;
+  }
+
+  /// Ensures the test lesson package (K01, `TODO_CONTENT` only) is
+  /// installed; real stages come with the content manifest (O05).
+  Future<String> installLessons() async {
+    final root = Directory(await _platform.applicationDirectory());
+    await root.create(recursive: true);
+    await _ensureAll(root, const [_lessons], (_) {});
+    return '${root.path}/${_lessons.relativePath}';
   }
 
   /// Ensures the whole-Quran text (ADR 0004) and the passages derived from
@@ -400,6 +480,18 @@ const _content = _RemoteResource(
       'packages/testing/fixtures/content_p582_583.json',
   sha256: '928326595eea80edfac7733b7cb9c5b596457ab5627b9ccf3888cb3537c075d5',
   size: 73326,
+);
+
+// The test lesson package of K01: structure only, every text TODO_CONTENT.
+const _lessons = _RemoteResource(
+  displayName: 'lessons-test-stage1',
+  relativePath: 'content/lessons_test_stage1.json',
+  url:
+      'https://raw.githubusercontent.com/Mustiks07/Sudur/'
+      'b8cb9c60ce87d3787312938114cc47d1e6ec6f08/'
+      'packages/testing/fixtures/lessons_test_stage1.json',
+  sha256: '7bbf3f059d4e74cd54b65d21496d5f8dd87b4ef27aac4806c1fefe22df776754',
+  size: 5204,
 );
 
 // Tanzil text, verbatim (ADR 0004), at a pinned commit of `main`.

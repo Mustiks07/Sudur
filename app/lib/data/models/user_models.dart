@@ -245,11 +245,13 @@ final class TodayStepData {
     required this.reason,
     required this.estimatedSeconds,
     this.surah,
+    this.unitId,
     this.from,
     this.to,
     this.requiresVoice = false,
     this.selfCheck = false,
     this.done = false,
+    this.continuesLearning = false,
   });
 
   /// Stable step identifier.
@@ -267,6 +269,9 @@ final class TodayStepData {
   /// Surah number, when known; names always come from content later.
   final int? surah;
 
+  /// Plan unit the step reads, when it has one.
+  final String? unitId;
+
   /// First word to read, for steps with words (passage, hard spot, check).
   final WordKey? from;
 
@@ -282,6 +287,9 @@ final class TodayStepData {
   /// Whether the step was finished today.
   final bool done;
 
+  /// An unfinished learning of this passage goes on (ЗН-04).
+  final bool continuesLearning;
+
   /// The same step with [done] changed.
   TodayStepData withDone({required bool done}) => TodayStepData(
     id: id,
@@ -289,11 +297,13 @@ final class TodayStepData {
     reason: reason,
     estimatedSeconds: estimatedSeconds,
     surah: surah,
+    unitId: unitId,
     from: from,
     to: to,
     requiresVoice: requiresVoice,
     selfCheck: selfCheck,
     done: done,
+    continuesLearning: continuesLearning,
   );
 }
 
@@ -366,14 +376,18 @@ final class MoreSettingsData {
   /// Creates settings data.
   const MoreSettingsData({
     required this.profile,
-    required this.memorizationRepeats,
+    required this.listenRepeats,
+    required this.supportedRepeats,
   });
 
   /// Profile-backed settings.
   final AppUserProfile profile;
 
-  /// Number of repetitions for new material.
-  final int memorizationRepeats;
+  /// «Послушать чтеца»: listenings of a new passage (ЗН-01).
+  final int listenRepeats;
+
+  /// «Прочитать по тексту»: readings with the text of a new passage (ЗН-01).
+  final int supportedRepeats;
 }
 
 /// Installed download shown in “Downloads”.
