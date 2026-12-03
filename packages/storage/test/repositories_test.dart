@@ -33,7 +33,34 @@ void main() {
     expect(saved.map((progress) => progress.state).toSet(), LessonState.values);
   });
 
-  test('all repositories persist and read their schema-v1 entities', () async {
+  test('download repository round-trips every stored state from spec 11.4',
+      () async {
+    for (final (index, state) in DownloadState.values.indexed) {
+      unwrap(
+        await storage.downloads.put(
+          (
+            packageId: 'package-$index',
+            kind: DownloadKind.model,
+            activeVersion: state == DownloadState.installed ? '1.0.0' : null,
+            pendingVersion: state == DownloadState.installed ? null : '1.0.0',
+            state: state,
+            bytesTotal: 100,
+            bytesDone: state == DownloadState.installed ? 100 : index,
+            updatedAt: 1000 + index,
+          ),
+        ),
+      );
+    }
+
+    final saved = unwrap(await storage.downloads.list());
+    expect(
+      saved.map((download) => download.state).toSet(),
+      DownloadState.values,
+    );
+  });
+
+  test('all repositories persist and read their current-schema entities',
+      () async {
     final profiles = storage.profiles;
     final units = storage.units;
     final attempts = storage.attempts;
@@ -220,6 +247,46 @@ void main() {
     expect(unwrap(await attempts.listForUnit(unitId)), isEmpty);
     expect(unwrap(await units.getState(unitId)), isNull);
     expect(unwrap(await events.listForSession(sessionId)), hasLength(1));
+  });
+
+  test('a removed download is not listed', () async {
+    unwrap(
+      await storage.downloads.put(
+        const (
+          packageId: 'model-1',
+          kind: DownloadKind.model,
+          activeVersion: '1',
+          pendingVersion: null,
+          state: DownloadState.installed,
+          bytesTotal: 1,
+          bytesDone: 1,
+          updatedAt: 1,
+        ),
+      ),
+    );
+    unwrap(await storage.downloads.remove('model-1'));
+    unwrap(await storage.downloads.remove('never-installed'));
+    expect(unwrap(await storage.downloads.list()), isEmpty);
+  });
+
+  test('transaction keeps writes of every repository together or not at all',
+      () async {
+    final failed = await storage.transaction(() async {
+      unwrap(await storage.profiles.put(profile()));
+      unwrap(await storage.units.putUnit(unit()));
+      throw const StorageException('stop');
+    });
+    expect(failed, isA<Error<Object?>>());
+    expect(unwrap(await storage.profiles.list()), isEmpty);
+
+    final done = await storage.transaction(() async {
+      unwrap(await storage.profiles.put(profile()));
+      unwrap(await storage.units.putUnit(unit()));
+      return 2;
+    });
+    expect(unwrap(done), 2);
+    expect(unwrap(await storage.profiles.list()), hasLength(1));
+    expect(unwrap(await storage.units.listForProfile(profileId)), hasLength(1));
   });
 
   test('invalid identifiers are returned as Result.error', () async {

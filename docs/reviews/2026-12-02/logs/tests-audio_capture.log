@@ -1,0 +1,45 @@
+00:00 +0: loading /workspace/Sudur-review-dec02/packages/audio_capture/test/src/pcm16_converter_test.dart
+00:00 +0: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/pcm16_converter_test.dart: converts little-endian PCM16 to normalized Float32
+00:00 +1: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: reports quiet speech only after the hold duration
+00:00 +2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: reports clipping immediately
+00:00 +3: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: reports persistent non-speech noise
+00:00 +4: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: reports bad-stretch start on the preserved session timeline
+00:00 +5: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: QA4 / AUD-14: input activity the VAD does not pick out lasting activity without VAD speech is too quiet, not ok
+00:00 +6: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: QA4 / AUD-14: input activity the VAD does not pick out a pause in a steady room never reads as too quiet
+00:00 +7: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: QA4 / AUD-14: input activity the VAD does not pick out a muted microphone at the start is no noise floor
+00:00 +8: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/signal_quality_estimator_test.dart: QA4 / AUD-14: input activity the VAD does not pick out speech heard by the VAD ends the activity stretch
+00:00 +9: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: REVIEW R27 worker death must release the microphone immediately
+00:00 +10: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: after the worker died, a new start is an error and leaves the microphone off
+00:00 +11: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: REVIEW R27 an in-flight snippet must not survive closing review
+00:01 +12: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: does not request microphone before the UI explanation
+00:01 +13: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: permission denial returns self-check error before worker start
+00:01 +14: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: playback suppresses microphone events until it ends
+00:01 +15: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: playback enabled before capture starts keeps the recorder paused
+00:01 +16: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: ending playback preserves the background recorder pause
+00:01 +17: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: ending playback preserves the interrupted recorder pause
+00:01 +18: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: ending playback preserves an explicit session pause
+00:01 +19: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: resuming an interruption preserves the playback pause
+00:01 +20: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: system interruption reaches coordinator once with Bluetooth warning
+00:01 +21: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_service_test.dart: loads real Silero VAD in the worker isolate
+  Skip: Set SUDUR_SILERO_VAD_PATH to run.
+00:01 +21 ~1: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+  Skip: Set SUDUR_SILERO_VAD_PATH to run.
+00:01 +21 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/review_snippet_store_test.dart: 20 minutes of review events stay within 20 MiB and clear
+00:01 +22 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/review_snippet_store_test.dart: releasing a reviewed event drops its sample memory
+00:01 +23 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_event_codec_test.dart: decodes open audio and close events for one segment
+00:01 +24 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_event_codec_test.dart: decodes quality as the shared contracts event with sinceMs
+00:02 +25 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: reports frames while a segment is open and its transitions
+00:02 +26 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: adds pre/post roll and preserves pause duration
+00:02 +27 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: forced maximum length splits at the quietest recent frame
+00:02 +28 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: review snippets exist only inside the retained ring
+00:02 +29 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: a snippet whose padding is not recorded yet takes what there is (review F34.3)
+00:02 +30 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: clamps pre-roll after pause and closes the complete segment
+00:02 +31 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_pipeline_test.dart: preserves quality timestamps when audio memory is cleared
+00:02 +32 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_session_source_test.dart: maps segment frames and shared signal quality
+00:02 +33 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_session_source_test.dart: keeps pause before the next segment
+00:02 +34 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/record_audio_recorder_port_test.dart: the platform recorder is not created until it is used
+00:02 +35 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/audio_capture_config_spec_test.dart: defaults match the audio table of spec 12.4
+00:03 +36 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/segment_stream_plan_test.dart: QA4 / AUD-07: on continuous speech longer than 15 s each closed segment is exactly the audio decoded for it, with no audio decoded twice or lost between segments
+00:03 +37 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/float_ring_buffer_test.dart: wraps and addresses retained samples by absolute position
+00:03 +38 ~2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/float_ring_buffer_test.dart: can clear audio without resetting the session clock
+00:03 +39 ~2: All tests passed!
