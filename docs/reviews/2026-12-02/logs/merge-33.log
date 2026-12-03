@@ -1,0 +1,5 @@
+Auto-merging packages/storage/lib/src/data_archive.dart
+Auto-merging packages/storage/lib/src/database.dart
+Auto-merging packages/storage/test/data_archive_test.dart
+CONFLICT (content): Merge conflict in packages/storage/test/data_archive_test.dart
+Automatic merge failed; fix conflicts and then commit the result.

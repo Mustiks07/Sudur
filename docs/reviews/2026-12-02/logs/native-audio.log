@@ -1,0 +1,16 @@
+00:00 +0: loading /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart
+00:00 +0: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +1: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +2: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +3: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +4: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +5: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +6: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +7: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +8: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +9: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +10: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +11: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +12: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:00 +13: /workspace/Sudur-review-dec02/packages/audio_capture/test/src/vad_queue_test.dart: drains the native VAD queue over 20 accelerated synthetic minutes
+00:05 +14: All tests passed!
