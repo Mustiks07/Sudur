@@ -66,3 +66,14 @@ final class ReadingSessionException implements Exception {
   @override
   String toString() => 'ReadingSessionException($code): $message';
 }
+
+/// The recognizer stopped taking audio: the phone does not keep up (review
+/// T49.1). A recognizer reports it as an error on its result stream; the
+/// session stops capture and ends in [ReadingSessionError.deviceTooSlow].
+final class RecognizerOverloaded implements Exception {
+  /// Creates the signal.
+  const RecognizerOverloaded();
+
+  @override
+  String toString() => 'RecognizerOverloaded: deviceTooSlow';
+}

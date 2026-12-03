@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/models/reading_models.dart';
+import 'package:sudur/data/services/app_parameters_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_content_parser.dart';
 import 'package:sudur/data/services/prototype_session.dart';
@@ -41,10 +42,14 @@ final class LocalReadingRepository implements ReadingRepository {
   const LocalReadingRepository(
     this._installer, [
     this._parser = const PrototypeContentParser(),
+    this._parameters = const BuiltInParametersService(),
   ]);
 
   final PrototypeAssetInstaller _installer;
   final PrototypeContentParser _parser;
+
+  /// The 12.4 parameters, read once per prepared passage (review T46.1).
+  final AppParametersService _parameters;
 
   @override
   Future<Result<ReadingPassage>> prepare({
@@ -60,6 +65,10 @@ final class LocalReadingRepository implements ReadingRepository {
       final model = installed.modelDirectory;
       final vad = installed.vadModelPath;
       final voice = model != null && vad != null;
+      // One read: the limits and the session use the same parameters.
+      final thresholds = voice
+          ? await File('$model/thresholds.json').readAsString()
+          : null;
       return Result.ok(
         ReadingPassage(
           from: from,
@@ -67,20 +76,22 @@ final class LocalReadingRepository implements ReadingRepository {
           ayahs: text.ayahs,
           pages: pages?.pages,
           fontFamilies: pages?.fontFamilies ?? const {},
-          session: voice
+          session: voice && thresholds != null
               ? PrototypeSessionConfiguration(
+                  parameters: await _parameters.current(),
                   words: text.words,
                   contentJson: textJson,
                   wholeQuranText: true,
                   normalizerJson: await File('$model/normalizer.json')
                       .readAsString(),
+                  thresholdsJson: thresholds,
                   modelDirectory: model,
                   vadModelPath: vad,
                   textVersion: text.textVersion,
                   rulesVersion: readingRulesVersion,
                 )
               : null,
-          limits: voice ? await _limits(model) : null,
+          limits: thresholds == null ? null : _limits(thresholds),
         ),
       );
     } on Exception catch (error) {
@@ -130,10 +141,8 @@ final class LocalReadingRepository implements ReadingRepository {
     );
   }
 
-  Future<ReadingLimits> _limits(String modelDirectory) async {
-    final json = jsonDecode(
-      await File('$modelDirectory/thresholds.json').readAsString(),
-    );
+  ReadingLimits _limits(String thresholdsJson) {
+    final json = jsonDecode(thresholdsJson);
     int value(String key) => switch (json) {
       final Map<String, Object?> map when map[key] is num =>
         (map[key]! as num).toInt(),

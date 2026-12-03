@@ -33,6 +33,7 @@ PrototypeBundle fakePrototypeBundle() => PrototypeBundle(
     words: <WordKey>[firstWord, secondWord],
     contentJson: '{}',
     normalizerJson: '{}',
+    thresholdsJson: '{}',
     modelDirectory: '/fake/model',
     vadModelPath: '/fake/vad.onnx',
     textVersion: 'fake-text',

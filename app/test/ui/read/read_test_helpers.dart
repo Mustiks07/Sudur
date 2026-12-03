@@ -29,6 +29,7 @@ ReadingPassage testPassage({bool voice = true}) => ReadingPassage(
           words: [w1, w2, w3],
           contentJson: '{}',
           normalizerJson: '{}',
+          thresholdsJson: '{}',
           modelDirectory: '/model',
           vadModelPath: '/vad',
           textVersion: 't',
