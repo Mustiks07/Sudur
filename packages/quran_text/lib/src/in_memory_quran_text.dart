@@ -74,6 +74,15 @@ final class InMemoryQuranText implements QuranText {
   }
 
   @override
+  bool isCanonKey(SearchKey key, NormalizerId normalizer) {
+    final vocabulary = _vocabularies[normalizer];
+    if (vocabulary == null) {
+      throw ArgumentError.value(normalizer, 'normalizer', 'not loaded');
+    }
+    return vocabulary.places(key.value).isNotEmpty;
+  }
+
+  @override
   SearchKey searchKey(WordKey key, NormalizerId normalizer) =>
       _keysOf(normalizer)[_position(key)];
 

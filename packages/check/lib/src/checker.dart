@@ -274,7 +274,16 @@ final class Checker {
     final pos = _pos(step.expected!); // Match, skip and back have one.
     final sim = step.similarity ?? 0;
     final heard = step.heard;
-    final strong = sim >= _params.strongMatch;
+    // Two decisions (review QA12, AUD-11): a similar spelling is enough to
+    // know where the reader is, but not that the word was said right. When
+    // what was heard is itself another real word of the canon, its
+    // similarity proves nothing: the word stays uncertain (a medium
+    // candidate, so «could not verify»), never a confirmed correct word.
+    final located = sim >= _params.strongMatch;
+    final otherCanonWord = located &&
+        heard.key != _text.searchKey(_passage[pos].key, _normalizer) &&
+        _text.isCanonKey(heard.key, _normalizer);
+    final strong = located && !otherCanonWord;
 
     if (strong) {
       for (final c in List.of(_open)) {
