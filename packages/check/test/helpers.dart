@@ -101,19 +101,23 @@ Run runCheck(
   bool strict = false,
   void Function(Checker checker, RecognitionResult result)? afterEach,
   bool finish = true,
+  QuranText? text,
+  Normalizer? usingNormalizer,
 }) {
   final first = from ?? surah78.first.key;
   final last = to ?? surah78.last.key;
+  final canon = text ?? quran;
+  final rules = usingNormalizer ?? normalizer;
   final follower = Follower(
-    text: quran,
-    normalizer: normalizer,
+    text: canon,
+    normalizer: rules,
     from: first,
     to: last,
     params: FollowParams.defaults,
   );
   final checker = Checker(
-    text: quran,
-    normalizer: normalizer.id,
+    text: canon,
+    normalizer: rules.id,
     from: first,
     to: last,
     params: CheckParams.defaults,

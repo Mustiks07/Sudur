@@ -59,6 +59,11 @@ abstract interface class QuranText {
   /// the user. Throws [ArgumentError] for an unknown word or normalizer.
   SearchKey searchKey(WordKey key, NormalizerId normalizer);
 
+  /// Whether [key] is the key of some word of the loaded text for
+  /// [normalizer]: a recognized word that is a real word of the canon
+  /// (review QA12). Throws [ArgumentError] for an unknown normalizer.
+  bool isCanonKey(SearchKey key, NormalizerId normalizer);
+
   /// Places of [keys] (consecutive recognized words), best first, found
   /// through the n-gram index of [normalizer].
   List<SequenceMatch> findSequence(
