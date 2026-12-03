@@ -1,0 +1,18 @@
+00:00 +0: loading test/config_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: DEC02 R24 failed compensation cannot roll back accepted config
+00:00 +0 -1: DEC02 R24 failed compensation cannot roll back accepted config [E]
+  Expected: DateTime:<2026-11-21 00:00:00.000Z>
+    Actual: DateTime:<2026-11-20 00:00:00.000Z>
+  
+  package:matcher              expect
+  test/config_test.dart 161:5  main.<fn>
+  
+00:00 +0 -1: (tearDownAll)
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/config_test.dart: DEC02 R24 failed compensation cannot roll back accepted config
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
