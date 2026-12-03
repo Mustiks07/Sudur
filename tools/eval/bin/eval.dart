@@ -42,7 +42,8 @@ Future<void> main(List<String> arguments) async {
     )
     ..addOption(
       'rules-version',
-      help: 'Version of the check rules, written into every check event. '
+      help: 'Version of the following and check rules, written into every '
+          'check event and into the report (eval.json, docs/tz 12.3). '
           'Default: "version" of thresholds.json, or "builtin".',
     )
     ..addOption('baseline', help: 'Previous report.json to compare with.')
@@ -93,14 +94,20 @@ Future<void> main(List<String> arguments) async {
     final checkParams = CheckParams.fromJson(thresholds);
     final content = _read(args.option('content'));
     final words = _unwrap(loadContentWords(content));
+    final baseRules = args.option('rules-version') ??
+        switch (thresholds['version']) {
+          final String v => v,
+          _ => 'builtin',
+        };
+    // The identity the app checks (review N48.2): the rules version with the
+    // SHA-256 of the exact thresholds file the run used.
+    final rulesVersion = thresholdsPath == null
+        ? baseRules
+        : rulesIdentity(baseRules, _read(thresholdsPath));
     final check = args.flag('check')
         ? CheckSetup(
             params: checkParams,
-            rulesVersion: args.option('rules-version') ??
-                switch (thresholds['version']) {
-                  final String v => v,
-                  _ => 'builtin',
-                },
+            rulesVersion: rulesVersion,
             textVersion: contentTextVersion(content),
           )
         : null;
@@ -128,6 +135,7 @@ Future<void> main(List<String> arguments) async {
     final baselinePath = args.option('baseline');
     final report = buildReport(
       model: model,
+      rulesVersion: rulesVersion,
       recordings: evaluated,
       config: config,
       window: CorrectionWindow.of(checkParams),
@@ -142,10 +150,9 @@ Future<void> main(List<String> arguments) async {
       '${const JsonEncoder.withIndent('  ').convert(report.toJson())}\n',
     );
     File(p.join(out, 'report.md')).writeAsStringSync(report.toMarkdown());
-    log.info(
-      'release mode ${report.mode.letter}; '
-      '${report.passed ? 'passed' : 'not passed'}; report in $out',
-    );
+    log
+      ..warning(report.summary)
+      ..info('report in $out');
 
     if (args.flag('ci')) {
       if (baselinePath == null) {

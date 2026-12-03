@@ -77,6 +77,8 @@ enum Metric {
   /// or the denominator is zero (for example, no mistakes at all).
   double? valueIn(Counts c) {
     if (needsCheck && !c.hasCheck) return null;
+    // Nothing observed is no evidence of zero refusals (review AUD-05).
+    if (this == refusalRate && c.nothingObserved) return null;
     final (n, d) = ratioIn(c);
     if (d == 0) return null;
     return n / d * scale;

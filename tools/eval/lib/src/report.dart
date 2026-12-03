@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:eval/src/acceptance.dart';
 import 'package:eval/src/annotation.dart';
 import 'package:eval/src/bootstrap.dart';
@@ -7,8 +9,19 @@ import 'package:eval/src/counts.dart';
 import 'package:eval/src/metrics.dart';
 import 'package:meta/meta.dart';
 
+/// The rules identity of a run, as the app checks it (review N48.2):
+/// [rulesVersion] with the SHA-256 of the exact [thresholdsJson].
+String rulesIdentity(String rulesVersion, String thresholdsJson) =>
+    '$rulesVersion+thresholds-sha256:'
+    '${crypto.sha256.convert(utf8.encode(thresholdsJson))}';
+
 /// Version of the report JSON.
 const int reportFormat = 1;
+
+/// The warning every human form of the report starts with (review T47.1):
+/// the JSON says the same with `notReleaseEvidence: true`.
+const String labReportWarning =
+    'Лабораторный отчёт follow + check, не основание для выпуска.';
 
 /// Changes are rounded to this many decimals, so that floating-point noise
 /// (1.0 − 0.99 = 0.0100…09) does not turn an allowed drop into a failure.
@@ -38,6 +51,7 @@ final class Report {
   /// Creates a report.
   const Report({
     required this.model,
+    required this.rulesVersion,
     required this.recordings,
     required this.people,
     required this.metrics,
@@ -46,14 +60,24 @@ final class Report {
     required this.groupRecordings,
     required this.mode,
     required this.thresholds,
+    this.coverage = const Counts(hasCheck: true),
     this.baseline,
   });
+
+  /// Pooled counts of what the pipeline observed (review AUD-05, AUD-06):
+  /// technical coverage, repeated alarms and repeated openings, kept apart
+  /// from КЧ-06 and КЧ-03.
+  final Counts coverage;
 
   /// Thresholds the metrics were compared with.
   final Map<Metric, Threshold> thresholds;
 
   /// Model id the recognition results came from.
   final String model;
+
+  /// Version of the following and check rules the evaluation ran with: the
+  /// app takes the release mode only for its own rules (docs/tz 12.3).
+  final String rulesVersion;
 
   /// Number of recordings.
   final int recordings;
@@ -123,6 +147,13 @@ final class Report {
   /// JSON form; [baselineValuesFromJson] reads it back for comparisons.
   Map<String, Object?> toJson() => {
         'format': reportFormat,
+        // The fields of eval.json in the model package (docs/tz 12.3).
+        'status': 'evaluated',
+        'rulesVersion': rulesVersion,
+        // A follow + check run over recognition results, not a replay of
+        // the reading session with sound, quality and time (review N47.3):
+        // not enough to open release modes А–В.
+        'notReleaseEvidence': true,
         'model': model,
         'recordings': recordings,
         'people': people,
@@ -141,6 +172,12 @@ final class Report {
               if (changes[m] case final c?) 'change': c,
             },
         },
+        'coverage': {
+          'spokenWords': coverage.normalSpoken,
+          'observedWords': coverage.normalObserved,
+          'duplicateConfirmed': coverage.duplicateConfirmed,
+          'repeatedOpenings': coverage.repeatedOpenings,
+        },
         'missingGroups': missingGroups,
         'groups': {
           for (final MapEntry(:key, value: byValue) in groups.entries)
@@ -156,10 +193,24 @@ final class Report {
         },
       };
 
-  /// Markdown report in Russian.
+  /// The one-line result for the command line (review T47.1): the same
+  /// warning as the Markdown, then the conditional letter.
+  String get summary =>
+      '$labReportWarning Условный режим по этим данным: ${mode.letter}; '
+      '${passed ? 'прошло' : 'не прошло'}.';
+
+  /// Markdown report in Russian. It opens with [labReportWarning]: the
+  /// letter it computes is a conditional result of this data, never a
+  /// release decision (review T47.1).
   String toMarkdown() {
     final b = StringBuffer()
       ..writeln('# Отчёт оценки: $model')
+      ..writeln()
+      ..writeln('> **$labReportWarning**')
+      ..writeln('> Это прогон поиска места и проверки по результатам '
+          'распознавания, а не воспроизведение сессии чтения со звуком, '
+          'качеством и временем. Буква ниже — условный результат по этим '
+          'данным, не режим выпуска приложения.')
       ..writeln()
       ..writeln('Записей: $recordings, людей: $people.')
       ..writeln()
@@ -172,7 +223,17 @@ final class Report {
       ..writeln()
       ..writeln(
         '**Итог: ${passed ? 'прошло' : 'не прошло'}.** '
-        'Режим выпуска: **${mode.letter}** — ${mode.meaning}.',
+        'Условный режим по этим данным: **${mode.letter}** — '
+        '${mode.meaning}.',
+      )
+      ..writeln()
+      ..writeln(
+        'Техническое покрытие: есть наблюдение о '
+        '${coverage.normalObserved} из ${coverage.normalSpoken} '
+        'произнесённых слов (записи обычного качества). '
+        'Повторные тревоги на уже найденной ошибке: '
+        '${coverage.duplicateConfirmed}. '
+        'Повторные открытия слова: ${coverage.repeatedOpenings}.',
       )
       ..writeln()
       ..writeln('| ID | Показатель | Значение | Интервал | Порог | Итог |'
@@ -275,6 +336,7 @@ typedef EvaluatedRecording = ({
 /// Builds the report from evaluated recordings (docs/tz 5.3, 12.6).
 Report buildReport({
   required String model,
+  required String rulesVersion,
   required List<EvaluatedRecording> recordings,
   required AcceptanceConfig config,
   Map<Metric, double?>? baseline,
@@ -353,6 +415,7 @@ Report buildReport({
 
   return Report(
     model: model,
+    rulesVersion: rulesVersion,
     recordings: recordings.length,
     people: people.length,
     metrics: metrics,
@@ -360,6 +423,7 @@ Report buildReport({
     groupStatuses: groupStatuses,
     groupRecordings: groupRecordings,
     thresholds: config.thresholds,
+    coverage: total,
     mode: releaseMode(
       {for (final e in metrics.entries) e.key: e.value.status},
       groupStatuses.values.expand((s) => s.values),

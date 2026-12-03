@@ -81,6 +81,7 @@ void main() {
       Error(:final error) => throw error,
     };
     final report = buildReport(
+      rulesVersion: 'test',
       model: referenceModel,
       config: config,
       baseline: baselineValuesFromJson(
@@ -135,5 +136,16 @@ void main() {
     for (final m in config.maxDropPp.keys) {
       expect(baseline[m], isNotNull, reason: m.code);
     }
+  });
+
+  test(
+      'T47.1: the committed reference is real producer output and says '
+      'it is not release evidence', () {
+    final reference =
+        jsonDecode(File('reference/report.json').readAsStringSync())
+            as Map<String, Object?>;
+    expect(reference['status'], 'evaluated');
+    expect(reference['notReleaseEvidence'], isTrue);
+    expect(reference['rulesVersion'], isA<String>());
   });
 }

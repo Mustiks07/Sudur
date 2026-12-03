@@ -134,6 +134,7 @@ void main() {
         recording('p3', correct: 20, revealed: 17),
       ];
       String run() => buildReport(
+            rulesVersion: 'test',
             model: 'm',
             recordings: recs,
             config: config,
@@ -143,8 +144,52 @@ void main() {
   });
 
   group('report', () {
+    test('DEC02 R47 human report says it is not release evidence', () {
+      final report = buildReport(
+        rulesVersion: 'test',
+        model: 'synthetic',
+        recordings: [recording('p1', correct: 2, revealed: 2)],
+        config: config,
+      );
+      expect(report.toJson()['notReleaseEvidence'], isTrue);
+      expect(report.toMarkdown().toLowerCase(), contains('не основание'));
+    });
+
+    test(
+        'T47.1: both human forms open with the warning; the letter is '
+        'conditional', () {
+      final report = buildReport(
+        rulesVersion: 'test',
+        model: 'synthetic',
+        recordings: [recording('p1', correct: 2, revealed: 2)],
+        config: config,
+      );
+      final markdown = report.toMarkdown().split('\n');
+      // Right under the title, before any number.
+      expect(markdown[2], contains(labReportWarning));
+      expect(report.toMarkdown(), isNot(contains('Режим выпуска')));
+      expect(report.toMarkdown(), contains('Условный режим по этим данным'));
+      expect(report.summary, startsWith(labReportWarning));
+      expect(report.summary, contains('Условный режим по этим данным'));
+    });
+
+    test(
+        'owner decision 01.12: the report is eval.json — status, '
+        'rulesVersion, releaseMode (docs/tz 12.3)', () {
+      final json = buildReport(
+        rulesVersion: 'tz-12.4-v1',
+        model: 'm',
+        recordings: [recording('p1', correct: 50, revealed: 50)],
+        config: config,
+      ).toJson();
+      expect(json['status'], 'evaluated');
+      expect(json['rulesVersion'], 'tz-12.4-v1');
+      expect(json['releaseMode'], isIn(['А', 'Б', 'В', 'Г']));
+    });
+
     test('groups, statuses, and check metrics without data', () {
       final report = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [
           recording('p1', correct: 50, revealed: 50),
@@ -173,13 +218,14 @@ void main() {
         0.98,
       );
       final md = report.toMarkdown();
-      expect(md, contains('Режим выпуска: **В**'));
+      expect(md, contains('Условный режим по этим данным: **В**'));
       expect(md, contains('нет данных'));
       expect(md, contains('≥ 98.0%'));
     });
 
     test('compares with a baseline and catches regressions (5.5)', () {
       final before = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 100)],
         config: config,
@@ -189,6 +235,7 @@ void main() {
       expect(baseline[Metric.precision], isNull);
 
       final slightlyWorse = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 99)],
         config: config,
@@ -201,6 +248,7 @@ void main() {
       expect(slightlyWorse.regressions(config), isEmpty); // 1 p.p. allowed
 
       final worse = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 97)],
         config: config,
@@ -212,6 +260,7 @@ void main() {
       // A metric with data in the baseline and none now is a regression:
       // precision had a value, and check did not run this time.
       final lost = buildReport(
+        rulesVersion: 'test',
         model: 'm',
         recordings: [recording('p1', correct: 100, revealed: 100)],
         config: config,

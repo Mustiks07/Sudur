@@ -1,5 +1,8 @@
 {
   "format": 1,
+  "status": "evaluated",
+  "rulesVersion": "builtin",
+  "notReleaseEvidence": true,
   "model": "synthetic",
   "recordings": 11,
   "people": 6,
@@ -104,6 +107,12 @@
       "ciHigh": 1.0,
       "status": "pass"
     }
+  },
+  "coverage": {
+    "spokenWords": 389,
+    "observedWords": 389,
+    "duplicateConfirmed": 0,
+    "repeatedOpenings": 0
   },
   "missingGroups": [],
   "groups": {

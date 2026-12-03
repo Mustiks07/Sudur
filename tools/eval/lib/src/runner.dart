@@ -72,12 +72,36 @@ Result<List<CorpusRecording>> loadCorpus(String directory, String model) {
     final results = parseAsrJsonl(asr.readAsStringSync());
     switch ((annotation, results)) {
       case (Ok(value: final a), Ok(value: final r)):
+        // The pipeline must have processed the recording (review AUD-05):
+        // no observations are not «no refusals».
+        if (unprocessedReason(r) case final reason?) {
+          return Result.error(
+            FormatException('$id: the pipeline did not process it: $reason'),
+          );
+        }
         recordings.add(CorpusRecording(annotation: a, results: r));
       case (Error(:final error), _) || (_, Error(:final error)):
         return Result.error(FormatException('$id: $error'));
     }
   }
   return Result.ok(recordings);
+}
+
+/// Why recognition [results] show that the pipeline did not process a
+/// recording, or `null` when they are whole: no results at all, or a
+/// segment cut off without its final result.
+String? unprocessedReason(List<RecognitionResult> results) {
+  if (results.isEmpty) return 'no recognition results';
+  final open = <int>{};
+  for (final r in results) {
+    if (r.isFinal) {
+      open.remove(r.segmentId);
+    } else {
+      open.add(r.segmentId);
+    }
+  }
+  if (open.isNotEmpty) return 'segment ${open.first} has no final result';
+  return null;
 }
 
 /// Runs following and, with [check], checking over one recording the way
@@ -121,11 +145,13 @@ RecordingOutcome runRecording(
         );
 
   final revealed = <WordKey>{};
+  final openings = <WordKey>[];
   final events = <CheckEvent>[];
   void take(FollowUpdate u) {
     for (final e in u.events) {
       if (e is WordRevealed && e.reason == RevealReason.heard) {
         revealed.add(e.word);
+        openings.add(e.word);
       }
     }
     if (checker != null) {
@@ -158,6 +184,7 @@ RecordingOutcome runRecording(
 
   return RecordingOutcome(
     revealed: revealed,
+    openings: openings,
     // With check on, a recording without results is checked and has no
     // events; only --no-check leaves check metrics without data.
     checkEvents: check == null ? null : events,
