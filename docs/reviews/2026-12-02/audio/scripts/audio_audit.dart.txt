@@ -1,0 +1,650 @@
+// Audit-only host harness. Production sources are executed unchanged.
+// No PCM or transcript is written by this runner; only keys and fingerprints.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'package:asr_sherpa/asr_sherpa.dart';
+import 'package:audio_capture/src/audio_capture_config.dart';
+import 'package:audio_capture/src/audio_capture_event.dart';
+import 'package:audio_capture/src/audio_event_codec.dart';
+import 'package:audio_capture/src/audio_worker.dart';
+import 'package:check/check.dart';
+import 'package:contracts/contracts.dart';
+import 'package:crypto/crypto.dart';
+import 'package:eval/eval.dart' as ev;
+import 'package:follow/follow.dart';
+import 'package:quran_text/quran_text.dart';
+import 'package:session/session.dart';
+
+T unwrap<T>(Result<T> r) => switch (r) {
+      Ok<T>(:final value) => value,
+      Error<T>(:final error) => throw error
+    };
+WordKey key(String s) {
+  final n = s.split(':').map(int.parse).toList();
+  return WordKey(n[0], n[1], n[2]);
+}
+
+String fp(String s) =>
+    sha256.convert(utf8.encode(s)).toString().substring(0, 20);
+Map<String, Object?> obj(Object? x) => (x as Map).cast<String, Object?>();
+List<Map<String, Object?>> rows(String path) =>
+    (jsonDecode(File(path).readAsStringSync()) as List).map(obj).toList();
+
+final class Lexicon {
+  Lexicon(this.words, this.normalizer)
+      : text = InMemoryQuranText(
+            words: words,
+            normalizers: [normalizer],
+            params: SearchParams.defaults);
+  final List<Word> words;
+  final Normalizer normalizer;
+  final InMemoryQuranText text;
+}
+
+// Minimum word-edit alignment; output keeps exact equality, never corrects ASR.
+List<int?> align(List<String> ref, List<String> hyp) {
+  final d =
+      List.generate(ref.length + 1, (_) => List<int>.filled(hyp.length + 1, 0));
+  for (var i = 0; i <= ref.length; i++) d[i][0] = i;
+  for (var j = 0; j <= hyp.length; j++) d[0][j] = j;
+  for (var i = 1; i <= ref.length; i++)
+    for (var j = 1; j <= hyp.length; j++)
+      d[i][j] = [
+        d[i - 1][j] + 1,
+        d[i][j - 1] + 1,
+        d[i - 1][j - 1] + (ref[i - 1] == hyp[j - 1] ? 0 : 1)
+      ].reduce(math.min);
+  final mapping = List<int?>.filled(ref.length, null);
+  var i = ref.length, j = hyp.length;
+  while (i > 0 || j > 0) {
+    if (i > 0 &&
+        j > 0 &&
+        d[i][j] == d[i - 1][j - 1] + (ref[i - 1] == hyp[j - 1] ? 0 : 1)) {
+      mapping[i - 1] = j - 1;
+      i--;
+      j--;
+    } else if (i > 0 && d[i][j] == d[i - 1][j] + 1) {
+      i--;
+    } else {
+      j--;
+    }
+  }
+  return mapping;
+}
+
+List<Map<String, Object?>> safeWords(RecognitionResult r, Normalizer n) {
+  final groups = <Map<String, Object?>>[];
+  var chars = '';
+  int? start, last;
+  void flush() {
+    final normalized = n.keyOf(chars).value;
+    if (normalized.isNotEmpty)
+      groups
+          .add({'hash': fp(normalized), 'startMs': start, 'lastTokenMs': last});
+    chars = '';
+    start = null;
+    last = null;
+  }
+
+  for (final t in r.tokens) {
+    if (t.text == '\u2581' || t.text.trim().isEmpty) {
+      flush();
+    } else {
+      start ??= t.startMs;
+      last = t.startMs;
+      chars += t.text;
+    }
+  }
+  flush();
+  final textWords = r.text
+      .split(n.wordSeparator)
+      .map((w) => n.keyOf(w).value)
+      .where((w) => w.isNotEmpty)
+      .toList();
+  // Token-derived word boundaries are retained only when token/text grouping agree.
+  final hashes = textWords.map(fp).toList();
+  final coherent = hashes.length == groups.length &&
+      List.generate(hashes.length, (i) => hashes[i] == groups[i]['hash'])
+          .every((x) => x);
+  if (!coherent)
+    return [
+      for (final h in hashes) {'hash': h, 'startMs': null, 'lastTokenMs': null}
+    ];
+  for (var i = 0; i < groups.length; i++) {
+    groups[i]['nextStartMs'] =
+        i + 1 < groups.length ? groups[i + 1]['startMs'] : r.audioEndMs;
+  }
+  return groups;
+}
+
+final class TracedRecognizer implements SpeechRecognizer {
+  TracedRecognizer(this.id, this.normalizer, this.config) {
+    delegate = SherpaCtcRecognizer(sessionId: id, config: config);
+    rs = delegate.results.listen((r) {
+      resultsRaw.add(r);
+      queueFinish = math.max(queueFinish, inputMs.toDouble()) + r.decodeMs;
+      deliveryMs = queueFinish;
+      decodeMs += r.decodeMs;
+      trace.add({
+        'segment': r.segmentId,
+        'final': r.isFinal,
+        'audioStartMs': r.audioStartMs,
+        'audioEndMs': r.audioEndMs,
+        'inputMs': inputMs,
+        'simulatedReadyMs': deliveryMs,
+        'wallDeliveryMs': playbackClock?.elapsedMilliseconds,
+        'decodeMs': r.decodeMs,
+        'words': safeWords(r, normalizer)
+      });
+      bus.add(r);
+    });
+    os = delegate.outcomes.listen((r) {
+      pending--;
+      if (r.result case Error(:final error))
+        errors.add(error.runtimeType.toString());
+      if (pending == 0) {
+        waiting?.complete();
+        waiting = null;
+      }
+    });
+  }
+  final String id;
+  final Normalizer normalizer;
+  final SherpaRecognizerConfig config;
+  late final SherpaCtcRecognizer delegate;
+  final bus = StreamController<RecognitionResult>.broadcast(sync: true);
+  late final StreamSubscription<RecognitionResult> rs;
+  late final StreamSubscription<RecognizerRequestOutcome> os;
+  int pending = 0, inputMs = 0, decodeMs = 0;
+  Stopwatch? playbackClock;
+  double queueFinish = 0, deliveryMs = 0;
+  Completer<void>? waiting;
+  final trace = <Map<String, Object?>>[],
+      resultsRaw = <RecognitionResult>[],
+      errors = <String>[];
+  Future<void> drain() async {
+    if (pending > 0)
+      await (waiting ??= Completer<void>())
+          .future
+          .timeout(const Duration(minutes: 2));
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  @override
+  RecognizerInfo get info => delegate.info;
+  @override
+  Stream<RecognitionResult> get results => bus.stream;
+  @override
+  Future<Result<void>> load(String p) => delegate.load(p);
+  @override
+  void acceptAudio(Float32List s, int rate, int start) {
+    pending++;
+    delegate.acceptAudio(s, rate, start);
+  }
+
+  @override
+  void closeSegment(int id) {
+    pending++;
+    delegate.closeSegment(id);
+  }
+
+  @override
+  Future<void> dispose() async {
+    await rs.cancel();
+    await os.cancel();
+    await delegate.dispose();
+    await bus.close();
+  }
+}
+
+final class WorkerSource implements SessionAudioSource {
+  WorkerSource(this.config, this.vadPath);
+  final AudioCaptureConfig config;
+  final String vadPath;
+  final bus = StreamController<Result<SessionAudioEvent>>.broadcast(sync: true);
+  final port = ReceivePort();
+  final ready = Completer<SendPort>();
+  final pending = <int, Completer<Map<String, Object?>>>{};
+  late final Isolate isolate;
+  late final StreamSubscription<Object?> subscription;
+  String sessionId = '';
+  int requestId = 0;
+  int? previousSpeechEnd;
+  final segments = <Map<String, Object?>>[];
+  final quality = <Map<String, Object?>>[];
+  bool stopped = false;
+  @override
+  Stream<Result<SessionAudioEvent>> get events => bus.stream;
+  Future<Map<String, Object?>> call(String op,
+      [Map<String, Object?> fields = const {}]) async {
+    final id = ++requestId;
+    final c = Completer<Map<String, Object?>>();
+    pending[id] = c;
+    (await ready.future).send({'operation': op, 'requestId': id, ...fields});
+    final r = await c.future.timeout(const Duration(minutes: 1));
+    if (r['ok'] != true) throw StateError('audio worker: ${r['errorCode']}');
+    return r;
+  }
+
+  @override
+  Future<Result<void>> start(String id) async {
+    sessionId = id;
+    subscription = port.listen((m) {
+      if (m is SendPort) {
+        ready.complete(m);
+        return;
+      }
+      final v = obj(m);
+      if (v['type'] == 'response') {
+        pending.remove(v['requestId'])!.complete(v);
+        return;
+      }
+      if (v['type'] == 'event')
+        receive(audioEventFromMessage(v, sessionId: id));
+    });
+    isolate = await Isolate.spawn(runAudioWorker, port.sendPort);
+    await call('load', {'vadModelPath': vadPath, 'config': config.toMessage()});
+    return const Result.ok(null);
+  }
+
+  // Exactly the four mappings used by AudioCaptureSessionEventMapper; no recording service/Flutter dependency in this host tool.
+  void receive(Object e) {
+    SessionAudioEvent? mapped;
+    if (e is SpeechSegmentOpened) {
+      mapped = SessionAudioSegmentOpened(
+          atMs: e.atMs,
+          segmentId: e.segmentId,
+          pauseBeforeMs: previousSpeechEnd == null
+              ? 0
+              : math.max(0, e.atMs - previousSpeechEnd!));
+    }
+    if (e is SpeechSegmentAudioFrame) {
+      mapped = SessionAudioFrame(
+          atMs: e.atMs,
+          segmentId: e.segmentId,
+          samples: e.samples,
+          sampleRateHz: e.sampleRate,
+          startMs: e.startMs,
+          endMs: e.endMs);
+    }
+    if (e is SpeechSegmentClosed) {
+      mapped = SessionAudioSegmentClosed(atMs: e.atMs, segmentId: e.segmentId);
+    }
+    if (e is SpeechSegmentReady) {
+      previousSpeechEnd = e.speechEndMs;
+      segments.add({
+        'id': e.segmentId,
+        'audioStartMs': e.audioStartMs,
+        'audioEndMs': e.audioEndMs,
+        'speechStartMs': e.speechStartMs,
+        'speechEndMs': e.speechEndMs,
+        'pauseBeforeMs': e.pauseBeforeMs
+      });
+    }
+    if (e is SignalQuality) {
+      mapped = e;
+      quality
+          .add({'atMs': e.atMs, 'level': e.level.name, 'sinceMs': e.sinceMs});
+    }
+    if (mapped != null) bus.add(Result.ok(mapped));
+  }
+
+  Future<void> feed(Uint8List pcm) => call('audio', {
+        'pcm16': TransferableTypedData.fromList([pcm])
+      });
+  @override
+  Future<Result<void>> stop() async {
+    if (!stopped) {
+      stopped = true;
+      await call('stop');
+    }
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> pause() async => const Result.ok(null);
+  @override
+  Future<Result<void>> resume() async => const Result.ok(null);
+  @override
+  Future<void> dispose() async {
+    await call('dispose');
+    await subscription.cancel();
+    port.close();
+    isolate.kill(priority: Isolate.immediate);
+    await bus.close();
+  }
+}
+
+Map<String, Object?> safeCheck(CheckEvent e) => {
+      'id': e.eventId,
+      'atMs': e.atMs,
+      'kind': e.kind.name,
+      'state': e.state.name,
+      'words': e.words.map((w) => '$w').toList(),
+      'startMs': e.audioStartMs,
+      'endMs': e.audioEndMs,
+      'jumpTo': '${e.jumpTo}'
+    };
+List<Word> passage(Lexicon l, Map<String, Object?> c) {
+  if (c['fromKey'] case String f)
+    return l.text.range(key(f), key(c['toKey']! as String));
+  return l.words
+      .where((w) =>
+          w.key.surah == c['surah'] &&
+          w.key.ayah >= ((c['fromAyah'] ?? 1) as int) &&
+          w.key.ayah <= ((c['toAyah'] ?? 999) as int))
+      .toList();
+}
+
+Future<void> main(List<String> args) async {
+  final cfg = obj(jsonDecode(File(args.single).readAsStringSync()));
+  final model = cfg['model']! as String;
+  final normalizer = unwrap(
+      Normalizer.fromJson(File('$model/normalizer.json').readAsStringSync()));
+  final all = unwrap(
+      QuranTextJsonSource(File(cfg['canon']! as String).readAsStringSync())
+          .loadWords());
+  final lex = Lexicon(all, normalizer);
+  final output = File(cfg['output']! as String);
+  output.parent.createSync(recursive: true);
+  final done = <String>{};
+  if (output.existsSync())
+    for (final line in output.readAsLinesSync())
+      done.add(obj(jsonDecode(line))['id']! as String);
+  final items = rows(cfg['input']! as String);
+  final select = (cfg['ids'] as List?)?.cast<String>();
+  final mode = cfg['mode'] ?? 'pipeline';
+  for (final c in items) {
+    final id =
+        (c['id'] ?? '${c['reciter']}-${c['surah']}-${c['ayah']}') as String;
+    if (done.contains(id) || (select != null && !select.contains(id))) continue;
+    final timer = Stopwatch()..start();
+    final words = mode == 'ayah' && c['ayah'] != null
+        ? all
+            .where((w) => w.key.surah == c['surah'] && w.key.ayah == c['ayah'])
+            .toList()
+        : passage(lex, c);
+    final asr = TracedRecognizer(
+        'audit',
+        normalizer,
+        SherpaRecognizerConfig(
+            partialIntervalMs: (cfg['partialMs'] ?? 500) as int,
+            maxPartialWindowMs: (cfg['windowMs'] ?? 8000) as int));
+    final pcm = await readPcm16Wav(c['wav']! as String);
+    Map<String, Object?> row;
+    if (mode == 'ayah') {
+      unwrap(await asr.load(model));
+      asr.inputMs = (pcm.samples.length / 16).round();
+      // N49 bounds pending PCM. An isolated-ayah control still closes just
+      // once over the identical full audio; only transport is chunked.
+      final chunkSamples = asr.config.maxPartialWindowMs * 16;
+      for (var offset = 0; offset < pcm.samples.length; offset += chunkSamples) {
+        final end = math.min(offset + chunkSamples, pcm.samples.length);
+        asr.acceptAudio(Float32List.sublistView(pcm.samples, offset, end),
+            16000, offset ~/ 16);
+        await asr.drain();
+      }
+      asr.closeSegment(1);
+      await asr.drain();
+      final r = asr.resultsRaw.last;
+      final heard = safeWords(r, normalizer);
+      final refs =
+          words.map((w) => fp(normalizer.keyOf(w.text).value)).toList();
+      final mapping =
+          align(refs, heard.map((w) => w['hash']! as String).toList());
+      row = {
+        'id': id,
+        'reciter': c['reciter'],
+        'surah': c['surah'],
+        'ayah': c['ayah'],
+        'durationMs': pcm.samples.length / 16,
+        'decodeMs': r.decodeMs,
+        'expected': words.length,
+        'exact': List.generate(
+                words.length,
+                (i) =>
+                    mapping[i] != null && refs[i] == heard[mapping[i]!]['hash'])
+            .where((x) => x)
+            .length,
+        'words': [
+          for (var i = 0; i < words.length; i++)
+            {
+              'key': '${words[i].key}',
+              'expectedHash': refs[i],
+              'hypIndex': mapping[i],
+              'exact':
+                  mapping[i] != null && refs[i] == heard[mapping[i]!]['hash'],
+              if (mapping[i] != null) ...heard[mapping[i]!]
+            }
+        ],
+        'heard': heard
+      };
+      await asr.dispose();
+    } else {
+      final source = WorkerSource(
+          AudioCaptureConfig(
+              segmentEndPauseMs: (cfg['pauseMs'] ?? 300) as int,
+              maxSegmentMs: (cfg['maxSegmentMs'] ?? 15000) as int,
+              preRollMs: (cfg['preRollMs'] ?? 300) as int,
+              postRollMs: (cfg['postRollMs'] ?? 300) as int,
+              vadMinSpeechMs: (cfg['vadMinSpeechMs'] ?? 250) as int,
+              vadMinSilenceMs: (cfg['vadMinSilenceMs'] ?? 10) as int,
+              vadThreshold: ((cfg['vadThreshold'] ?? 0.5) as num).toDouble()),
+          cfg['vad']! as String);
+      final fpParams = FollowParams.fromJson(obj(cfg['follow'] ?? {}));
+      final cpParams = CheckParams.fromJson(obj(cfg['check'] ?? {}));
+      AuditTickTimer? auditTimer;
+      final real = cfg['realtime'] == true;
+      final session = ReadingSession(
+          elapsedMs: real ? null : () => asr.inputMs,
+          periodicTimer: real ? null : (interval, tick) => auditTimer = AuditTickTimer(interval, tick),
+          recognizer: asr,
+          audioSource: source,
+          text: lex.text,
+          normalizer: normalizer,
+          versions: const ReadingVersions(
+              modelId: 'audit',
+              modelVersion: 'pinned',
+              rulesVersion: '5980013',
+              textVersion: 'canon'),
+          modelDirectory: model,
+          createSessionId: () => 'audit',
+          followParams: fpParams,
+          checkParams: cpParams);
+      final events = <Map<String, Object?>>[];
+      SessionFinished? finished;
+      final sub = session.events.listen((e) {
+        final base = <String, Object?>{
+          'type': e.runtimeType.toString(),
+          'atMs': e.atMs,
+          'inputMs': asr.inputMs,
+          'readyMs': math.max(asr.deliveryMs, asr.inputMs.toDouble()),
+          'wallDeliveryMs': asr.playbackClock?.elapsedMilliseconds
+        };
+        if (e is WordRevealed)
+          events.add({...base, 'word': '${e.word}', 'reason': e.reason.name});
+        if (e is CheckEvent) events.add({...base, ...safeCheck(e)});
+        if (e is CheckStateChanged)
+          events.add({
+            ...base,
+            'id': e.eventId,
+            'from': e.from.name,
+            'to': e.to.name,
+            'reason': e.reason
+          });
+        if (e is PositionLost) events.add(base);
+        if (e is SessionFinished) finished = e;
+      });
+      unwrap(await session.execute(StartSession(
+          fromWordKey: words.first.key,
+          toWordKey: words.last.key,
+          mode: SessionMode.recall,
+          behavior: SessionBehavior.gentle)));
+      final b = ByteData(pcm.samples.length * 2);
+      for (var i = 0; i < pcm.samples.length; i++)
+        b.setInt16(i * 2, (pcm.samples[i] * 32768).round().clamp(-32768, 32767),
+            Endian.little);
+      final bytes = b.buffer.asUint8List();
+      final playback = Stopwatch()..start();
+      asr.playbackClock = playback;
+      if (cfg['oracleAyah'] == true) {
+        var segmentId = 0;
+        for (final rawAyah in c['ayahs']! as List) {
+          final ayah = obj(rawAyah);
+          final startMs = (ayah['startMs']! as num).toDouble();
+          final endMs = (ayah['endMs']! as num).toDouble();
+          final startByte = (startMs * 32).round();
+          final endByte = (endMs * 32).round();
+          segmentId++;
+          source.bus.add(Result.ok(SessionAudioSegmentOpened(
+              atMs: startMs.round(), segmentId: segmentId, pauseBeforeMs: 0)));
+          for (var at = startByte; at < endByte; at += 1280) {
+            final end = math.min(endByte, at + 1280);
+            asr.inputMs = end ~/ 32;
+            source.bus.add(Result.ok(SessionAudioFrame(
+                atMs: asr.inputMs,
+                segmentId: segmentId,
+                samples:
+                    Float32List.sublistView(pcm.samples, at ~/ 2, end ~/ 2),
+                sampleRateHz: 16000,
+                startMs: at ~/ 32,
+                endMs: asr.inputMs)));
+            await asr.drain();
+            if (!real) auditTimer?.advance(asr.inputMs);
+          }
+          source.bus.add(Result.ok(SessionAudioSegmentClosed(
+              atMs: endMs.round(), segmentId: segmentId)));
+          await asr.drain();
+        }
+      } else {
+        for (var at = 0; at < bytes.length; at += 1280) {
+          final end = math.min(bytes.length, at + 1280);
+          asr.inputMs = end ~/ 32;
+          if (real) {
+            final wait = asr.inputMs - playback.elapsedMilliseconds;
+            if (wait > 0)
+              await Future<void>.delayed(Duration(milliseconds: wait));
+          }
+          await source.feed(Uint8List.sublistView(bytes, at, end));
+          if (!real) { await asr.drain(); auditTimer?.advance(asr.inputMs); }
+        }
+      }
+      // In accelerated mode, stop's final frames still flow through ReadingSession.
+      unwrap(await session.execute(const Stop()));
+      await asr.drain();
+      final statuses = obj(c['statuses'] ?? {});
+      final ann = ev.Annotation(
+          recordingId: id,
+          speaker: ev.Speaker(
+              id: c['reciter']! as String, nativeLanguage: 'ar', gender: 'm'),
+          device: 'everyayah-source',
+          noise: [
+            'clean',
+            'sham',
+            'substitution',
+            'omission',
+            'selfCorrection',
+            'repetition',
+            'jump',
+            'pause',
+            'restart',
+            'clean-control'
+          ].contains(c['condition'])
+              ? 'quiet'
+              : 'transformed',
+          from: words.first.key,
+          to: words.last.key,
+          words: [
+            for (final w in words)
+              ev.AnnotatedWord(
+                  key: w.key,
+                  status: ev.WordStatus.values
+                      .byName((statuses['${w.key}'] ?? 'correct') as String),
+                  correctionAfterWords: c['targetKey'] == '${w.key}'
+                      ? c['correctionAfterWords'] as int?
+                      : null,
+                  correctionAfterMs: c['targetKey'] == '${w.key}'
+                      ? (c['correctionAfterMs'] as num?)?.round()
+                      : null)
+          ],
+          jumps: c['condition'] == 'jump'
+              ? [
+                  ev.AnnotatedSpan(
+                      startMs: (c['jumpStartMs']! as num).round(),
+                      endMs: (c['jumpEndMs']! as num).round())
+                ]
+              : const []);
+      final offline = ev.runRecording(
+          ev.CorpusRecording(annotation: ann, results: asr.resultsRaw),
+          text: lex.text,
+          normalizer: normalizer,
+          params: fpParams,
+          check: ev.CheckSetup(
+              params: cpParams, rulesVersion: '5980013', textVersion: 'canon'));
+      final counts = ev.Counts.of(ann, offline,
+          normalNoise: {'quiet'}, timeToleranceMs: 500);
+      row = {
+        'id': id,
+        'model': model.split('/').last,
+        'condition': c['condition'],
+        'reciter': c['reciter'],
+        'surah': c['surah'],
+        'durationMs': pcm.samples.length / 16,
+        'expectedKeys': words.map((w) => '${w.key}').toList(),
+        'decodeMs': asr.decodeMs,
+        'simulatedQueueEndMs': asr.queueFinish,
+        'errors': asr.errors,
+        'segments': source.segments,
+        'quality': source.quality,
+        'events': events,
+        'finished': finished == null
+            ? null
+            : {
+                'audioWasSuitable': finished!.audioWasSuitable,
+                'durationMs': finished!.durationMs,
+                'words': [
+                  for (final w in finished!.words)
+                    {'key': '${w.wordKey}', 'outcome': w.outcome.name}
+                ]
+              },
+        'asr': asr.trace,
+        'eval': {
+          'revealed': offline.revealed.map((w) => '$w').toList(),
+          'checks': offline.checkEvents?.map(safeCheck).toList(),
+          'metrics': {
+            for (final m in ev.Metric.values) m.name: m.valueIn(counts)
+          }
+        }
+      };
+      await sub.cancel();
+      await session.dispose();
+    }
+    row['wallMs'] = timer.elapsedMilliseconds;
+    output.writeAsStringSync('${jsonEncode(row)}\n',
+        mode: FileMode.append, flush: true);
+    stdout.writeln('$id ${row['wallMs']}ms');
+  }
+}
+
+// The new QA2 periodic clock must also tick during accelerated playback.
+// Real-time runs use the production Timer and Stopwatch unchanged.
+final class AuditTickTimer implements Timer {
+  AuditTickTimer(this.interval, this.callback);
+  final Duration interval;
+  final void Function(Timer) callback;
+  var _active = true;
+  var _tick = 0;
+  @override bool get isActive => _active;
+  @override int get tick => _tick;
+  @override void cancel() => _active = false;
+  void advance(int ms) {
+    while (_active && ms >= (_tick + 1) * interval.inMilliseconds) {
+      _tick++;
+      callback(this);
+    }
+  }
+}
