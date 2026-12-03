@@ -1,0 +1,212 @@
+[
+  {
+    "reciter": "alafasy",
+    "surah": 7,
+    "ayah": 198,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/007198.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/007198.wav",
+    "samples": 236469,
+    "source_sha256": "f64f6d9f6322d3bf7ff177c04d51e63f8e38433891a8a3f6c849bdda548e3d93",
+    "wav_sha256": "e0b514609c0caa1755b7141d7f9c21595645de7696b85c6068407d57482baffb"
+  },
+  {
+    "reciter": "alafasy",
+    "surah": 19,
+    "ayah": 65,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/019065.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/019065.wav",
+    "samples": 224835,
+    "source_sha256": "bc2b2f2967fd65c9022c05dba0a5e5c4a3789f6a03e69c8753af67ceae9b0e98",
+    "wav_sha256": "cde31a00b2aea48bc992052857c4d5c81da4f41aceb21b9d1a9e0ce4864c7fc3"
+  },
+  {
+    "reciter": "alafasy",
+    "surah": 20,
+    "ayah": 109,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/020109.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/020109.wav",
+    "samples": 274348,
+    "source_sha256": "6d3c185ea00d7e55a22ddc983d5d432bc169d02f9d82f194b3917ab616d46e86",
+    "wav_sha256": "21fdfb0b6ef0b3a474c50005678b178d4f4ace2d8bca9eda161d3400ac73df43"
+  },
+  {
+    "reciter": "alafasy",
+    "surah": 26,
+    "ayah": 88,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/026088.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/026088.wav",
+    "samples": 124358,
+    "source_sha256": "a027a436bc47d083937ab0cab20261ae4bef60c9a2d0432fae42372c008a8b15",
+    "wav_sha256": "30ca737fb691929f9e989bfd90b9ff226c407838543fa4ea42434231a175a082"
+  },
+  {
+    "reciter": "alafasy",
+    "surah": 38,
+    "ayah": 8,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/038008.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/038008.wav",
+    "samples": 269383,
+    "source_sha256": "21ae1604ae73af746ed9606b6f58c508f632450e3b2ca18235aa546fda750890",
+    "wav_sha256": "25128f9a6a081bd26de732f796b93bd2bccc3d3f9cb386f3463be817f8bd4219"
+  },
+  {
+    "reciter": "alafasy",
+    "surah": 56,
+    "ayah": 25,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/056025.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/056025.wav",
+    "samples": 118752,
+    "source_sha256": "e744ebe838574723cc220e5573ded401b081f3f2d2edd33e4e08a4cfe45ba479",
+    "wav_sha256": "c89a6d95fb3a100abc1d5773ee3a060d1d0f8aee1a1142c0e6c70a9a72d7661e"
+  },
+  {
+    "reciter": "alafasy",
+    "surah": 59,
+    "ayah": 23,
+    "url": "https://everyayah.com/data/Alafasy_128kbps/059023.mp3",
+    "wav": "/workspace/audio-audit-private/audio/alafasy/059023.wav",
+    "samples": 366165,
+    "source_sha256": "ced792346ffe7afbd3ed034cae9f721c20f898ed22bb7d76d91160365132990c",
+    "wav_sha256": "85e890ece6d3ecdecbd7a41af5257bbf65dabc8181ce47f666b0978f9c92bb48"
+  },
+  {
+    "reciter": "husary",
+    "surah": 7,
+    "ayah": 198,
+    "url": "https://everyayah.com/data/Husary_128kbps/007198.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/007198.wav",
+    "samples": 320993,
+    "source_sha256": "90c85c117d434362ac095922ef653a8962c6cf44d45f6f2e4645889af8eadd16",
+    "wav_sha256": "57291e7536887e5c38d98eb5c33f63189d97b485bca3421c3a6684798cde17c9"
+  },
+  {
+    "reciter": "husary",
+    "surah": 19,
+    "ayah": 65,
+    "url": "https://everyayah.com/data/Husary_128kbps/019065.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/019065.wav",
+    "samples": 317231,
+    "source_sha256": "1db26d3bd7e289d5125e9cd540559984023efb1c6b89b2766167a953539748eb",
+    "wav_sha256": "799ead93869974c0fac127ece64773422d497a71c83779a41a349c467dba14b0"
+  },
+  {
+    "reciter": "husary",
+    "surah": 20,
+    "ayah": 109,
+    "url": "https://everyayah.com/data/Husary_128kbps/020109.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/020109.wav",
+    "samples": 283376,
+    "source_sha256": "7fd23b82962b3a1ae153ef6e28bd0fce22aaacecc0c14dafa9267df213e89a93",
+    "wav_sha256": "f80d82154737a00daf604a0cc6afad39dfbeb862e9f2be9c609b42987cbadf51"
+  },
+  {
+    "reciter": "husary",
+    "surah": 26,
+    "ayah": 88,
+    "url": "https://everyayah.com/data/Husary_128kbps/026088.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/026088.wav",
+    "samples": 176797,
+    "source_sha256": "4ce53237d5cf8fbf3d5a941e5035b6afac026b733f347d476ebd88aed9b1d7fa",
+    "wav_sha256": "a3899e186138e87b3ef455c22fcff51fa2d774d0852e6443186d0868578552c1"
+  },
+  {
+    "reciter": "husary",
+    "surah": 38,
+    "ayah": 8,
+    "url": "https://everyayah.com/data/Husary_128kbps/038008.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/038008.wav",
+    "samples": 460173,
+    "source_sha256": "78a6ade5a197eac7e55a40b183cc7e1aa6546ddf80b0aca60c8d9099dd565aad",
+    "wav_sha256": "8282336bca87ebf3aa44f567cb1103b4b67825a607ae187845ab8fbb07da8cc7"
+  },
+  {
+    "reciter": "husary",
+    "surah": 56,
+    "ayah": 25,
+    "url": "https://everyayah.com/data/Husary_128kbps/056025.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/056025.wav",
+    "samples": 193933,
+    "source_sha256": "24c033125f7ee8ec9de5add560e476bfa844f15003677bdb26c6882b2578a462",
+    "wav_sha256": "0aa45c8edc7f537b7479b1a0c34fc92b4ceb5dc130e8d9cea54d6fea7e84c0c8"
+  },
+  {
+    "reciter": "husary",
+    "surah": 59,
+    "ayah": 23,
+    "url": "https://everyayah.com/data/Husary_128kbps/059023.mp3",
+    "wav": "/workspace/audio-audit-private/audio/husary/059023.wav",
+    "samples": 394136,
+    "source_sha256": "af5c3807f36f53284ef7f236b12e43d790aa7a74083b6d0a1de1dafd5e68f42b",
+    "wav_sha256": "91670eee7bcc2a7b485363c2cb0a9c91345213e75f59cd4f8739312e6fd3133f"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 7,
+    "ayah": 198,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/007198.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/007198.wav",
+    "samples": 146704,
+    "source_sha256": "e5d2b2ff2f83ff309d60748e790366859eec341f6369a8984c7a567115770962",
+    "wav_sha256": "9f67fe6e19e53485820fb069f4f924d1534d0aa0aceab9b152e6c5fe5ef12ef4"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 19,
+    "ayah": 65,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/019065.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/019065.wav",
+    "samples": 222354,
+    "source_sha256": "c5fc4a18eabee69f5d6554363b1ad9c55bc5bac8a7cc25600a459aeaf0da53ca",
+    "wav_sha256": "02f4ca61780ecef18d9f9969c15e5840a413426b6a14cd832c5c535c9d42995a"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 20,
+    "ayah": 109,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/020109.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/020109.wav",
+    "samples": 142524,
+    "source_sha256": "01e55e909e718655d44ec7d3c75c7179db7ae0f53b6e41fcefffb0167040dff1",
+    "wav_sha256": "4f28b263ef167b1dc3348a32b6fcdaa3b9ce6561d74d0cfebc4804273062a873"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 26,
+    "ayah": 88,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/026088.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/026088.wav",
+    "samples": 72307,
+    "source_sha256": "36804b84d75871b376f3b6c9101768535ee7d7f86f85a40bbd4e4d77ebc7fa3c",
+    "wav_sha256": "64596e2b01e3999934740872634dd501bc20517d7bd8598ccaec7502319ebe55"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 38,
+    "ayah": 8,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/038008.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/038008.wav",
+    "samples": 202710,
+    "source_sha256": "cf21d616e680a205dcbeb00f1e18d278620b7e0932ee18f49623b11beb0c58bf",
+    "wav_sha256": "bea5f00ec33a5536e8a6c2213620afd03f28c1008d882b0e2001819c422f7e4d"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 56,
+    "ayah": 25,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/056025.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/056025.wav",
+    "samples": 80666,
+    "source_sha256": "f4bd6b7f5cd46bc1db6bd0c9241b7537302e676f7c7b6fa10da6fc21b2b2578d",
+    "wav_sha256": "83969f324df5fbb6a630cad9c73ad02f7ac4e4e29b4c72411b7e2ddd5e67bbbb"
+  },
+  {
+    "reciter": "sudais",
+    "surah": 59,
+    "ayah": 23,
+    "url": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/059023.mp3",
+    "wav": "/workspace/audio-audit-private/audio/sudais/059023.wav",
+    "samples": 337711,
+    "source_sha256": "e308d7838ea85eed4f057635cbe4abf1b337d9d6558cabc1a8f144ffeb1b1081",
+    "wav_sha256": "22d66ec007471083fb516c2f00ceb71ae761096c0e1864fc9fb53c05ffb76a21"
+  }
+]

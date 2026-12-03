@@ -1,0 +1,130 @@
+{
+  "main": "2cf589fd17547fa8ac4ae6f67330db18036a7e67",
+  "steps": [
+    {
+      "pr": 24,
+      "sha": "6b2ac6d834fa5420fa1b2fb2915345ae0ad3f933",
+      "merge": "9ee87759a8edf624ad7f4af738aa85f8cf03041b",
+      "tree": "15f4748bd98dde8e748cdb2b82e98d38c6c7c6c9"
+    },
+    {
+      "pr": 28,
+      "sha": "47e019cc2a32f70cb97a34947c35b432b7cf4a97",
+      "merge": "1b65b531f610767b80385e7950e418a2749379fd",
+      "tree": "5fec747a7c226558e8715bdacb359087ac34e047"
+    },
+    {
+      "pr": 43,
+      "sha": "5273e3f061f8f97609c0c6645ee2d3b1716298ae",
+      "merge": "1f08f6c834b9a701af430fda05d84976a7e83dd0",
+      "tree": "9d9b2edf81f0eab05b59c4f6e9f1bd10ee4a721d"
+    },
+    {
+      "pr": 47,
+      "sha": "59b672163e4bec72ecc924d2fdea66d313e264be",
+      "merge": "6f614ed8c8373b841c51cb20aee28f9b3b17fe91",
+      "tree": "ddad30a3f0475e3a578110a8a5a9c96a5e51c884"
+    },
+    {
+      "pr": 49,
+      "sha": "bb39c99e515645d4e6eb61d7c61ea23c9d7ae073",
+      "merge": "32253389d025fa9bb8658d567169075b8f65c6ff",
+      "tree": "46acbbc1b8499419d216f150bc30192d1991d531"
+    },
+    {
+      "pr": 29,
+      "sha": "e51405e771f483e1514d9bf4aa75d308641a30ae",
+      "merge": "20bef61f7296f956fafc23ffd23d74a26502622a",
+      "tree": "4e61b895042c0186446302e8977f52bd39c08737"
+    },
+    {
+      "pr": 33,
+      "sha": "dc150d836160d7c42ef08d99ecaa0e74c8b893e4",
+      "merge": "b78080f4a43e8c0d1e745bd3ed7830bf46e2d72e",
+      "tree": "5b0a9e882adb2bd3332e73cc56b8670a3eab0165",
+      "resolvedPaths": [
+        "packages/storage/test/data_archive_test.dart"
+      ]
+    },
+    {
+      "pr": 34,
+      "sha": "17c5a88306e6911e727f97c42cf61b00de7fcf78",
+      "merge": "5ca6f6b1018db2916112638eae129ba373f4bcdc",
+      "tree": "354bf40677629fee0278c9799faab7c41df2b5da"
+    },
+    {
+      "pr": 35,
+      "sha": "7af8c11181b8a76d45be4b767520b9b14ad6929c",
+      "merge": "aef1c59b6d08fbc89dcf5f14a601dcf0d223d9fd",
+      "tree": "3a0ca5f4484547280db43ee50c3b1b2607139de8"
+    },
+    {
+      "pr": 36,
+      "sha": "c1e341a60587f1ad9752f2ba3edaf6f437a9bdcb",
+      "merge": "b72bd387e8d9a0ab3af5d5f6d7efcc0d942a40d3",
+      "tree": "985e096cb031195ee568b4ae6eb43112110a7d58"
+    },
+    {
+      "pr": 37,
+      "sha": "21cb3d653919d9c02ff0f35d653e56b1279f60a9",
+      "merge": "4532c94f626da9b0442d910ca703735ded7d9093",
+      "tree": "6070cd7d450cd544a452c7b0a716cc7c9c0c826f"
+    },
+    {
+      "pr": 38,
+      "sha": "f624fc038964d13032562624acd3aa55627d3755",
+      "merge": "5a54c3ce934b484e616182e84b207658d882eba1",
+      "tree": "74996cc0f356edb23837a975a652b9d560786328"
+    },
+    {
+      "pr": 39,
+      "sha": "e344c0f039e8040013e1c2621a427ab2cae97cdd",
+      "merge": "a97c571ad52bf7e3341478bde2bd64eb1030aabc",
+      "tree": "a93967d17956bf18dc1d48c311db96559858851e"
+    },
+    {
+      "pr": 40,
+      "sha": "ba037b8d26ff26fa2601c92d4b8fb16467e7b3ef",
+      "merge": "846026e82c9ac34c53a344e6be30d42955b71b70",
+      "tree": "c8a7876b5b30861ce9ee4ab982493f0718e51923"
+    },
+    {
+      "pr": 41,
+      "sha": "686f13ddf28a9556a1c9c31238d5f247ddf7d54c",
+      "merge": "d318cb742353f38e0b41f5e8605333c82f8ef007",
+      "tree": "6445317570716944767d58c4685943f3aef8f592"
+    },
+    {
+      "pr": 46,
+      "sha": "796dfd4c30cc3bb0391e4bb7862bf657294a1cb8",
+      "merge": "e7a397fce6ff9052a329c5d53918a361aa914c48",
+      "tree": "88355dfff79e13112c2c699263a3bb0ca63a524b",
+      "resolvedPaths": [
+        "app/lib/config/prototype_real_session.dart",
+        "app/lib/data/repositories/app_user_repository.dart",
+        "app/lib/data/repositories/reading_repository.dart",
+        "app/pubspec.yaml"
+      ]
+    },
+    {
+      "pr": 48,
+      "sha": "3d07574090dcb4a144f05578c733f9510cde058e",
+      "merge": "33826fd9b8b6a1a4cbf530c8ed2e56c6a0a0439e",
+      "tree": "222992d5534e53b58aa1de85b55474e29b294d22",
+      "resolvedPaths": [
+        "app/lib/data/models/reading_models.dart",
+        "app/lib/ui/read/view_models/read_view_model.dart",
+        "app/test/data/repositories/app_user_repository_test.dart",
+        "app/lib/data/repositories/reading_repository.dart"
+      ]
+    },
+    {
+      "pr": 51,
+      "sha": "1054e1c0573c959748c7788db5a888be59e0ce75",
+      "merge": "45646f19219760059c247b79ec12262663e0d159",
+      "tree": "4c5b0db59f4df894936cfacf409f039405f7a579"
+    }
+  ],
+  "formattedCommit": "41ba52069088b3498465e5808299eec33aaa6ed1",
+  "formattedTree": "21ce787e77867f28b657d2f88213268419be6d27"
+}

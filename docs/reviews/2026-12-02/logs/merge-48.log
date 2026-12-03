@@ -1,0 +1,11 @@
+Auto-merging app/lib/data/models/reading_models.dart
+CONFLICT (content): Merge conflict in app/lib/data/models/reading_models.dart
+Auto-merging app/lib/data/repositories/app_user_repository.dart
+Auto-merging app/lib/data/repositories/reading_repository.dart
+CONFLICT (content): Merge conflict in app/lib/data/repositories/reading_repository.dart
+Auto-merging app/lib/ui/read/view_models/read_view_model.dart
+CONFLICT (content): Merge conflict in app/lib/ui/read/view_models/read_view_model.dart
+Auto-merging app/test/data/repositories/app_user_repository_test.dart
+CONFLICT (content): Merge conflict in app/test/data/repositories/app_user_repository_test.dart
+Auto-merging app/test/ui/read/read_test_helpers.dart
+Automatic merge failed; fix conflicts and then commit the result.

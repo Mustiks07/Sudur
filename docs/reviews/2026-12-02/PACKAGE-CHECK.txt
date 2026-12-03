@@ -1,0 +1,8 @@
+All delivered files decode as UTF-8 text.
+No audio/model/database/archive payloads.
+No Arabic characters, including decoded JSON strings.
+No private-key/access-token patterns found.
+Public traces exclude hypotheses, token strings, recognized hashes and alignments.
+Ground-truth token hashes also removed from frozen recipes.
+MANIFEST.sha256 covers every file except itself, including this check report.
+All ZIP members verified against the manifest after creation.

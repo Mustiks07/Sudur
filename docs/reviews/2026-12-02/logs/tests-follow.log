@@ -1,0 +1,46 @@
+00:00 +0: loading test/audio_audit_regression_test.dart
+00:00 +0: test/audio_audit_regression_test.dart: AUD-02: a final correction must not silently lose a heard word
+00:00 +1: test/exhaustive_test.dart: (setUpAll)
+00:00 +1: test/audio_audit_regression_test.dart: AUD-04: alignment must retain distinct acoustic times within a segment
+00:00 +2: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +3: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +4: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +5: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +6: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +7: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +8: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +9: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +10: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +11: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +12: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +13: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +14: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +15: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +16: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +17: test/exhaustive_test.dart: starting at any ayah reveals exactly the words read
+00:00 +18: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +19: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +20: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +21: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +22: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +23: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +24: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +25: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +26: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +27: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +28: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +29: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +30: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +31: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:00 +32: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +33: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +34: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +35: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +36: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +37: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +38: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:01 +39: test/exhaustive_test.dart: skipping any one word reveals all the others, never it
+00:02 +40: test/exhaustive_test.dart: repeating the previous 3 words anywhere adds no reveals
+00:09 +41: test/exhaustive_test.dart: a word with one lost letter is still revealed in place
+00:14 +42: test/exhaustive_test.dart: (tearDownAll)
+00:14 +42: All tests passed!
