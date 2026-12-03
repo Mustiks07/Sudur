@@ -346,9 +346,14 @@ final class ConfigLoader {
   /// replaces a newer one, whatever order the writes would finish in.
   final Set<Future<VerifiedConfig?>> _checking = {};
 
-  /// The newest file this loader has written, with its source: a write
-  /// that finishes after a newer one put it back (review N24.1).
-  ({VerifiedConfig config, String source})? _newest;
+  /// The newest file this loader has committed (review T24.1).
+  VerifiedConfig? _committed;
+
+  /// The end of the commit running last: the final version check and the
+  /// write run one at a time, so an older file is never written after a
+  /// newer one (review T24.1). Reading and checking signatures still run
+  /// side by side.
+  Future<void> _commitQueue = Future<void>.value();
 
   /// At start: the stored copy, checked again, or the built-in values —
   /// also when the store cannot be read.
@@ -430,38 +435,30 @@ final class ConfigLoader {
             );
           }
         }
-        switch (await _guard(() => _store.write(source))) {
-          case Ok():
-            final newest = _newest;
-            if (newest != null &&
-                newest.config.issuedAt.isAfter(value.issuedAt)) {
-              // A newer file was written while this write was on its way:
-              // it is put back, and this one counts as outdated.
-              await _guard(() => _store.write(newest.source));
-              return ConfigState(
-                newest.config.config,
-                ConfigSource.received,
-                verified: newest.config,
-                refused: ConfigException(
-                  ManifestProblem.outdated,
-                  'issued ${value.issuedAt}, a newer file was stored',
-                ),
-              );
-            }
-            _newest = (config: value, source: source);
+        final previous = _commitQueue;
+        final done = Completer<void>();
+        _commitQueue = done.future;
+        try {
+          // The commit before this one never fails: it completes [done].
+          await previous;
+          final committed = _committed;
+          if (committed != null &&
+              !value.issuedAt.isAfter(committed.issuedAt)) {
+            // A file at least as new was committed meanwhile: this one is
+            // never written (no write, no compensation).
             return ConfigState(
-              value.config,
+              committed.config,
               ConfigSource.received,
-              verified: value,
+              verified: committed,
+              refused: ConfigException(
+                ManifestProblem.outdated,
+                'issued ${value.issuedAt}, a newer file was stored',
+              ),
             );
-          case Error(:final error):
-            return ConfigState(
-              now.config,
-              now.source,
-              verified: now.verified,
-              refused: now.refused,
-              storeError: error,
-            );
+          }
+          return await _write(source, value, now);
+        } finally {
+          done.complete();
         }
       case Error(:final error):
         return ConfigState(
@@ -470,6 +467,32 @@ final class ConfigLoader {
           verified: now.verified,
           refused: _asConfigError(error),
           storeError: now.storeError,
+        );
+    }
+  }
+
+  /// Writes [source] — one atomic store write, no compensation; a failed
+  /// write keeps the parameters in use and says why (review T24.1).
+  Future<ConfigState> _write(
+    String source,
+    VerifiedConfig value,
+    ConfigState now,
+  ) async {
+    switch (await _guard(() => _store.write(source))) {
+      case Ok():
+        _committed = value;
+        return ConfigState(
+          value.config,
+          ConfigSource.received,
+          verified: value,
+        );
+      case Error(:final error):
+        return ConfigState(
+          now.config,
+          now.source,
+          verified: now.verified,
+          refused: now.refused,
+          storeError: error,
         );
     }
   }
