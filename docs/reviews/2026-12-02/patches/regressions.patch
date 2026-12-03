@@ -1,0 +1,420 @@
+diff --git a/app/test/config/session_params_snapshot_test.dart b/app/test/config/session_params_snapshot_test.dart
+index 7dda741..a58b267 100644
+--- a/app/test/config/session_params_snapshot_test.dart
++++ b/app/test/config/session_params_snapshot_test.dart
+@@ -199,6 +199,30 @@ void main() {
+     expect(defaults.toMessage(), const AudioCaptureConfig().toMessage());
+   });
+ 
++  test(
++    'DEC02 R46 runtime recognition changes invalidate rules identity',
++    () async {
++      final baseline = await read('{}');
++      const slowerPartials = config_package.RecognitionConfig(
++        asrThreads: 2,
++        partialIntervalMs: 1000,
++        maxPartialWindowMs: 8000,
++        deviceTestSmallMax: 0.3,
++        deviceTestTinyMax: 0.6,
++      );
++      final candidate = await read('{}', recognition: slowerPartials);
++      final before = baseline.events.whereType<SessionStarted>().single;
++      final after = candidate.events.whereType<SessionStarted>().single;
++      expect(
++        after.versions.rulesVersion,
++        isNot(before.versions.rulesVersion),
++        reason:
++            'An evaluation of 500 ms partials '
++            'does not evaluate 1000 ms partials.',
++      );
++    },
++  );
++
+   test('N46.1: no recognition values stop the session', () {
+     expect(
+       () => recognizerConfigOf(null),
+diff --git a/app/test/data/repositories/app_user_repository_test.dart b/app/test/data/repositories/app_user_repository_test.dart
+index 7faf434..18e8448 100644
+--- a/app/test/data/repositories/app_user_repository_test.dart
++++ b/app/test/data/repositories/app_user_repository_test.dart
+@@ -83,6 +83,35 @@ void main() {
+     return list;
+   }
+ 
++  test('DEC02 R33 upgrade clears legacy private export', () async {
++    final root = await Directory.systemTemp.createTemp('sudur-dec02-legacy-');
++    addTearDown(() => root.delete(recursive: true));
++    final platform = _FakePlatform(root: root.path);
++    final local = StorageAppUserRepository(
++      storage: AppStorageService.fromStorage(storage),
++      files: AppFileService(platform),
++      modelInstaller: PrototypeAssetInstaller(platform),
++      canon: canon,
++      planner: AppPlannerService(clock: clock, random: Random(1)),
++      clock: clock,
++      createId: () =>
++          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
++      config: const E01Config(),
++    );
++    _value(await local.completeOnboarding(draft()));
++    final internalCopy = File('${root.path}/user-data/sudur-user-data.zip');
++    await internalCopy.parent.create(recursive: true);
++    // Only a synthetic marker, standing for a private export from an old build.
++    await internalCopy.writeAsString('LEGACY-PRIVATE-HEARD-MARKER');
++    _value(await local.loadToday());
++    expect(
++      internalCopy.existsSync(),
++      isFalse,
++      reason:
++          'Privacy migration must also remove pre-existing internal exports.',
++    );
++  });
++
+   test('REVIEW R29 erase all removes the internal export copy', () async {
+     final root = await Directory.systemTemp.createTemp('sudur-review-erase-');
+     addTearDown(() => root.delete(recursive: true));
+@@ -968,6 +997,49 @@ void main() {
+     }
+   });
+ 
++  test('DEC02 R36 a trained hard spot reopens its learning stage', () async {
++    _value(await repository.completeOnboarding(draft()));
++    final step = _value(await repository.loadToday()).steps
++        .firstWhere((s) => s.unitId != null);
++    _value(
++      await repository.recordReading(
++        reading(step, checks: [confirmed(step.from!)]),
++      ),
++    );
++    final spot = (await units()).singleWhere(
++      (u) => u.kind == UnitKind.hardSpot,
++    );
++    final old = _value(await storage.units.getState(spot.id))!;
++    // State left by successful spaced hard-spot practice, not a dispute.
++    _value(
++      await storage.units.putState((
++        unitId: old.unitId,
++        queue: UnitQueue.closed,
++        memoryState: JsonObjectData.fromJson(
++          const PlanMemoryState(hardSpotStage: HardSpotStage.closed).toJson(),
++        ),
++        fsrsCard: old.fsrsCard,
++        dueAt: old.dueAt,
++        recentSince: old.recentSince,
++        lastAttemptAt: old.lastAttemptAt,
++        lastMethod: old.lastMethod,
++        updatedAt: old.updatedAt,
++      )),
++    );
++    clock.advance(const Duration(days: 1));
++    _value(
++      await repository.recordReading(
++        reading(step, checks: [confirmed(step.from!)]),
++      ),
++    );
++    final reopened = _value(await storage.units.getState(spot.id))!;
++    expect(reopened.queue, UnitQueue.learning);
++    expect(
++      PlanMemoryState.fromJson(reopened.memoryState?.value).hardSpotStage,
++      isNot(HardSpotStage.closed),
++    );
++  });
++
+   test('N36.1: the mistake coming again opens the closed hard spot', () async {
+     _value(await repository.completeOnboarding(draft()));
+     final step = _value(await repository.loadToday()).steps
+diff --git a/app/test/ui/read/view_models/release_gate_test.dart b/app/test/ui/read/view_models/release_gate_test.dart
+index 2ed71a1..38e96d9 100644
+--- a/app/test/ui/read/view_models/release_gate_test.dart
++++ b/app/test/ui/read/view_models/release_gate_test.dart
+@@ -109,6 +109,18 @@ void main() {
+   group('eval.json → release mode', () {
+     const rules = 'tz-12.4-v1';
+ 
++    test('DEC02 R48 one subgroup cannot prove mode A', () {
++      final report =
++          jsonDecode(evalJson('А', rules: rules)) as Map<String, Object?>;
++      report['notReleaseEvidence'] = false;
++      // The fixture contains only nativeLanguage:kk, no ru/uz, sex,
++      // phone class or noise groups required by 5.3 / KCh-08.
++      expect(
++        releaseModeOf(jsonEncode(report), rulesVersion: rules),
++        isNot(ReleaseMode.a),
++      );
++    });
++
+     test('the prototype package (not evaluated) is mode Г', () {
+       // What the app writes for a package it assembles itself.
+       const prototype = '''
+@@ -239,6 +251,42 @@ void main() {
+ 
+     tearDown(() => viewModel.dispose());
+ 
++    test(
++      'DEC02 R48 mode G checkpoint has no automatic error outcomes',
++      () async {
++        await viewModel.start();
++        sessions.session.emit(
++          check(
++            'c1',
++            w2,
++            kind: CheckKind.omission,
++            state: CheckState.confirmed,
++          ),
++        );
++        await viewModel.pause();
++        final checkpoint = user.checkpoint!;
++        expect(checkpoint.rated, isFalse);
++        expect(checkpoint.checks, isEmpty);
++        expect(
++          checkpoint.words.singleWhere((w) => w.wordKey == w2).outcome,
++          SessionWordOutcome.unverified,
++        );
++      },
++    );
++
++    test(
++      'DEC02 R48 mode G cannot claim an automatically clean reading',
++      () async {
++        await viewModel.start();
++        final finishing = viewModel.finish();
++        sessions.session.emit(finishedEvent());
++        await finishing;
++        expect(user.readings.single.rated, isFalse);
++        expect(viewModel.clean, isFalse);
++        expect(viewModel.cleanWithoutHints, isFalse);
++      },
++    );
++
+     test('QA7 / AUD-01: a prototype package announces no mistakes', () async {
+       expect(viewModel.announcesMistakes, isFalse);
+       await viewModel.start();
+diff --git a/packages/content/test/config_test.dart b/packages/content/test/config_test.dart
+index 3559426..343a55e 100644
+--- a/packages/content/test/config_test.dart
++++ b/packages/content/test/config_test.dart
+@@ -140,6 +140,30 @@ void main() {
+     expect(current.verified?.issuedAt, DateTime.utc(2026, 11, 21));
+   });
+ 
++  test('DEC02 R24 failed compensation cannot roll back accepted config',
++      () async {
++    final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
++    final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
++    final store = _Dec02FailingRepairStore(older);
++    final loader = ConfigLoader(keys: trust, store: store);
++    final first = loader.accept(older);
++    await store.started.future;
++    final second = loader.accept(newer);
++    await Future.any<Object?>([
++      second,
++      Future<void>.delayed(const Duration(seconds: 1)),
++    ]);
++    store.release.complete();
++    await Future.wait([first, second]);
++    // A commit lock performs only two writes; a compensating third write
++    // may fail or never happen after process death.
++    final restarted = ConfigLoader(keys: trust, store: store);
++    expect(
++      (await restarted.current()).verified?.issuedAt,
++      DateTime.utc(2026, 11, 21),
++    );
++  });
++
+   test('DEC01 R24 late arrival cannot overwrite newer config', () async {
+     final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
+     final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
+@@ -563,3 +587,26 @@ final class _Dec01LateStore implements ConfigStore {
+     return const Result.ok(null);
+   }
+ }
++
++final class _Dec02FailingRepairStore implements ConfigStore {
++  _Dec02FailingRepairStore(this.older);
++  final String older;
++  final started = Completer<void>();
++  final release = Completer<void>();
++  String? value;
++  int writes = 0;
++  @override
++  Future<Result<String?>> read() async => Result.ok(value);
++  @override
++  Future<Result<void>> write(String source) async {
++    if (++writes > 2) {
++      return const Result.error(FileSystemException('disk full'));
++    }
++    if (source == older) {
++      started.complete();
++      await release.future;
++    }
++    value = source;
++    return const Result.ok(null);
++  }
++}
+diff --git a/tools/eval/test/report_test.dart b/tools/eval/test/report_test.dart
+index 99878e0..656f352 100644
+--- a/tools/eval/test/report_test.dart
++++ b/tools/eval/test/report_test.dart
+@@ -144,6 +144,17 @@ void main() {
+   });
+ 
+   group('report', () {
++    test('DEC02 R47 human report says it is not release evidence', () {
++      final report = buildReport(
++        rulesVersion: 'test',
++        model: 'synthetic',
++        recordings: [recording('p1', correct: 2, revealed: 2)],
++        config: config,
++      );
++      expect(report.toJson()['notReleaseEvidence'], isTrue);
++      expect(report.toMarkdown().toLowerCase(), contains('не основание'));
++    });
++
+     test(
+         'owner decision 01.12: the report is eval.json — status, '
+         'rulesVersion, releaseMode (docs/tz 12.3)', () {
+diff --git a/app/test/config/dec02_overload_regression_test.dart b/app/test/config/dec02_overload_regression_test.dart
+new file mode 100644
+index 0000000..d14cae5
+--- /dev/null
++++ b/app/test/config/dec02_overload_regression_test.dart
+@@ -0,0 +1,101 @@
++import 'dart:io';
++import 'dart:isolate';
++import 'dart:typed_data';
++
++import 'package:asr_sherpa/asr_sherpa.dart';
++import 'package:content/content.dart' as config;
++import 'package:contracts/contracts.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:session/session.dart';
++import 'package:sudur/config/prototype_real_session.dart';
++import 'package:testing/testing.dart';
++
++void main() {
++  test(
++    'DEC02 R49 real factory stops capture and exposes queue overload',
++    () async {
++      final diagnostics = ReceivePort();
++      addTearDown(diagnostics.close);
++      final audio = FakeSessionAudioSource();
++      late SherpaCtcRecognizer recognizer;
++      final session = buildPrototypeSessionWorker(
++        audio,
++        <String, Object?>{
++          'contentJson': File(
++            '../packages/testing/fixtures/content_p582_583.json',
++          ).readAsStringSync(),
++          'normalizerJson': File(
++            '../packages/testing/fixtures/models/normalizer.abdou.json',
++          ).readAsStringSync(),
++          'thresholdsJson': '{}',
++          'recognition': recognitionMessageOf(
++            config.RecognitionConfig.defaults,
++          ),
++          'modelDirectory': '/test/model',
++          'textVersion': 'fixture',
++          'rulesVersion': 'test',
++          'sessionId': 'overload',
++          'diagnosticPort': diagnostics.sendPort,
++        },
++        createRecognizer: (id, values) => recognizer = SherpaCtcRecognizer(
++          sessionId: id,
++          config: values,
++          workerEntrypoint: _stalledWorker,
++        ),
++      ) as ReadingSession;
++      addTearDown(session.dispose);
++      expect(
++        await session.execute(
++          const StartSession(
++            fromWordKey: WordKey(78, 1, 1),
++            toWordKey: WordKey(78, 1, 2),
++            mode: SessionMode.supported,
++            behavior: SessionBehavior.gentle,
++          ),
++        ),
++        isA<Ok<void>>(),
++      );
++      audio.emit(const SessionAudioSegmentOpened(atMs: 0, segmentId: 1));
++      for (var i = 0; i < 250; i++) {
++        audio.emit(
++          SessionAudioFrame(
++            atMs: (i + 1) * 40,
++            segmentId: 1,
++            samples: Float32List(640),
++            sampleRateHz: 16000,
++            startMs: i * 40,
++            endMs: (i + 1) * 40,
++          ),
++        );
++      }
++      await Future<void>.delayed(const Duration(milliseconds: 20));
++      expect(recognizer.overloaded, isTrue);
++      expect(session.state.error, ReadingSessionError.deviceTooSlow);
++      expect(audio.stopCalls + audio.pauseCalls, greaterThan(0));
++    },
++  );
++}
++
++void _stalledWorker(SendPort owner) {
++  final requests = ReceivePort();
++  owner.send(requests.sendPort);
++  requests.listen((message) {
++    if (message is! Map<String, Object?>) return;
++    final operation = message['operation'];
++    if (operation == 'acceptAudio') return;
++    owner.send(<String, Object?>{
++      'requestId': message['requestId'],
++      'ok': true,
++      'value': operation == 'load'
++          ? <String, Object?>{
++              'modelId': 'test/model',
++              'modelVersion': '1',
++              'output': 'uthmaniLettersNoDiacritics',
++              'isStreaming': false,
++              'hasTokenTimes': true,
++            }
++          : null,
++    });
++    if (operation == 'dispose') requests.close();
++  });
++}
+diff --git a/packages/follow/test/dec02_regression_test.dart b/packages/follow/test/dec02_regression_test.dart
+new file mode 100644
+index 0000000..ff5054d
+--- /dev/null
++++ b/packages/follow/test/dec02_regression_test.dart
+@@ -0,0 +1,32 @@
++import 'package:contracts/contracts.dart';
++import 'package:follow/follow.dart';
++import 'package:quran_text/quran_text.dart';
++import 'package:test/test.dart';
++import 'package:testing/testing.dart';
++
++void main() {
++  test('DEC02 R43 a late-recognized repetition in overlapping audio is new',
++      () {
++    final stable =
++        StableWords(normalizer: Normalizer.builtIn, confirmations: 1);
++    RecognitionResult result(int start, int end, int tokenAt) =>
++        RecognitionResult(
++          sessionId: 'audit',
++          segmentId: 1,
++          isFinal: false,
++          text: 'sample',
++          tokens: [AsrToken(text: 'sample', startMs: tokenAt)],
++          audioStartMs: start,
++          audioEndMs: end,
++          decodeMs: 0,
++          info: scriptedRecognizerInfo,
++        );
++    final taken = [
++      ...stable.accept(result(0, 8000, 1000)),
++      // A different occurrence was absent from the previous hypothesis.
++      // Its acoustic time is inside the overlap, not past the old end.
++      ...stable.accept(result(1000, 9000, 7500)),
++    ];
++    expect(taken.map((t) => t.atMs), [1000, 7500]);
++  });
++}

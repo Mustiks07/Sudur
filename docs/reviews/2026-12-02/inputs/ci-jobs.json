@@ -1,0 +1,401 @@
+[
+  {
+    "pr": 24,
+    "run": 46601682827,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46601682827",
+    "jobs": [
+      {
+        "id": 142484213817,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142487471968,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 28,
+    "run": 46597512264,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46597512264",
+    "jobs": [
+      {
+        "id": 142470315631,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142473307816,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 29,
+    "run": 46602591740,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46602591740",
+    "jobs": [
+      {
+        "id": 142487291612,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142489934511,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 33,
+    "run": 46683967044,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683967044",
+    "jobs": [
+      {
+        "id": 142772667168,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142777676104,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 34,
+    "run": 46683968013,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683968013",
+    "jobs": [
+      {
+        "id": 142772668429,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142777712982,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 35,
+    "run": 46683967104,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683967104",
+    "jobs": [
+      {
+        "id": 142772677315,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142778027242,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 36,
+    "run": 46683965352,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683965352",
+    "jobs": [
+      {
+        "id": 142772661085,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142777538327,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 37,
+    "run": 46683964153,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683964153",
+    "jobs": [
+      {
+        "id": 142772654543,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142777475707,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 38,
+    "run": 46683961862,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683961862",
+    "jobs": [
+      {
+        "id": 142772652868,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142778219127,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 39,
+    "run": 46683966336,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683966336",
+    "jobs": [
+      {
+        "id": 142772663238,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142779135651,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 40,
+    "run": 46683964590,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683964590",
+    "jobs": [
+      {
+        "id": 142772656584,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142779152670,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 41,
+    "run": 46683967223,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683967223",
+    "jobs": [
+      {
+        "id": 142772665211,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142778965222,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 43,
+    "run": 46684542280,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46684542280",
+    "jobs": [
+      {
+        "id": 142774811980,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142779519846,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 46,
+    "run": 46683964350,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683964350",
+    "jobs": [
+      {
+        "id": 142772673610,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142777416914,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 47,
+    "run": 46601014935,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46601014935",
+    "jobs": [
+      {
+        "id": 142481922801,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142484795253,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 48,
+    "run": 46683965118,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46683965118",
+    "jobs": [
+      {
+        "id": 142772674501,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142778702689,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 49,
+    "run": 46684437719,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46684437719",
+    "jobs": [
+      {
+        "id": 142774391573,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142778336771,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 50,
+    "run": 46597358807,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46597358807",
+    "jobs": [
+      {
+        "id": 142469706538,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142472253866,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 51,
+    "run": 46684138467,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46684138467",
+    "jobs": [
+      {
+        "id": 142773373428,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142779246025,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 52,
+    "run": 46597358365,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46597358365",
+    "jobs": [
+      {
+        "id": 142469705379,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142472304744,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "pr": 55,
+    "run": 46601394139,
+    "url": "https://github.com/Mustiks07/Sudur/actions/runs/46601394139",
+    "jobs": [
+      {
+        "id": 142483209440,
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142486228955,
+        "name": "Prototype profile APK (arm64)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+]

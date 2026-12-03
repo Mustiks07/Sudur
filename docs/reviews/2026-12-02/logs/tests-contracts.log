@@ -1,0 +1,14 @@
+00:00 +0: loading test/contracts_test.dart
+00:00 +0: test/contracts_test.dart: WordKey parses and prints surah:ayah:word
+00:00 +1: test/contracts_test.dart: WordKey orders by surah, then ayah, then word
+00:00 +2: test/contracts_test.dart: WordKey rejects malformed input
+00:00 +3: test/contracts_test.dart: Result ok and error are distinguished by pattern matching
+00:00 +4: test/contracts_test.dart: ADR 0003 ReadingVersions compares by value and writes check_event JSON
+00:00 +5: test/contracts_test.dart: ADR 0003 CheckEvent carries versions (ПО-11)
+00:00 +6: test/contracts_test.dart: ADR 0003 SignalQuality is a session event; optional fields may be absent
+00:00 +7: test/contracts_test.dart: ADR 0003 an alignment step keeps the heard word as recognized
+00:00 +8: test/contracts_test.dart: ADR 0005 screen commands carry the fields from section 4.5
+00:00 +9: test/contracts_test.dart: ADR 0005 new session events carry their required fields
+00:00 +10: test/contracts_test.dart: ADR 0005 audio input is typed and keeps absolute frame time
+00:00 +11: test/contracts_test.dart: ADR 0005 word outcomes exactly cover the section 10.6 summary
+00:00 +12: All tests passed!
