@@ -144,6 +144,35 @@ void main() {
   });
 
   group('report', () {
+    test('DEC02 R47 human report says it is not release evidence', () {
+      final report = buildReport(
+        rulesVersion: 'test',
+        model: 'synthetic',
+        recordings: [recording('p1', correct: 2, revealed: 2)],
+        config: config,
+      );
+      expect(report.toJson()['notReleaseEvidence'], isTrue);
+      expect(report.toMarkdown().toLowerCase(), contains('не основание'));
+    });
+
+    test(
+        'T47.1: both human forms open with the warning; the letter is '
+        'conditional', () {
+      final report = buildReport(
+        rulesVersion: 'test',
+        model: 'synthetic',
+        recordings: [recording('p1', correct: 2, revealed: 2)],
+        config: config,
+      );
+      final markdown = report.toMarkdown().split('\n');
+      // Right under the title, before any number.
+      expect(markdown[2], contains(labReportWarning));
+      expect(report.toMarkdown(), isNot(contains('Режим выпуска')));
+      expect(report.toMarkdown(), contains('Условный режим по этим данным'));
+      expect(report.summary, startsWith(labReportWarning));
+      expect(report.summary, contains('Условный режим по этим данным'));
+    });
+
     test(
         'owner decision 01.12: the report is eval.json — status, '
         'rulesVersion, releaseMode (docs/tz 12.3)', () {
@@ -189,7 +218,7 @@ void main() {
         0.98,
       );
       final md = report.toMarkdown();
-      expect(md, contains('Режим выпуска: **В**'));
+      expect(md, contains('Условный режим по этим данным: **В**'));
       expect(md, contains('нет данных'));
       expect(md, contains('≥ 98.0%'));
     });

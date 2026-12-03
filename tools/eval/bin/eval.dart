@@ -150,10 +150,9 @@ Future<void> main(List<String> arguments) async {
       '${const JsonEncoder.withIndent('  ').convert(report.toJson())}\n',
     );
     File(p.join(out, 'report.md')).writeAsStringSync(report.toMarkdown());
-    log.info(
-      'release mode ${report.mode.letter}; '
-      '${report.passed ? 'passed' : 'not passed'}; report in $out',
-    );
+    log
+      ..warning(report.summary)
+      ..info('report in $out');
 
     if (args.flag('ci')) {
       if (baselinePath == null) {

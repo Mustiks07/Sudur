@@ -18,6 +18,11 @@ String rulesIdentity(String rulesVersion, String thresholdsJson) =>
 /// Version of the report JSON.
 const int reportFormat = 1;
 
+/// The warning every human form of the report starts with (review T47.1):
+/// the JSON says the same with `notReleaseEvidence: true`.
+const String labReportWarning =
+    'Лабораторный отчёт follow + check, не основание для выпуска.';
+
 /// Changes are rounded to this many decimals, so that floating-point noise
 /// (1.0 − 0.99 = 0.0100…09) does not turn an allowed drop into a failure.
 const int changeDecimals = 6;
@@ -188,10 +193,24 @@ final class Report {
         },
       };
 
-  /// Markdown report in Russian.
+  /// The one-line result for the command line (review T47.1): the same
+  /// warning as the Markdown, then the conditional letter.
+  String get summary =>
+      '$labReportWarning Условный режим по этим данным: ${mode.letter}; '
+      '${passed ? 'прошло' : 'не прошло'}.';
+
+  /// Markdown report in Russian. It opens with [labReportWarning]: the
+  /// letter it computes is a conditional result of this data, never a
+  /// release decision (review T47.1).
   String toMarkdown() {
     final b = StringBuffer()
       ..writeln('# Отчёт оценки: $model')
+      ..writeln()
+      ..writeln('> **$labReportWarning**')
+      ..writeln('> Это прогон поиска места и проверки по результатам '
+          'распознавания, а не воспроизведение сессии чтения со звуком, '
+          'качеством и временем. Буква ниже — условный результат по этим '
+          'данным, не режим выпуска приложения.')
       ..writeln()
       ..writeln('Записей: $recordings, людей: $people.')
       ..writeln()
@@ -204,7 +223,8 @@ final class Report {
       ..writeln()
       ..writeln(
         '**Итог: ${passed ? 'прошло' : 'не прошло'}.** '
-        'Режим выпуска: **${mode.letter}** — ${mode.meaning}.',
+        'Условный режим по этим данным: **${mode.letter}** — '
+        '${mode.meaning}.',
       )
       ..writeln()
       ..writeln(
