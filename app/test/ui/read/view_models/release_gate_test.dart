@@ -16,39 +16,63 @@ import '../read_test_helpers.dart';
 // eval.json; a model that did not pass the evaluation announces no
 // mistakes in the working build.
 void main() {
-  /// An eval.json as tools/eval writes it: every 5.3 metric with
-  /// [statuses] (pass unless given), groups judged [groupStatus].
+  /// A measured value as tools/eval writes it: a number over a real
+  /// denominator, with its bootstrap interval over people.
+  Map<String, Object?> measured(String status) => {
+    'value': 1.0,
+    'numerator': 10,
+    'denominator': 10,
+    'ciLow': 0.9,
+    'ciHigh': 1.0,
+    'status': status,
+  };
+
+  /// An eval.json: every 5.3 metric measured with [statuses] (pass unless
+  /// given), groups judged [groupStatus]. Without [complete] it has one
+  /// group only (nativeLanguage: kk), which never proves mode А; with it,
+  /// every group of КЧ-08 is measured (review T48.1).
   String evalJson(
     String letter, {
     required String rules,
     Map<String, String> statuses = const {},
     String groupStatus = 'pass',
     bool withGroups = true,
-  }) => jsonEncode({
-    'status': 'evaluated',
-    'rulesVersion': rules,
-    'releaseMode': letter,
-    'metrics': {
-      for (final name in const [
-        'followRevealedInPlace',
-        'followRevealedNotRead',
-        'precision',
-        'omissionRecall',
-        'substitutionRecall',
-        'falseAlarmsPer1000',
-        'refusalRate',
-        'selfCorrectionRecall',
-      ])
-        name: {'status': statuses[name] ?? 'pass'},
-    },
-    'groups': withGroups
-        ? {
-            'nativeLanguage': {
-              'kk': {'recordings': 3, 'precisionStatus': groupStatus},
+    bool complete = false,
+  }) {
+    Map<String, Object?> group() => {
+      'recordings': 3,
+      'precisionStatus': groupStatus,
+      'precision': measured(groupStatus),
+    };
+    return jsonEncode({
+      'status': 'evaluated',
+      'rulesVersion': rules,
+      'releaseMode': letter,
+      'metrics': {
+        for (final name in const [
+          'followRevealedInPlace',
+          'followRevealedNotRead',
+          'precision',
+          'omissionRecall',
+          'substitutionRecall',
+          'falseAlarmsPer1000',
+          'refusalRate',
+          'selfCorrectionRecall',
+        ])
+          name: measured(statuses[name] ?? 'pass'),
+      },
+      'groups': !withGroups
+          ? <String, Object?>{}
+          : complete
+          ? {
+              for (final MapEntry(:key, :value) in kch08RequiredGroups.entries)
+                key: {for (final v in value) v: group()},
+            }
+          : {
+              'nativeLanguage': {'kk': group()},
             },
-          }
-        : <String, Object?>{},
-  });
+    });
+  }
 
   group('the installed model → gate (owner decisions 01.12.2026)', () {
     late Directory model;
@@ -109,6 +133,88 @@ void main() {
   group('eval.json → release mode', () {
     const rules = 'tz-12.4-v1';
 
+    test('DEC02 R48 one subgroup cannot prove mode A', () {
+      final report =
+          jsonDecode(evalJson('А', rules: rules)) as Map<String, Object?>;
+      report['notReleaseEvidence'] = false;
+      // The fixture contains only nativeLanguage:kk, no ru/uz, sex,
+      // phone class or noise groups required by 5.3 / KCh-08.
+      expect(
+        releaseModeOf(jsonEncode(report), rulesVersion: rules),
+        isNot(ReleaseMode.a),
+      );
+    });
+
+    test('T48.1: every КЧ-08 group must be measured for mode А', () {
+      final full = jsonDecode(
+        evalJson('А', rules: rules, complete: true),
+      ) as Map<String, Object?>;
+      expect(
+        releaseModeOf(jsonEncode(full), rulesVersion: rules),
+        ReleaseMode.a,
+      );
+      Map<String, Object?> copy() =>
+          jsonDecode(jsonEncode(full)) as Map<String, Object?>;
+      Map<String, Object?> groupsOf(Map<String, Object?> r) =>
+          r['groups']! as Map<String, Object?>; // Built above.
+      Map<String, Object?> metricsOf(Map<String, Object?> r) =>
+          r['metrics']! as Map<String, Object?>; // Built above.
+      final cases = <String, void Function(Map<String, Object?>)>{
+        'a missing value of a group': (r) =>
+            (groupsOf(r)['nativeLanguage']! as Map<String, Object?>).remove(
+              'uz',
+            ),
+        'a missing group': (r) => groupsOf(r).remove('noise'),
+        'a group without recordings': (r) =>
+            ((groupsOf(r)['gender']! as Map<String, Object?>)['f']!
+                    as Map<String, Object?>)['recordings'] =
+                0,
+        'a group judged pass without a measured precision': (r) =>
+            ((groupsOf(r)['device']! as Map<String, Object?>)['iphone']!
+                    as Map<String, Object?>)
+                .remove('precision'),
+        'a metric pass without a value': (r) =>
+            metricsOf(r)['refusalRate'] = {'status': 'pass'},
+        'a metric over an empty denominator': (r) =>
+            (metricsOf(r)['omissionRecall']!
+                    as Map<String, Object?>)['denominator'] =
+                0,
+        'a metric without its interval': (r) =>
+            (metricsOf(r)['precision']! as Map<String, Object?>).remove(
+              'ciLow',
+            ),
+      };
+      for (final MapEntry(:key, :value) in cases.entries) {
+        final report = copy();
+        value(report);
+        expect(
+          releaseModeOf(jsonEncode(report), rulesVersion: rules),
+          isNot(ReleaseMode.a),
+          reason: key,
+        );
+      }
+    });
+
+    test('T48.1: the app checks the groups tools/eval is told to measure', () {
+      final config = jsonDecode(
+        File('../tools/eval/config/acceptance.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      expect(config['groups'], kch08RequiredGroups);
+    });
+
+    test('T48.1: a pass status without data proves nothing', () {
+      final report =
+          jsonDecode(evalJson('В', rules: rules)) as Map<String, Object?>;
+      final metrics = report['metrics']! as Map<String, Object?>; // Above.
+      for (final name in metrics.keys.toList()) {
+        metrics[name] = {'status': 'pass'};
+      }
+      expect(
+        releaseModeOf(jsonEncode(report), rulesVersion: rules),
+        ReleaseMode.d,
+      );
+    });
+
     test('the prototype package (not evaluated) is mode Г', () {
       // What the app writes for a package it assembles itself.
       const prototype = '''
@@ -129,7 +235,10 @@ void main() {
         ('Г', ReleaseMode.d),
       ]) {
         expect(
-          releaseModeOf(evalJson(letter, rules: rules), rulesVersion: rules),
+          releaseModeOf(
+            evalJson(letter, rules: rules, complete: true),
+            rulesVersion: rules,
+          ),
           mode,
         );
       }
@@ -144,14 +253,19 @@ void main() {
     test('N48.2: the claimed letter is capped by the statuses', () {
       expect(
         releaseModeOf(
-          evalJson('А', rules: rules, statuses: {'omissionRecall': 'fail'}),
+          evalJson(
+            'А',
+            rules: rules,
+            statuses: {'omissionRecall': 'fail'},
+            complete: true,
+          ),
           rulesVersion: rules,
         ),
         ReleaseMode.b,
       );
       expect(
         releaseModeOf(
-          evalJson('А', rules: rules, groupStatus: 'noData'),
+          evalJson('А', rules: rules, groupStatus: 'noData', complete: true),
           rulesVersion: rules,
         ),
         ReleaseMode.b,
@@ -238,6 +352,80 @@ void main() {
     });
 
     tearDown(() => viewModel.dispose());
+
+    test(
+      'DEC02 R48 mode G checkpoint has no automatic error outcomes',
+      () async {
+        await viewModel.start();
+        sessions.session.emit(
+          check(
+            'c1',
+            w2,
+            kind: CheckKind.omission,
+            state: CheckState.confirmed,
+          ),
+        );
+        await viewModel.pause();
+        final checkpoint = user.checkpoint!;
+        expect(checkpoint.rated, isFalse);
+        expect(checkpoint.checks, isEmpty);
+        expect(
+          checkpoint.words.singleWhere((w) => w.wordKey == w2).outcome,
+          SessionWordOutcome.unverified,
+        );
+      },
+    );
+
+    test(
+      'DEC02 R48 mode G cannot claim an automatically clean reading',
+      () async {
+        await viewModel.start();
+        final finishing = viewModel.finish();
+        sessions.session.emit(finishedEvent());
+        await finishing;
+        expect(user.readings.single.rated, isFalse);
+        expect(viewModel.clean, isFalse);
+        expect(viewModel.cleanWithoutHints, isFalse);
+      },
+    );
+
+    test('T48.2: a self-correction is no verdict either, and the reading '
+        'returns no verdict to the step', () async {
+      await viewModel.start();
+      sessions.session.emit(check('c1', w2, state: CheckState.corrected));
+      await viewModel.pause();
+      expect(
+        user.checkpoint!.words.singleWhere((w) => w.wordKey == w2).outcome,
+        SessionWordOutcome.unverified,
+      );
+      await viewModel.resume();
+      final finishing = viewModel.finish();
+      sessions.session.emit(
+        const SessionFinished(
+          sessionId: 's',
+          atMs: 100,
+          words: [
+            SessionWordResult(wordKey: w1, outcome: SessionWordOutcome.read),
+            SessionWordResult(
+              wordKey: w2,
+              outcome: SessionWordOutcome.corrected,
+            ),
+            SessionWordResult(wordKey: w3, outcome: SessionWordOutcome.read),
+          ],
+          eventIds: [],
+          durationMs: 100,
+          audioWasSuitable: true,
+        ),
+      );
+      await finishing;
+      expect(
+        user.readings.single.words.singleWhere((w) => w.wordKey == w2).outcome,
+        SessionWordOutcome.unverified,
+      );
+      expect(viewModel.outcome, ReadOutcome.voiceUnchecked);
+      expect(viewModel.outcome.passed, isFalse);
+      expect(viewModel.outcome.finished, isTrue);
+    });
 
     test('QA7 / AUD-01: a prototype package announces no mistakes', () async {
       expect(viewModel.announcesMistakes, isFalse);

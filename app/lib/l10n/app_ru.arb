@@ -149,6 +149,10 @@
   "readSaving": "Сохраняю результат…",
   "reviewTitle": "Разбор",
   "reviewClean": "Прочитано чисто",
+  "reviewNotRated": "Чтение не оценивалось: проверка ошибок ещё не прошла оценку.",
+  "@reviewNotRated": {
+    "description": "Review summary while the model has not passed the evaluation (release mode Г): no clean or not-clean verdict (review T48.2)."
+  },
   "reviewIndependent": "Самостоятельно: {count}",
   "reviewWithHints": "С подсказками: {count}",
   "reviewErrors": "Ошибок: {count}",

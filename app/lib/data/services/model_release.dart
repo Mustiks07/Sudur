@@ -28,16 +28,63 @@ const List<String> _requiredMetrics = [
   'selfCorrectionRecall',
 ];
 
+/// The groups of docs/tz КЧ-08 that mode А needs, each with data: the same
+/// table `tools/eval/config/acceptance.json` gives the producer (a test
+/// keeps the two equal, review T48.1).
+const Map<String, List<String>> kch08RequiredGroups = {
+  'nativeLanguage': ['ru', 'kk', 'uz'],
+  'gender': ['m', 'f'],
+  'device': ['budget-android', 'mid-android', 'iphone'],
+  'noise': ['quiet', 'noisy'],
+};
+
+/// A measured value of the report: a number over a real, non-empty
+/// denominator. A status without one proves nothing (review T48.1).
+bool _measured(Object? value) => switch (value) {
+  {'value': num _, 'numerator': num _, 'denominator': final num d} => d > 0,
+  _ => false,
+};
+
+/// A measured value with its bootstrap interval over people (docs/tz 5.3).
+bool _withInterval(Object? value) =>
+    _measured(value) &&
+    switch (value) {
+      {'ciLow': num _, 'ciHigh': num _} => true,
+      _ => false,
+    };
+
+/// Every group of [kch08RequiredGroups] is present, has recordings and a
+/// measured precision, and is judged pass. Groups beyond the table do not
+/// replace a missing one.
+bool _groupsProveA(Map<String, Object?> groups) =>
+    kch08RequiredGroups.entries.every(
+      (required) => switch (groups[required.key]) {
+        final Map<String, Object?> byValue => required.value.every(
+          (value) => switch (byValue[value]) {
+            {
+              'recordings': final int recordings,
+              'precisionStatus': 'pass',
+              'precision': final Object? precision,
+            } =>
+              recordings > 0 && _measured(precision),
+            _ => false,
+          },
+        ),
+        _ => false,
+      },
+    );
+
 /// The release mode of a model by its `eval.json` (docs/tz 5.3, 12.3;
-/// owner decisions 01.12.2026, review N48.2).
+/// owner decisions 01.12.2026, reviews N48.2, T48.1).
 ///
 /// It fails closed: anything not proven is mode Г. Only a real evaluation
 /// counts — `status: evaluated`, made with exactly [rulesVersion] (the
 /// identity of the running rules and thresholds), with every metric of
-/// 5.3 and its status, and with groups that are present and judged. The
-/// letter it claims is then capped by what its own statuses support: А
-/// needs every metric and every group passed, Б precision and false
-/// alarms, В following.
+/// 5.3 and its status. A metric passes only with its measured value over
+/// a real denominator. The letter it claims is then capped by what the
+/// evidence supports: А needs every metric passed with its interval and
+/// every group of [kch08RequiredGroups] measured and passed, Б precision
+/// and false alarms, В following.
 ReleaseMode releaseModeOf(String evalJson, {required String rulesVersion}) {
   final Object? json;
   try {
@@ -65,18 +112,13 @@ ReleaseMode releaseModeOf(String evalJson, {required String rulesVersion}) {
     if (_requiredMetrics.any((name) => status(name) == null)) {
       return ReleaseMode.d;
     }
-    bool passed(String name) => status(name) == 'pass';
-    final groupsPassed = groups.values.every(
-      (byValue) =>
-          byValue is Map<String, Object?> &&
-          byValue.isNotEmpty &&
-          byValue.values.every(
-            (group) =>
-                group is Map<String, Object?> &&
-                group['precisionStatus'] == 'pass',
-          ),
-    );
-    final supported = _requiredMetrics.every(passed) && groupsPassed
+    bool passed(String name) =>
+        status(name) == 'pass' && _measured(metrics[name]);
+    final supported =
+        _requiredMetrics.every(
+              (name) => passed(name) && _withInterval(metrics[name]),
+            ) &&
+            _groupsProveA(groups)
         ? ReleaseMode.a
         : passed('precision') && passed('falseAlarmsPer1000')
         ? ReleaseMode.b

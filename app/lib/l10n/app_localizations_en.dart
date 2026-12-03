@@ -482,6 +482,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewClean => '[Нужен перевод]';
 
   @override
+  String get reviewNotRated => '[Нужен перевод]';
+
+  @override
   String reviewIndependent(int count) {
     return '[Нужен перевод] $count';
   }

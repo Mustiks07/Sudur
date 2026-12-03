@@ -149,6 +149,7 @@
   "readSaving": "[Нужен перевод]",
   "reviewTitle": "[Нужен перевод]",
   "reviewClean": "[Нужен перевод]",
+  "reviewNotRated": "[Нужен перевод]",
   "reviewIndependent": "[Нужен перевод] {count}",
   "reviewWithHints": "[Нужен перевод] {count}",
   "reviewErrors": "[Нужен перевод] {count}",

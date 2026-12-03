@@ -207,4 +207,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReadScreen), findsNothing, reason: 'returned to Today');
   });
+
+  testWidgets('T48.2: a model not evaluated gives a neutral review and no '
+      'verdict to the step', (tester) async {
+    reading.release = ReleaseGate.closed;
+    final viewModel = await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('read-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('read-finish')));
+    await tester.pump();
+    sessions.session.emit(finishedEvent());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('review-clean')), findsNothing);
+    expect(find.byKey(const ValueKey('review-not-rated')), findsOneWidget);
+    expect(viewModel.outcome, ReadOutcome.voiceUnchecked);
+  });
 }

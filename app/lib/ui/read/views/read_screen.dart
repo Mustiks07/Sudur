@@ -545,6 +545,12 @@ final class _ReviewBody extends StatelessWidget {
                   l10n.reviewClean,
                   key: const ValueKey('review-clean'),
                   style: theme.textTheme.titleMedium,
+                )
+              else if (!viewModel.announcesMistakes)
+                Text(
+                  l10n.reviewNotRated,
+                  key: const ValueKey('review-not-rated'),
+                  textAlign: TextAlign.center,
                 ),
               Wrap(
                 spacing: AppSpacing.medium,
@@ -621,16 +627,10 @@ final class _ReviewBody extends StatelessWidget {
           child: FilledButton(
             key: const ValueKey('review-next'),
             // The screen that opened the reading decides what counts
-            // (УП-07): only a clean voice reading passes.
+            // (УП-07): only a checked clean voice reading passes.
             onPressed: () {
               viewModel.closeReview();
-              // Exercise and learning steps need it clean without hints.
-              final passed = viewModel.exercise
-                  ? viewModel.cleanWithoutHints
-                  : viewModel.clean;
-              Navigator.of(context).pop(
-                passed ? ReadOutcome.voiceClean : ReadOutcome.voiceNotClean,
-              );
+              Navigator.of(context).pop(viewModel.outcome);
             },
             child: Text(l10n.reviewNext),
           ),

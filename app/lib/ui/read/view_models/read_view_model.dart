@@ -349,9 +349,18 @@ final class ReadViewModel extends ChangeNotifier {
   /// disputed, skipped or unchecked, the sound good enough, no confirmed
   /// mistake. Silence is never clean (F34.2); a self-correction is «Трудно»
   /// in 3.4, not a clean reading (review N34.1).
+  ///
+  /// Without an evaluated check (release mode below Б) nothing is clean:
+  /// no mistake could be found, so none being found proves nothing
+  /// (review T48.2).
   bool get clean {
     final words = _currentWords;
-    if (_result == null || !_audioSuitable || words.isEmpty) return false;
+    if (!announcesMistakes ||
+        _result == null ||
+        !_audioSuitable ||
+        words.isEmpty) {
+      return false;
+    }
     final allRead = words.every(
       (w) => switch (w.outcome) {
         SessionWordOutcome.read || SessionWordOutcome.readWithHint => true,
@@ -374,6 +383,15 @@ final class ReadViewModel extends ChangeNotifier {
       clean &&
       !_hints.values.any((n) => n > 0) &&
       _currentWords.every((w) => w.outcome == SessionWordOutcome.read);
+
+  /// What the screen returns to the one that opened it (УП-07): only a
+  /// checked clean reading passes; without an evaluated check the reading
+  /// has no verdict at all (review T48.2).
+  ReadOutcome get outcome {
+    if (!announcesMistakes) return ReadOutcome.voiceUnchecked;
+    final passed = exercise ? cleanWithoutHints : clean;
+    return passed ? ReadOutcome.voiceClean : ReadOutcome.voiceNotClean;
+  }
 
   var _audioSuitable = false;
 
@@ -694,9 +712,11 @@ final class ReadViewModel extends ChangeNotifier {
       duration: _now().difference(startedAt),
       words: [
         for (final word in _activeWords)
-          SessionWordResult(
-            wordKey: word,
-            outcome: _partialOutcome(word, mistakes[word]),
+          _safe(
+            SessionWordResult(
+              wordKey: word,
+              outcome: _partialOutcome(word, mistakes[word]),
+            ),
           ),
       ],
       hints: _hints,
@@ -826,7 +846,7 @@ final class ReadViewModel extends ChangeNotifier {
       behavior: _strict ? SessionBehavior.strict : SessionBehavior.gentle,
       startedAt: _startedAt ?? _now(),
       duration: _now().difference(_startedAt ?? _now()),
-      words: [for (final w in event.words) _announced(w)],
+      words: [for (final w in event.words) _safe(w)],
       hints: _hints,
       // Without an evaluated check no mistake goes into the plan.
       checks: announcesMistakes ? _checks.values.toList() : const [],
@@ -908,7 +928,7 @@ final class ReadViewModel extends ChangeNotifier {
         for (final word in event.words) {
           _wordStates[word.wordKey] = _unlocked.contains(word.wordKey)
               ? MushafWordState.notHeard
-              : _stateOfOutcome(_announced(word).outcome);
+              : _stateOfOutcome(_safe(word).outcome);
         }
         final finished = _finished ??= Completer<SessionFinished?>();
         if (!finished.isCompleted) finished.complete(event);
@@ -957,11 +977,15 @@ final class ReadViewModel extends ChangeNotifier {
   bool _announces(CheckEvent check) =>
       announcesMistakes && _isMistake(check.kind);
 
-  /// [word] as the reader may see it: without an evaluated check a mistake
-  /// is not announced — the word could not be checked (AUD-01). What was
-  /// heard is never changed (ПО-13); only the verdict is withheld.
-  SessionWordResult _announced(SessionWordResult word) =>
-      announcesMistakes || word.outcome != SessionWordOutcome.error
+  /// [word] as the reader may see it and as it is written: without an
+  /// evaluated check neither a mistake nor a self-correction is a verdict
+  /// — the word could not be checked (AUD-01, review T48.2). The same
+  /// rule applies to the final result, every checkpoint and the page.
+  /// What was heard is never changed (ПО-13); only the verdict is withheld.
+  SessionWordResult _safe(SessionWordResult word) =>
+      announcesMistakes ||
+          (word.outcome != SessionWordOutcome.error &&
+              word.outcome != SessionWordOutcome.corrected)
       ? word
       : SessionWordResult(
           wordKey: word.wordKey,

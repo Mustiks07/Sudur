@@ -583,6 +583,10 @@ enum ReadOutcome {
   /// Read with voice, not clean or not fully checked.
   voiceNotClean,
 
+  /// Read with voice while the check has not passed its evaluation: no
+  /// verdict either way, the step is not passed by it (review T48.2).
+  voiceUnchecked,
+
   /// Self-check: «Вспомнил».
   selfRemembered,
 
