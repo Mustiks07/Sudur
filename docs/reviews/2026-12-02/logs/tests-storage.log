@@ -1,0 +1,54 @@
+00:00 +0: loading /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart
+00:00 +0: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: REVIEW R28 corrupted v1 relationships must be rejected atomically
+00:00 +1: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: REVIEW R28 corrupted v1 relationships must be rejected atomically
+00:00 +2: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: REVIEW R28 corrupted v1 relationships must be rejected atomically
+00:00 +3: /workspace/Sudur-review-dec02/packages/storage/test/database_test.dart: download stores only the lifecycle states from section 11.4
+00:00 +4: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: an archive with a session of no profile is refused and nothing is replaced
+00:00 +5: /workspace/Sudur-review-dec02/packages/storage/test/database_test.dart: file database is opened through the background executor
+00:00 +6: /workspace/Sudur-review-dec02/packages/storage/test/database_test.dart: file database is opened through the background executor
+00:00 +7: /workspace/Sudur-review-dec02/packages/storage/test/database_test.dart: file database is opened through the background executor
+00:00 +8: /workspace/Sudur-review-dec02/packages/storage/test/database_test.dart: file database is opened through the background executor
+00:00 +9: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: DEC01 R28 archive cannot contain orphan error event ids
+00:00 +10: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: export, erase and import restores user data from every table file
+00:00 +11: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: unsupported archive version changes no data
+00:00 +12: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: a schema 1 archive restores every table, pending becomes queued
+00:00 +13: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: a broken schema 1 archive changes no data
+00:00 +14: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: archive schema 0 is refused and changes no data
+00:00 +15: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: archive schema 3 is refused and changes no data
+00:00 +16: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: archive schema 2 is refused and changes no data
+00:00 +17: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: archive schema null is refused and changes no data
+00:00 +18: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: N33.5: heard text of an older archive never reaches the database file or its journal
+WARNING (drift): It looks like you've created the database class SudurDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$SudurDatabase (package:storage/src/database.g.dart:6716:38)
+#4      new SudurDatabase (package:storage/src/database.dart)
+#5      new SudurDatabase.openFile (package:storage/src/database.dart:558:12)
+#6      new StorageService.openFile (package:storage/src/storage_service.dart:39:23)
+#7      main.<anonymous closure> (file:///workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart:271:33)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:01 +19: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: zip-slip archive entry is rejected
+00:01 +20: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: invalid JSON field leaves existing database untouched
+00:01 +21: /workspace/Sudur-review-dec02/packages/storage/test/data_archive_test.dart: malformed zip is returned as Result.error
+00:01 +22: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: replacing an attempt keeps a rating taken away (РБ-03)
+00:01 +23: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: lesson repository round-trips every state from spec 11.2
+00:01 +24: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: download repository round-trips every stored state from spec 11.4
+00:01 +25: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: all repositories persist and read their current-schema entities
+00:01 +26: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: passage write rolls back every row when an event insert fails
+00:01 +27: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: a removed download is not listed
+00:01 +28: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: transaction keeps writes of every repository together or not at all
+00:01 +29: /workspace/Sudur-review-dec02/packages/storage/test/repositories_test.dart: invalid identifiers are returned as Result.error
+00:01 +30: /workspace/Sudur-review-dec02/packages/storage/test/json_types_test.dart: typed JSON values are immutable and compare by value
+00:02 +31: /workspace/Sudur-review-dec02/packages/storage/test/json_types_test.dart: typed fields reject malformed JSON
+00:02 +32: /workspace/Sudur-review-dec02/packages/storage/test/json_types_test.dart: upload metadata validates the complete 12.5 structure
+00:02 +33: All tests passed!
