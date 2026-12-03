@@ -49,7 +49,14 @@ packages/audio_capture/tool/download_silero_vad.sh
   в `SpeechRecognizer` и частичных результатов;
 - сегменты с pre/post-roll и длительностью паузы;
 - общий `contracts.SignalQuality` с уровнями `ok`, `tooQuiet`, `clipping`,
-  `noisy`; для плохого сигнала `sinceMs` указывает начало измеренного отрезка;
+  `noisy`; для плохого сигнала `sinceMs` указывает начало измеренного отрезка.
+  Речь, которую VAD не выделил, считается активностью над уровнем фона. Тихая
+  речь, услышанная VAD, и активность без речи продлевают одну выдержку. Фон —
+  это самый тихий кадр `captureFrameMs` в окнах без речи, поэтому чтение,
+  начатое без паузы, и чтение дольше `noiseFloorWindowMs` фоном не становятся.
+  Новым фоном становится только ровный шум без пауз (QA11, отчёт в
+  `docs/research/2026-12-03-qa11-tihaya-i-telefonnaya-rech.md`; стенд
+  `tool/quiet_speech_lab.dart` в приложение не входит);
 - только привязанные к `eventId` in-memory фрагменты по 3 с до/после через
   `retainReviewSnippet`; хранилище ограничено 20 МиБ, старые фрагменты
   вытесняются, `releaseReviewSnippet`/`closeReview` освобождают их;
