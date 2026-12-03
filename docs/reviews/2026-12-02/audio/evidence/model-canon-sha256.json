@@ -1,0 +1,8 @@
+{
+  "/workspace/audio-audit-private/models/quran-asr-small/model.int8.onnx": "88f9df290d57b8890275d79187b77515aeeb12626a42bc76cbd0f8bfcaff00f0",
+  "/workspace/audio-audit-private/models/quran-asr-small/tokens.txt": "75b53814499cee84a07c7b7a318524d30bcaf84273c0f8b28a04176023e8c74f",
+  "/workspace/review-models/silero_vad.onnx": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+  "/workspace/Sudur-audio-dec02/packages/testing/fixtures/quran_text.json": "245635a81aa337b2cbb7577a0b5585c0520e28f78aa0e87dec5526e234820b72",
+  "/workspace/review-models/quran-asr-tiny/model.int8.onnx": "58de6db034bb4f6516b3bc1c68e7a0ac4e77abffe603a550ee87b39dcd0c7ac6",
+  "/workspace/review-models/quran-asr-tiny/tokens.txt": "75b53814499cee84a07c7b7a318524d30bcaf84273c0f8b28a04176023e8c74f"
+}

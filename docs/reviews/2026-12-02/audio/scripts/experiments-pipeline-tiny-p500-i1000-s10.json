@@ -1,0 +1,11 @@
+{
+  "model": "/workspace/review-models/quran-asr-tiny",
+  "canon": "/workspace/Sudur-audio-dec02/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-rerun-2026-12-02/results/experiments.json",
+  "output": "/workspace/audio-rerun-2026-12-02/results/experiments-pipeline-tiny-p500-i1000-s10.jsonl",
+  "mode": "pipeline",
+  "vad": "/workspace/review-models/silero_vad.onnx",
+  "pauseMs": 500,
+  "partialMs": 1000,
+  "vadMinSilenceMs": 10
+}

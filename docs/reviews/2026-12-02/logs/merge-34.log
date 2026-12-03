@@ -1,0 +1,35 @@
+Auto-merging packages/storage/test/repositories_test.dart
+Merge made by the 'ort' strategy.
+ app/lib/config/dependencies.dart                   |   2 +-
+ app/lib/config/prototype_real_session.dart         |  56 ++-
+ app/lib/data/models/reading_models.dart            |  19 +
+ app/lib/data/repositories/app_user_repository.dart | 522 +++++++++++++++------
+ app/lib/data/services/device_service.dart          | 135 +++++-
+ app/lib/data/services/prototype_session.dart       |  26 +
+ app/lib/l10n/app_en.arb                            |  98 +++-
+ app/lib/l10n/app_kk.arb                            |  33 +-
+ app/lib/l10n/app_localizations.dart                | 200 +++++++-
+ app/lib/l10n/app_localizations_en.dart             | 117 ++++-
+ app/lib/l10n/app_localizations_kk.dart             | 117 ++++-
+ app/lib/l10n/app_localizations_ru.dart             | 119 ++++-
+ app/lib/l10n/app_localizations_uz.dart             | 117 ++++-
+ app/lib/l10n/app_ru.arb                            |  55 ++-
+ app/lib/l10n/app_uz.arb                            |  33 +-
+ app/lib/ui/read/view_models/read_view_model.dart   | 208 +++++++-
+ app/lib/ui/read/views/read_screen.dart             | 206 +++++++-
+ app/pubspec.yaml                                   |   2 +
+ .../repositories/app_user_repository_test.dart     | 144 +++++-
+ app/test/data/services/device_service_test.dart    |  49 ++
+ .../test_helpers/fake_app_user_repository.dart     |  20 +-
+ app/test/ui/read/read_test_helpers.dart            |  25 +
+ .../ui/read/view_models/dec01_regression_test.dart |  71 +++
+ .../ui/read/view_models/read_view_model_test.dart  | 127 +++++
+ app/test/ui/read/views/read_screen_test.dart       |  35 ++
+ app/test/ui/reading/test_helpers.dart              |  15 +
+ packages/audio_capture/lib/src/audio_pipeline.dart |  16 +-
+ .../test/src/audio_pipeline_test.dart              |  20 +
+ packages/storage/lib/src/repositories.dart         |  28 ++
+ packages/storage/test/repositories_test.dart       |  33 ++
+ pubspec.lock                                       | 240 ++++++++++
+ 31 files changed, 2697 insertions(+), 191 deletions(-)
+ create mode 100644 app/test/data/services/device_service_test.dart
