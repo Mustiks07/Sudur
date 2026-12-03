@@ -54,6 +54,10 @@ final class AppPlannerService {
   /// `exerciseContextWords`).
   int get exerciseContextWords => _params.exerciseContextWords;
 
+  /// Days until an open hard spot is practised again: the first step of
+  /// 12.4 `hardSpotReviewDays`, as the planner sets after a mistake.
+  int get hardSpotOpenDays => _params.hardSpotReviewDays.first;
+
   /// Builds a plan using the pure-Dart package and specification parameters.
   TodayPlan build(TodayPlanRequest request) => TodayPlanner(
     params: _params,

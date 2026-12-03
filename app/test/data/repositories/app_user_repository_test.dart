@@ -82,6 +82,73 @@ void main() {
     return list;
   }
 
+  test('DEC02 R33 upgrade clears legacy private export', () async {
+    final root = await Directory.systemTemp.createTemp('sudur-dec02-legacy-');
+    addTearDown(() => root.delete(recursive: true));
+    final platform = _FakePlatform(root: root.path);
+    final local = StorageAppUserRepository(
+      storage: AppStorageService.fromStorage(storage),
+      files: AppFileService(platform),
+      modelInstaller: PrototypeAssetInstaller(platform),
+      canon: canon,
+      planner: AppPlannerService(clock: clock, random: Random(1)),
+      clock: clock,
+      createId: () =>
+          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
+      config: const E01Config(),
+    );
+    _value(await local.completeOnboarding(draft()));
+    final internalCopy = File('${root.path}/user-data/sudur-user-data.zip');
+    await internalCopy.parent.create(recursive: true);
+    // Only a synthetic marker, standing for a private export from an old build.
+    await internalCopy.writeAsString('LEGACY-PRIVATE-HEARD-MARKER');
+    _value(await local.loadToday());
+    expect(
+      internalCopy.existsSync(),
+      isFalse,
+      reason:
+          'Privacy migration must also remove pre-existing internal exports.',
+    );
+  });
+
+  test('T33.1: an older «cleared» flag does not skip the migration; it runs '
+      'once, so a later export of the person stays', () async {
+    final root = await Directory.systemTemp.createTemp('sudur-t33-');
+    addTearDown(() => root.delete(recursive: true));
+    final platform = _FakePlatform(root: root.path);
+    final local = StorageAppUserRepository(
+      storage: AppStorageService.fromStorage(storage),
+      files: AppFileService(platform),
+      modelInstaller: PrototypeAssetInstaller(platform),
+      canon: canon,
+      planner: AppPlannerService(clock: clock, random: Random(1)),
+      clock: clock,
+      createId: () =>
+          '00000000-0000-4000-8000-${(nextId++).toString().padLeft(12, '0')}',
+      config: const E01Config(),
+    );
+    _value(await local.completeOnboarding(draft()));
+    // An older build already set its own flag, then crashed before
+    // removing its export.
+    _value(
+      await storage.settings.put((
+        key: 'heardTextCleared',
+        value: JsonValueData.fromJson(true),
+      )),
+    );
+    final copy = File('${root.path}/user-data/sudur-user-data.zip');
+    await copy.parent.create(recursive: true);
+    await copy.writeAsString('LEGACY-PRIVATE-MARKER');
+    _value(await local.loadToday());
+    expect(copy.existsSync(), isFalse);
+
+    // Migrated once: an export made afterwards is not removed at start.
+    await copy.parent.create(recursive: true);
+    await copy.writeAsString('NEW-EXPORT');
+    _value(await local.loadToday());
+    expect(copy.existsSync(), isTrue);
+  });
+
   test('REVIEW R29 erase all removes the internal export copy', () async {
     final root = await Directory.systemTemp.createTemp('sudur-review-erase-');
     addTearDown(() => root.delete(recursive: true));
@@ -931,6 +998,98 @@ void main() {
       final state = _value(await storage.units.getState(spot.id));
       expect(state?.queue, UnitQueue.closed);
     }
+  });
+
+  test('DEC02 R36 a trained hard spot reopens its learning stage', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final spot = (await units()).singleWhere(
+      (u) => u.kind == UnitKind.hardSpot,
+    );
+    final old = _value(await storage.units.getState(spot.id))!;
+    // State left by successful spaced hard-spot practice, not a dispute.
+    _value(
+      await storage.units.putState((
+        unitId: old.unitId,
+        queue: UnitQueue.closed,
+        memoryState: JsonObjectData.fromJson(
+          const PlanMemoryState(hardSpotStage: HardSpotStage.closed).toJson(),
+        ),
+        fsrsCard: old.fsrsCard,
+        dueAt: old.dueAt,
+        recentSince: old.recentSince,
+        lastAttemptAt: old.lastAttemptAt,
+        lastMethod: old.lastMethod,
+        updatedAt: old.updatedAt,
+      )),
+    );
+    clock.advance(const Duration(days: 1));
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final reopened = _value(await storage.units.getState(spot.id))!;
+    expect(reopened.queue, UnitQueue.learning);
+    expect(
+      PlanMemoryState.fromJson(reopened.memoryState?.value).hardSpotStage,
+      isNot(HardSpotStage.closed),
+    );
+  });
+
+  test('T36.1: the reopened hard spot forgets its clean reading and comes '
+      'back in the plan', () async {
+    _value(await repository.completeOnboarding(draft()));
+    final step = _value(await repository.loadToday()).steps
+        .firstWhere((s) => s.unitId != null);
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final spot = (await units()).singleWhere(
+      (u) => u.kind == UnitKind.hardSpot,
+    );
+    final old = _value(await storage.units.getState(spot.id))!;
+    _value(
+      await storage.units.putState((
+        unitId: old.unitId,
+        queue: UnitQueue.closed,
+        memoryState: JsonObjectData.fromJson(
+          PlanMemoryState(
+            hardSpotStage: HardSpotStage.closed,
+            hardSpotCleanAt: clock.now(),
+          ).toJson(),
+        ),
+        fsrsCard: old.fsrsCard,
+        dueAt: old.dueAt,
+        recentSince: old.recentSince,
+        lastAttemptAt: old.lastAttemptAt,
+        lastMethod: old.lastMethod,
+        updatedAt: old.updatedAt,
+      )),
+    );
+    clock.advance(const Duration(days: 1));
+    _value(
+      await repository.recordReading(
+        reading(step, checks: [confirmed(step.from!)]),
+      ),
+    );
+    final reopened = _value(await storage.units.getState(spot.id))!;
+    final memory = PlanMemoryState.fromJson(reopened.memoryState?.value);
+    expect(memory.hardSpotStage, HardSpotStage.open);
+    expect(memory.hardSpotCleanAt, isNull);
+    expect(reopened.fsrsCard?.value, old.fsrsCard?.value, reason: 'kept');
+
+    clock.advance(const Duration(days: 1));
+    final today = _value(await repository.loadToday());
+    expect(today.steps.map((s) => s.unitId), contains(spot.id));
   });
 
   test('N36.1: the mistake coming again opens the closed hard spot', () async {
