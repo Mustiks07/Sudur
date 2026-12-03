@@ -417,4 +417,17 @@ void main() {
       expect(result.versions, versions);
     },
   );
+
+  test('T49.1: the phone not keeping up keeps the reading so far and shows '
+      'deviceTooSlow', () async {
+    await viewModel.start();
+    sessions.session.emit(revealed(w1));
+    sessions.session.emitFailure(
+      const PrototypeRealSessionException('deviceTooSlow', 'overloaded'),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(viewModel.state, ReadState.error);
+    expect(viewModel.error, ReadError.deviceTooSlow);
+    expect(user.checkpoint, isNotNull);
+  });
 }

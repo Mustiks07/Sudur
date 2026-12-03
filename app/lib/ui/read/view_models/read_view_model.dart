@@ -377,7 +377,8 @@ final class ReadViewModel extends ChangeNotifier {
     final session = _sessionFactory.create(configuration);
     _session = session;
     _events = session.events.listen(_onEvent);
-    _failures = session.failures.listen((e) => _fail(_errorOf(e)));
+    // What was read so far is kept before the error shows (review T49.1).
+    _failures = session.failures.listen(_failKeeping);
     _diagnostics = session.diagnostics.listen(_onDiagnostic);
     try {
       await session.configureInput(const PrototypeMicrophoneInput());
@@ -749,6 +750,17 @@ final class ReadViewModel extends ChangeNotifier {
           ? MushafWordState.normal
           : MushafWordState.hidden;
     }
+  }
+
+  /// A failure while reading: the reading so far is kept as a checkpoint
+  /// (written at the next start, without a rating for what was not read),
+  /// then the error shows — for `deviceTooSlow` with self-check offered.
+  void _failKeeping(Object error) {
+    final reading = _state == ReadState.listening || _state == ReadState.paused;
+    final partial = reading ? _partial() : null;
+    _fail(_errorOf(error));
+    // A failed checkpoint changes nothing: the error is already shown.
+    if (partial != null) unawaited(_user.saveReadingCheckpoint(partial));
   }
 
   void _fail(ReadError reason) {

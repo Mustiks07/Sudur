@@ -73,6 +73,7 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   ReadingSessionIsolate? _isolate;
   Future<Result<ReadingSessionIsolate>>? _spawnResult;
   StreamSubscription<SessionEvent>? _eventSubscription;
+  StreamSubscription<ReadingSessionState>? _stateSubscription;
   StreamSubscription<SessionIsolateFailure>? _failureSubscription;
   ReceivePort? _diagnosticPort;
   StreamSubscription<Object?>? _diagnosticSubscription;
@@ -169,6 +170,18 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
       }
       _isolate = value;
       _eventSubscription = value.events.listen(_events.add);
+      // A session ending in an error reaches the screen as a failure: an
+      // overloaded recognizer stopped capture (review T49.1).
+      _stateSubscription = value.states.listen((state) {
+        if (state.error case final error?) {
+          _failures.add(
+            PrototypeRealSessionException(
+              error.name,
+              'The reading session stopped: ${error.name}.',
+            ),
+          );
+        }
+      });
       _failureSubscription = value.failures.listen(_failures.add);
     }
     return spawned;
@@ -205,6 +218,7 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
     _disposed = true;
     await _spawnResult;
     await _eventSubscription?.cancel();
+    await _stateSubscription?.cancel();
     await _failureSubscription?.cancel();
     await _diagnosticSubscription?.cancel();
     _diagnosticPort?.close();
@@ -570,15 +584,44 @@ final class _DiagnosticSpeechRecognizer implements SpeechRecognizer {
   @override
   RecognizerInfo get info => _delegate.info;
 
+  /// Results with their timing for diagnostics; an overload of the sherpa
+  /// recognizer's queue arrives as [RecognizerOverloaded] (review T49.1),
+  /// so the session stops capture instead of losing speech silently.
   @override
-  Stream<RecognitionResult> get results => _delegate.results.map((result) {
-    _diagnosticPort.send(<Object?>[
-      'recognition',
-      result.isFinal,
-      result.decodeMs,
-    ]);
-    return result;
-  });
+  Stream<RecognitionResult> get results {
+    final delegate = _delegate;
+    final results = delegate.results.map((result) {
+      _diagnosticPort.send(<Object?>[
+        'recognition',
+        result.isFinal,
+        result.decodeMs,
+      ]);
+      return result;
+    });
+    if (delegate is! SherpaCtcRecognizer) return results;
+    final controller = StreamController<RecognitionResult>.broadcast();
+    StreamSubscription<RecognitionResult>? forwarded;
+    StreamSubscription<RecognizerRequestOutcome>? watched;
+    controller
+      ..onListen = () {
+        forwarded = results.listen(
+          controller.add,
+          onError: controller.addError,
+        );
+        watched = delegate.outcomes.listen((outcome) {
+          if (outcome.result case Error(
+            error: SherpaRecognizerException(code: 'deviceTooSlow'),
+          )) {
+            controller.addError(const RecognizerOverloaded());
+          }
+        });
+      }
+      ..onCancel = () async {
+        await forwarded?.cancel();
+        await watched?.cancel();
+      };
+    return controller.stream;
+  }
 
   @override
   Future<Result<void>> load(String modelDirectory) =>
