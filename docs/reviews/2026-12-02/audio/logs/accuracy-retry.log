@@ -1,0 +1,6 @@
+Verified completed 33 remaining 5
+{'config': 'ayah-small', 'exit': 0, 'wallSeconds': 165.016}
+{'config': 'experiments-ayah-small', 'exit': 0, 'wallSeconds': 83.154}
+{'config': 'extra-ayah-small', 'exit': 0, 'wallSeconds': 33.643}
+{'config': 'robustness-ayah-small', 'exit': 0, 'wallSeconds': 83.609}
+{'config': 'extra-baseline-small', 'exit': 0, 'wallSeconds': 24.289}

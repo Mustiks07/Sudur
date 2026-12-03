@@ -1,0 +1,113 @@
+00:00 +0: loading test/lesson_params_test.dart
+00:00 +0: test/package_parser_test.dart: test package has an example of every step type (УЧ-03)
+00:00 +1: test/lesson_params_test.dart: defaults are the spec values (12.4, 11.2)
+00:00 +2: test/package_parser_test.dart: test package reads lessons, skills and the quiz
+00:00 +3: test/package_parser_test.dart: test package reads lessons, skills and the quiz
+00:00 +4: test/lesson_params_test.dart: wrong values are rejected
+00:00 +5: test/package_parser_test.dart: test package placeholders are listed and block a release
+00:00 +6: test/package_parser_test.dart: test package placeholders are listed and block a release
+00:00 +7: loading test/steps_test.dart
+00:00 +7: test/package_parser_test.dart: test package lists package files for the installer
+00:00 +8: test/package_parser_test.dart: test package a package without placeholders is release ready
+00:00 +9: test/package_parser_test.dart: a broken package gives a clear error, not a crash not JSON
+00:00 +10: test/package_parser_test.dart: a broken package gives a clear error, not a crash not an object
+00:00 +11: test/package_parser_test.dart: a broken package gives a clear error, not a crash unsupported format
+00:00 +12: test/package_parser_test.dart: a broken package gives a clear error, not a crash wrong kind
+00:00 +13: test/package_parser_test.dart: a broken package gives a clear error, not a crash unknown field
+00:00 +14: test/package_parser_test.dart: a broken package gives a clear error, not a crash missing field
+00:00 +15: test/package_parser_test.dart: a broken package gives a clear error, not a crash wrong type
+00:00 +16: test/package_parser_test.dart: a broken package gives a clear error, not a crash no lessons
+00:00 +17: test/package_parser_test.dart: a broken package gives a clear error, not a crash missing language
+00:00 +18: test/package_parser_test.dart: a broken package gives a clear error, not a crash duplicate lesson id
+00:00 +19: test/package_parser_test.dart: a broken package gives a clear error, not a crash bad skill id
+00:00 +20: test/package_parser_test.dart: a broken package gives a clear error, not a crash unknown step type
+00:00 +21: test/package_parser_test.dart: a broken package gives a clear error, not a crash field of another step type
+00:00 +22: test/package_parser_test.dart: a broken package gives a clear error, not a crash duplicate step id
+00:00 +23: test/package_parser_test.dart: a broken package gives a clear error, not a crash answer not among options
+00:00 +24: test/package_parser_test.dart: a broken package gives a clear error, not a crash one option only
+00:00 +25: test/package_parser_test.dart: a broken package gives a clear error, not a crash same option twice
+00:00 +26: test/package_parser_test.dart: a broken package gives a clear error, not a crash pair of three
+00:00 +27: test/package_parser_test.dart: a broken package gives a clear error, not a crash unknown letter position
+00:00 +28: test/package_parser_test.dart: a broken package gives a clear error, not a crash target cannot be built
+00:00 +29: test/package_parser_test.dart: a broken package gives a clear error, not a crash media path leaves the package
+00:00 +30: test/package_parser_test.dart: a broken package gives a clear error, not a crash absolute media path
+00:00 +31: test/package_parser_test.dart: a broken package gives a clear error, not a crash media URL
+00:00 +32: test/package_parser_test.dart: a broken package gives a clear error, not a crash quiz not last
+00:00 +33: test/package_parser_test.dart: a broken package gives a clear error, not a crash quiz asks a missing step
+00:00 +34: test/package_parser_test.dart: a broken package gives a clear error, not a crash quiz asks a step without a right answer
+00:00 +35: test/package_parser_test.dart: a broken package gives a clear error, not a crash quiz pass mark out of range
+00:00 +36: test/package_parser_test.dart: a broken package gives a clear error, not a crash malformed word key
+00:00 +37: test/package_parser_test.dart: a broken package gives a clear error, not a crash word key out of range
+00:00 +38: test/package_parser_test.dart: a broken package gives a clear error, not a crash range backwards
+00:00 +39: test/package_parser_test.dart: a broken package gives a clear error, not a crash rule word outside the range
+00:00 +40: test/package_parser_test.dart: a broken package gives a clear error, not a crash empty text
+00:00 +41: test/steps_test.dart: (setUpAll)
+00:00 +41: test/steps_test.dart: explain: viewed
+00:00 +42: test/steps_test.dart: listen: listened
+00:00 +43: test/steps_test.dart: repeatAndCompare: self-assessment; "не совсем" is a hard step
+00:00 +44: test/steps_test.dart: hear-ba: right and wrong
+00:00 +45: test/steps_test.dart: see-ba: right and wrong
+00:00 +46: test/steps_test.dart: pair-alif-ba: right and wrong
+00:00 +47: test/steps_test.dart: form-ba: right and wrong
+00:00 +48: test/steps_test.dart: build-ba-fatha: right and wrong
+00:00 +49: test/steps_test.dart: rule-78: right and wrong
+00:00 +50: test/steps_test.dart: a choice that is not an option is an error
+00:00 +51: test/steps_test.dart: an answer of another kind is an error, not a crash
+00:00 +52: test/steps_test.dart: buildSyllable: distractor pieces make it wrong; bad indexes error
+00:00 +53: test/steps_test.dart: findRule: share found; right only with all and nothing extra
+00:00 +54: test/steps_test.dart: readSupported: the supported session took place
+00:00 +55: test/steps_test.dart: speakAndCheck without the check (И-5 not passed): self-assessment
+00:00 +56: test/steps_test.dart: speakAndCheck with the check: the verdict
+00:00 +57: test/steps_test.dart: the quiz is not scored as a step
+00:00 +58: test/steps_test.dart: quiz score: pass mark compared exactly
+00:00 +59: test/steps_test.dart: (tearDownAll)
+00:00 +59: test/lesson_engine_test.dart: (setUpAll)
+00:00 +59: test/skill_review_test.dart: (setUpAll)
+00:00 +60: test/skill_review_test.dart: (setUpAll)
+00:00 +60: test/lesson_engine_test.dart: all right: steps, quiz, passed; skills learned (УЧ-05)
+00:00 +61: test/skill_review_test.dart: grade: all right good, one mistake hard, more again (11.2)
+00:00 +62: test/lesson_engine_test.dart: quiz pass mark (УЧ-04, quizPassPercent) 4 of 5 = 80 %: passed
+00:00 +63: test/skill_review_test.dart: asks 3 marked questions of the review types
+00:00 +64: test/skill_review_test.dart: asks 3 marked questions of the review types
+00:00 +65: test/lesson_engine_test.dart: quiz pass mark (УЧ-04, quizPassPercent) a lower pass mark from config lets 60 % pass
+00:00 +66: test/lesson_engine_test.dart: quiz pass mark (УЧ-04, quizPassPercent) a lower pass mark from config lets 60 % pass
+00:00 +67: test/skill_review_test.dart: fewer marked questions than needed: not enough content, no grade
+00:00 +68: test/lesson_engine_test.dart: quiz pass mark (УЧ-04, quizPassPercent) the package's own pass mark wins over config
+00:00 +69: test/lesson_engine_test.dart: quiz pass mark (УЧ-04, quizPassPercent) the package's own pass mark wins over config
+00:00 +70: test/lesson_engine_test.dart: quiz pass mark (УЧ-04, quizPassPercent) the package's own pass mark wins over config
+00:00 +71: test/skill_review_test.dart: 0 mistakes: SkillGrade.good
+00:00 +72: test/skill_review_test.dart: 0 mistakes: SkillGrade.good
+00:00 +73: test/lesson_engine_test.dart: retry is only for a failed lesson
+00:00 +74: test/lesson_engine_test.dart: retry is only for a failed lesson
+00:00 +75: test/skill_review_test.dart: 2 mistakes: SkillGrade.again
+00:00 +76: test/skill_review_test.dart: 2 mistakes: SkillGrade.again
+00:00 +77: test/lesson_engine_test.dart: recording of "Повтори и сравни" (УЧ-06) not saved: no longer needed when the step ends
+00:00 +78: test/skill_review_test.dart: an answer after the end is refused
+00:00 +79: test/lesson_engine_test.dart: recording of "Повтори и сравни" (УЧ-06) saved by the person: kept
+00:00 +80: test/lesson_engine_test.dart: recording of "Повтори и сравни" (УЧ-06) leaving the lesson on the step: no longer needed
+00:00 +81: test/lesson_engine_test.dart: recording of "Повтори и сравни" (УЧ-06) speakAndCheck records too
+00:00 +82: test/lesson_engine_test.dart: speakAndCheck with the automatic check takes its verdict
+00:00 +83: test/lesson_engine_test.dart: supported reading of a short surah offers memorizing (УЧ-07)
+00:00 +84: test/lesson_engine_test.dart: a lesson without a quiz is passed after its steps
+00:00 +85: test/lesson_engine_test.dart: replaying a passed lesson does not learn skills again
+00:00 +86: test/lesson_engine_test.dart: progress and resume progress points at the current step
+00:00 +87: test/lesson_engine_test.dart: progress and resume a new package version starts an unfinished lesson over
+00:00 +88: test/lesson_engine_test.dart: progress and resume quiz resumes at the first question
+00:00 +89: test/lesson_engine_test.dart: progress and resume failed resumes as failed; its repeat takes all steps
+00:00 +90: test/lesson_engine_test.dart: progress and resume passed progress keeps quiz percent and is not resumed into steps
+00:00 +91: test/lesson_engine_test.dart: progress and resume progress of another lesson or of nothing is refused
+00:00 +92: test/lesson_engine_test.dart: (tearDownAll)
+00:00 +92: test/lesson_states_test.dart: (setUpAll)
+00:00 +92: test/lesson_states_test.dart: review: stored locked lesson unlocks after predecessor passed
+00:00 +93: test/lesson_states_test.dart: open stage, nothing done: first available, next locked
+00:00 +94: test/lesson_states_test.dart: closed stage: everything locked
+00:00 +95: test/lesson_states_test.dart: previous lesson passed: the next one opens
+00:00 +96: test/lesson_states_test.dart: previous lesson failed or in progress: the next stays locked
+00:00 +97: test/lesson_states_test.dart: entry exercise set the start further: lessons up to it open
+00:00 +98: test/lesson_states_test.dart: stored locked lesson opens by the entry exercise too
+00:00 +99: test/lesson_states_test.dart: stored locked stays locked while nothing opens it
+00:00 +100: test/lesson_states_test.dart: learning progress is never overwritten by unlock rules
+00:00 +101: test/lesson_states_test.dart: a lesson once stored as available stays open
+00:00 +102: test/lesson_states_test.dart: placement in another stage is ignored here
+00:00 +103: test/lesson_states_test.dart: (tearDownAll)
+00:00 +103: All tests passed!
