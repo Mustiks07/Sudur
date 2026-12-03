@@ -140,6 +140,30 @@ void main() {
     expect(current.verified?.issuedAt, DateTime.utc(2026, 11, 21));
   });
 
+  test('DEC02 R24 failed compensation cannot roll back accepted config',
+      () async {
+    final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
+    final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
+    final store = _Dec02FailingRepairStore(older);
+    final loader = ConfigLoader(keys: trust, store: store);
+    final first = loader.accept(older);
+    await store.started.future;
+    final second = loader.accept(newer);
+    await Future.any<Object?>([
+      second,
+      Future<void>.delayed(const Duration(seconds: 1)),
+    ]);
+    store.release.complete();
+    await Future.wait([first, second]);
+    // A commit lock performs only two writes; a compensating third write
+    // may fail or never happen after process death.
+    final restarted = ConfigLoader(keys: trust, store: store);
+    expect(
+      (await restarted.current()).verified?.issuedAt,
+      DateTime.utc(2026, 11, 21),
+    );
+  });
+
   test('DEC01 R24 late arrival cannot overwrite newer config', () async {
     final older = await signed(copy()..['issuedAt'] = '2026-11-20T00:00:00Z');
     final newer = await signed(copy()..['issuedAt'] = '2026-11-21T00:00:00Z');
@@ -555,6 +579,29 @@ final class _Dec01LateStore implements ConfigStore {
   Future<Result<String?>> read() async => Result.ok(value);
   @override
   Future<Result<void>> write(String source) async {
+    if (source == older) {
+      started.complete();
+      await release.future;
+    }
+    value = source;
+    return const Result.ok(null);
+  }
+}
+
+final class _Dec02FailingRepairStore implements ConfigStore {
+  _Dec02FailingRepairStore(this.older);
+  final String older;
+  final started = Completer<void>();
+  final release = Completer<void>();
+  String? value;
+  int writes = 0;
+  @override
+  Future<Result<String?>> read() async => Result.ok(value);
+  @override
+  Future<Result<void>> write(String source) async {
+    if (++writes > 2) {
+      return const Result.error(FileSystemException('disk full'));
+    }
     if (source == older) {
       started.complete();
       await release.future;
