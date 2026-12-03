@@ -127,7 +127,7 @@ SessionFinished finishedEvent() => const SessionFinished(
 
 /// Device without a screen or settings: remembers what was asked.
 final class FakeDevice implements DeviceService {
-  /// Whether this fake phone plays from memory (Android); false like iOS.
+  /// Whether this fake phone plays from memory.
   @override
   bool playsFromMemory = true;
 
@@ -152,8 +152,11 @@ final class FakeDevice implements DeviceService {
   @override
   Future<void> play(ReviewAudio audio) async => played.add(audio);
 
+  /// Times playback was stopped.
+  int stops = 0;
+
   @override
-  Future<void> stopPlaying() async {}
+  Future<void> stopPlaying() async => stops++;
 
   /// Times the player was dropped.
   int releases = 0;

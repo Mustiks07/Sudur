@@ -1,6 +1,7 @@
 import 'package:app_settings/app_settings.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sudur/data/services/prototype_session.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -69,10 +70,19 @@ final class _AudioPlayersBytesPlayer implements MemoryBytesPlayer {
 /// `wakelock_plus` and `app_settings`.
 final class PluginDeviceService implements DeviceService {
   /// Creates the service; [createPlayer] is the test seam of the player.
-  new({MemoryBytesPlayer Function()? createPlayer})
-    : _createPlayer = createPlayer ?? _AudioPlayersBytesPlayer.new;
+  ///
+  /// `iosMemoryPlayer` turns on the iOS player of `AppDelegate.swift`. It
+  /// stays off until a native build and a check on a real iPhone (review
+  /// T51.1): until then iOS does not offer «Послушать себя» and the screen
+  /// says why. It never falls back to audioplayers on iOS, which writes the
+  /// bytes to a file.
+  new({
+    MemoryBytesPlayer Function()? createPlayer,
+    this._iosMemoryPlayer = false,
+  }) : _createPlayer = createPlayer ?? _AudioPlayersBytesPlayer.new;
 
   final MemoryBytesPlayer Function() _createPlayer;
+  final bool _iosMemoryPlayer;
 
   @override
   Future<void> keepScreenOn({required bool on}) =>
@@ -81,11 +91,38 @@ final class PluginDeviceService implements DeviceService {
   @override
   Future<void> openAppSettings() => AppSettings.openAppSettings();
 
+  /// The iOS player of `AppDelegate.swift` (review F34.1).
+  static const MethodChannel memoryPlayerChannel = MethodChannel(
+    'kz.sudur/memory_player',
+  );
+
+  bool get _ios => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   // audioplayers 6.8.1 plays bytes from memory on Android only; on iOS,
-  // macOS and Linux it writes them to a temporary file first.
+  // macOS and Linux it writes them to a temporary file first. iOS plays
+  // through its own channel from an in-memory buffer instead.
   @override
   bool get playsFromMemory =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          (_ios && _iosMemoryPlayer && !_memoryPlayerFailed));
+
+  // The iOS player failed once (no channel on this build, or the audio
+  // engine refused): «Послушать себя» turns off instead of failing again.
+  var _memoryPlayerFailed = false;
+
+  Future<void> _callMemoryPlayer(
+    String method, [
+    Map<String, Object?>? arguments,
+  ]) async {
+    try {
+      await memoryPlayerChannel.invokeMethod<void>(method, arguments);
+    } on PlatformException {
+      _memoryPlayerFailed = true;
+    } on MissingPluginException {
+      _memoryPlayerFailed = true;
+    }
+  }
 
   // Created on first «Послушать себя», not at start-up, and dropped when
   // «Разбор» closes.
@@ -94,16 +131,32 @@ final class PluginDeviceService implements DeviceService {
   @override
   Future<void> play(ReviewAudio audio) async {
     if (!playsFromMemory) return;
+    if (_ios) {
+      await _callMemoryPlayer('play', {
+        'samples': audio.samples,
+        'sampleRate': audio.sampleRate,
+      });
+      return;
+    }
     await (_player ??= _createPlayer()).play(wavBytes(audio));
   }
 
   @override
   Future<void> stopPlaying() async {
+    if (_ios) {
+      await _callMemoryPlayer('stop');
+      return;
+    }
     await _player?.stop();
   }
 
   @override
   Future<void> releasePlayback() async {
+    // iOS keeps no copy in Dart; the native buffer goes with the stop.
+    if (_ios) {
+      await _callMemoryPlayer('stop');
+      return;
+    }
     final player = _player;
     _player = null;
     await player?.dispose();

@@ -453,6 +453,32 @@ void main() {
     },
   );
 
+  test('T51.1: going to the background stops «Послушать себя» in the '
+      'review', () async {
+    await viewModel.start();
+    sessions.session
+      ..emit(check('c1', w2, state: CheckState.confirmed))
+      ..snippets['c1'] = ReviewAudio(
+        samples: Float32List.fromList([0, 0.5]),
+        sampleRate: 16000,
+      );
+    final finishing = viewModel.finish();
+    sessions.session.emit(finishedEvent());
+    await finishing;
+    await viewModel.listenToSelf('c1');
+    final before = device.stops;
+
+    await viewModel.appInBackground();
+
+    expect(device.stops, before + 1);
+  });
+
+  test('Q18 / F34.1: starting to read stops «Послушать себя» first', () async {
+    expect(device.stops, 0);
+    await viewModel.start();
+    expect(device.stops, 1);
+  });
+
   test('a WAV in memory: 16-bit mono PCM with the right header', () {
     final wav = wavBytes(
       ReviewAudio(samples: Float32List.fromList([0, 1, -1]), sampleRate: 16000),

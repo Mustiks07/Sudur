@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 import UniformTypeIdentifiers
@@ -5,6 +6,7 @@ import UniformTypeIdentifiers
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let prototypeChannel = PrototypeChannel()
+  private let memoryPlayer = MemoryPlayer()
 
   override func application(
     _ application: UIApplication,
@@ -18,7 +20,98 @@ import UniformTypeIdentifiers
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SudurPrototypeChannel") {
       prototypeChannel.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SudurMemoryPlayer") {
+      memoryPlayer.register(messenger: registrar.messenger())
+    }
   }
+}
+
+/// «Послушать себя» from memory (review F34.1, ЗВ-02/07): the samples go
+/// straight into an AVAudioPCMBuffer and AVAudioEngine plays it. Nothing is
+/// written to a file, unlike audioplayers' BytesSource on iOS.
+final class MemoryPlayer: NSObject {
+  private var channel: FlutterMethodChannel?
+  private let engine = AVAudioEngine()
+  private let node = AVAudioPlayerNode()
+  private var attached = false
+
+  func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "kz.sudur/memory_player", binaryMessenger: messenger)
+    channel.setMethodCallHandler { [weak self] call, result in
+      self?.handle(call, result: result)
+    }
+    self.channel = channel
+  }
+
+  private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "play":
+      guard let arguments = call.arguments as? [String: Any],
+        let samples = arguments["samples"] as? FlutterStandardTypedData,
+        let sampleRate = arguments["sampleRate"] as? Int,
+        sampleRate > 0
+      else {
+        result(FlutterError(code: "invalidRequest", message: "The audio request is invalid.", details: nil))
+        return
+      }
+      do {
+        try play(samples.data, sampleRate: Double(sampleRate))
+        result(nil)
+      } catch {
+        result(FlutterError(code: "playFailed", message: "The audio cannot be played.", details: nil))
+      }
+    case "stop":
+      stop()
+      result(nil)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  /// [bytes] are native-endian Float32 samples in −1…1, mono.
+  private func play(_ bytes: Data, sampleRate: Double) throws {
+    stop()
+    let count = bytes.count / MemoryLayout<Float>.size
+    guard count > 0,
+      let format = AVAudioFormat(
+        commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: 1, interleaved: false),
+      let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)),
+      let channelData = buffer.floatChannelData
+    else {
+      throw MemoryPlayerError.invalidAudio
+    }
+    buffer.frameLength = AVAudioFrameCount(count)
+    bytes.withUnsafeBytes { raw in
+      let source = raw.bindMemory(to: Float.self)
+      if let base = source.baseAddress {
+        channelData[0].update(from: base, count: count)
+      }
+    }
+    if !attached {
+      engine.attach(node)
+      attached = true
+    }
+    engine.disconnectNodeOutput(node)
+    engine.connect(node, to: engine.mainMixerNode, format: format)
+    if !engine.isRunning {
+      try engine.start()
+    }
+    node.scheduleBuffer(buffer, completionHandler: nil)
+    node.play()
+  }
+
+  private func stop() {
+    if attached {
+      node.stop()
+    }
+    if engine.isRunning {
+      engine.stop()
+    }
+  }
+}
+
+enum MemoryPlayerError: Error {
+  case invalidAudio
 }
 
 /// iOS side of the `kz.sudur/prototype` channel, the same calls as Android's

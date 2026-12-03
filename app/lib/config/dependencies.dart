@@ -69,6 +69,8 @@ class AppDependencies extends StatelessWidget {
           dispose: (_, router) => router.dispose(),
         ),
         Provider<PrototypeRepository>.value(value: repository),
+        // The iOS memory player stays off until a check on an iPhone
+        // (review T51.1).
         Provider<DeviceService>.value(value: PluginDeviceService()),
         Provider<ReadingRepository>.value(
           value: LocalReadingRepository(installer),
