@@ -1,0 +1,11 @@
+{
+  "model": "/workspace/audio-audit-private/models/quran-asr-small",
+  "canon": "/workspace/Sudur-audio-dec02/packages/testing/fixtures/quran_text.json",
+  "input": "/workspace/audio-rerun-2026-12-02/results/long-robustness.json",
+  "output": "/workspace/audio-rerun-2026-12-02/results/long-robustness-small-p300-i500-s10.jsonl",
+  "mode": "pipeline",
+  "vad": "/workspace/review-models/silero_vad.onnx",
+  "pauseMs": 300,
+  "partialMs": 500,
+  "vadMinSilenceMs": 10
+}

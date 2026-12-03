@@ -1,0 +1,192 @@
+[
+  {
+    "config": "pipeline-small-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 139.075
+  },
+  {
+    "config": "experiments-pipeline-small-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 204.76
+  },
+  {
+    "config": "extra-pipeline-small-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 63.182
+  },
+  {
+    "config": "long-robustness-small-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 93.001
+  },
+  {
+    "config": "pipeline-small-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 95.987
+  },
+  {
+    "config": "experiments-pipeline-small-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 162.167
+  },
+  {
+    "config": "extra-pipeline-small-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 51.232
+  },
+  {
+    "config": "long-robustness-small-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 82.273
+  },
+  {
+    "config": "pipeline-small-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 165.84
+  },
+  {
+    "config": "experiments-pipeline-small-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 48.609
+  },
+  {
+    "config": "extra-pipeline-small-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 54.55
+  },
+  {
+    "config": "long-robustness-small-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 123.649
+  },
+  {
+    "config": "donor-controls-small",
+    "exit": 0,
+    "wallSeconds": 24.165
+  },
+  {
+    "config": "oracle-small",
+    "exit": 0,
+    "wallSeconds": 94.646
+  },
+  {
+    "config": "pipeline-tiny-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 95.604
+  },
+  {
+    "config": "experiments-pipeline-tiny-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 129.321
+  },
+  {
+    "config": "extra-pipeline-tiny-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 42.531
+  },
+  {
+    "config": "long-robustness-tiny-p300-i500-s10",
+    "exit": 0,
+    "wallSeconds": 73.803
+  },
+  {
+    "config": "pipeline-tiny-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 74.857
+  },
+  {
+    "config": "experiments-pipeline-tiny-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 102.957
+  },
+  {
+    "config": "extra-pipeline-tiny-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 33.83
+  },
+  {
+    "config": "long-robustness-tiny-p500-i1000-s10",
+    "exit": 0,
+    "wallSeconds": 56.888
+  },
+  {
+    "config": "pipeline-tiny-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 137.943
+  },
+  {
+    "config": "experiments-pipeline-tiny-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 157.07
+  },
+  {
+    "config": "extra-pipeline-tiny-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 49.038
+  },
+  {
+    "config": "long-robustness-tiny-p700-i500-s10",
+    "exit": 0,
+    "wallSeconds": 91.452
+  },
+  {
+    "config": "ayah-tiny",
+    "exit": 0,
+    "wallSeconds": 107.93
+  },
+  {
+    "config": "experiments-ayah-tiny",
+    "exit": 0,
+    "wallSeconds": 51.618
+  },
+  {
+    "config": "extra-ayah-tiny",
+    "exit": 0,
+    "wallSeconds": 21.73
+  },
+  {
+    "config": "donor-controls-tiny",
+    "exit": 0,
+    "wallSeconds": 15.562
+  },
+  {
+    "config": "robustness-ayah-tiny",
+    "exit": 0,
+    "wallSeconds": 61.123
+  },
+  {
+    "config": "extra-baseline-tiny",
+    "exit": 0,
+    "wallSeconds": 18.387
+  },
+  {
+    "config": "oracle-tiny",
+    "exit": 0,
+    "wallSeconds": 69.032
+  },
+  {
+    "config": "ayah-small",
+    "exit": 0,
+    "wallSeconds": 165.016
+  },
+  {
+    "config": "experiments-ayah-small",
+    "exit": 0,
+    "wallSeconds": 83.154
+  },
+  {
+    "config": "extra-ayah-small",
+    "exit": 0,
+    "wallSeconds": 33.643
+  },
+  {
+    "config": "robustness-ayah-small",
+    "exit": 0,
+    "wallSeconds": 83.609
+  },
+  {
+    "config": "extra-baseline-small",
+    "exit": 0,
+    "wallSeconds": 24.289
+  }
+]

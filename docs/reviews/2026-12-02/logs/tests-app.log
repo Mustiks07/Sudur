@@ -1,0 +1,243 @@
+00:00 +0: loading /workspace/Sudur-review-dec02/app/test/ui/start/view_models/start_view_model_test.dart
+00:00 +0: /workspace/Sudur-review-dec02/app/test/ui/start/view_models/start_view_model_test.dart: interrupted start resumes from the persisted step
+00:00 +1: /workspace/Sudur-review-dec02/app/test/ui/start/view_models/start_view_model_test.dart: every choice is saved and completion creates a profile
+00:00 +2: /workspace/Sudur-review-dec02/app/test/ui/start/view_models/start_view_model_test.dart: back follows the route the user took (review of #29)
+00:00 +3: /workspace/Sudur-review-dec02/app/test/ui/start/view_models/start_view_model_test.dart: with familiar surahs the start point is not asked
+00:00 +4: /workspace/Sudur-review-dec02/app/test/ui/start/view_models/start_view_model_test.dart: surahs are found by number and by names from the content
+00:05 +5: /workspace/Sudur-review-dec02/app/test/ui/start/views/start_screen_test.dart: completes the memorization first-run path
+00:09 +6: /workspace/Sudur-review-dec02/app/test/ui/exercise/exercise_view_model_test.dart: steps go in order; a clean last step closes the place
+00:09 +7: /workspace/Sudur-review-dec02/app/test/ui/exercise/exercise_view_model_test.dart: a last step with a mistake: back to it tomorrow
+00:09 +8: /workspace/Sudur-review-dec02/app/test/ui/exercise/exercise_view_model_test.dart: review F36.4: a failed write shows no result and can be retried
+00:11 +9: /workspace/Sudur-review-dec02/app/test/ui/learn/learn_view_model_test.dart: REVIEW R37 failed junction check must not finish learning
+00:11 +10: /workspace/Sudur-review-dec02/app/test/ui/learn/learn_view_model_test.dart: review F37.1: a failed save keeps the step where it was
+00:11 +11: /workspace/Sudur-review-dec02/app/test/ui/learn/learn_view_model_test.dart: review F37.2: a learning that stopped midway goes on in «Заучивание» also as a review step
+00:11 +12: /workspace/Sudur-review-dec02/app/test/ui/learn/learn_view_model_test.dart: ЗН-01: listen can be skipped; recall repeats until clean; a failed check goes back to recall; then the passage is learned
+00:11 +13: /workspace/Sudur-review-dec02/app/test/ui/learn/learn_view_model_test.dart: ЗН-04: an unfinished learning continues where it stopped
+00:11 +14: /workspace/Sudur-review-dec02/app/test/ui/learn/learn_view_model_test.dart: a new passage of Today opens learning
+00:11 +15: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: REVIEW R35 rapid answer taps must save only once
+00:11 +16: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: review F35.2: damaged model files do not stop a self-check
+00:11 +17: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: a failed write keeps the answer step for another try
+00:11 +18: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: recall, reveal, rate: the answer is written (СП-01)
+00:11 +19: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +20: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +21: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +22: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +23: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +24: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +25: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +26: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +27: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +28: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +29: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +30: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +31: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:12 +32: /workspace/Sudur-review-dec02/app/test/ui/self_check/self_check_test.dart: the screen hides the text until «Готово»
+00:13 +33: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: revealed word keeps the same rectangle
+00:13 +34: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: revealed word keeps the same rectangle
+00:14 +35: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: check events appear in the list with kind and state
+00:14 +36: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: check events appear in the list with kind and state
+00:14 +37: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: check events appear in the list with kind and state
+00:14 +38: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: start is disabled while the session worker is starting
+00:14 +39: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: WAV mode disables pause but keeps stop available
+00:14 +40: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: model selector opens while the prototype is ready
+00:15 +41: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: model selector opens after reading is finished
+00:15 +42: /workspace/Sudur-review-dec02/app/test/ui/reading/views/reading_screen_test.dart: active reading explains why model selection is locked
+00:15 +43: /workspace/Sudur-review-dec02/app/test/ui/home/views/home_screen_test.dart: shows all five destinations in English
+00:16 +44: /workspace/Sudur-review-dec02/app/test/ui/home/views/home_screen_test.dart: shows all five destinations in English
+00:16 +45: /workspace/Sudur-review-dec02/app/test/ui/home/views/home_screen_test.dart: shows all five destinations in English
+00:16 +46: /workspace/Sudur-review-dec02/app/test/ui/home/views/home_screen_test.dart: shows all five destinations in English
+00:16 +47: /workspace/Sudur-review-dec02/app/test/ui/home/views/home_screen_test.dart: shows all five destinations in English
+00:16 +48: /workspace/Sudur-review-dec02/app/test/ui/course/course_test.dart: the course screen shows stages, the paid badge and Continue
+00:17 +49: /workspace/Sudur-review-dec02/app/test/ui/home/views/home_screen_test.dart: selects another placeholder destination
+00:17 +50: /workspace/Sudur-review-dec02/app/test/ui/more/view_models/report_view_model_test.dart: with diagnostics the file goes; without, only the text and no file (review F40.1)
+00:17 +51: /workspace/Sudur-review-dec02/app/test/ui/more/view_models/more_view_model_test.dart: loads and updates study settings through the repository
+00:18 +52: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/audio_audit_regression_test.dart: AUD-13: a position update alone must not expose text in recall
+00:18 +53: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/audio_audit_regression_test.dart: AUD-13: a position update alone must not expose text in test
+00:18 +54: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/audio_audit_regression_test.dart: AUD-03 UI: a repetition must not repaint a correct word as error
+00:18 +55: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: REVIEW R33 finishing settles when the session worker fails
+00:19 +56: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: REVIEW R33 position tracking must not reveal a word in test mode
+00:19 +57: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: REVIEW R33 first-letter hint must not reveal the whole word
+00:19 +58: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: a first-letter hint is listed until the word opens
+00:19 +59: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: a Stop that fails ends «Закончить» with the error
+00:19 +60: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: a pause keeps the reading so far; «Закончить» drops the copy (docs/tz 10.6, ЭЧ-07)
+00:19 +61: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: AUD-14: «слышу» only while speech is picked out, not for a good level alone
+00:19 +62: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: REVIEW R34 no speech must not pass the learning or exercise check
+00:19 +63: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: review F34.1: where playing would write a file, «Послушать себя» is off
+00:19 +64: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: REVIEW R36 downloading a model must preserve an exercise fixed mode
+00:19 +65: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: recall hides all but the first word; support shows all (ЭЧ-01, 13)
+00:19 +66: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: no model: modelMissing, then download prepares again
+00:19 +67: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: start sends the mode and behavior; heard words appear
+00:19 +68: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: in “test myself” nothing appears until the end
+00:19 +69: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: the hint ladder goes letter, word, next ayah, ayah (ЭЧ-04)
+00:19 +70: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: a word that does not open is offered without penalty (ЭЧ-12)
+00:19 +71: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: with a poor signal no unlock is offered
+00:19 +72: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: strict: read again, then a hint is offered (ЭЧ-05)
+00:19 +73: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: finish writes the attempt with checks, hints and unlocked words
+00:19 +74: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: review: summary, filter, and the marks of test mode
+00:19 +75: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: ЭЧ-09: the screen stays on only while reading
+00:19 +76: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: ЗВ-02, ЗВ-07: own audio is played from memory and dropped on leave
+00:19 +77: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: Q18 / F34.1: starting to read stops «Послушать себя» first
+00:19 +78: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: a WAV in memory: 16-bit mono PCM with the right header
+00:19 +79: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: microphone denied is shown as micDenied
+00:19 +80: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: Q19 / F33.6: «Продолжить с места остановки» starts at the kept word; the words before stay open
+00:19 +81: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: Q19 / F33.6: without a kept place the reading starts at the beginning
+00:19 +82: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/read_view_model_test.dart: N46.2: the versions of SessionStarted go with a clean reading
+00:19 +83: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: the installed model → gate (owner decisions 01.12.2026) a prototype package: review goes to self-check, no rating
+00:19 +84: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: the installed model → gate (owner decisions 01.12.2026) N48.2: an evaluation of exactly these thresholds counts
+00:19 +85: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: the installed model → gate (owner decisions 01.12.2026) N48.2: changed thresholds under the same rules version fail closed
+00:19 +86: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: the installed model → gate (owner decisions 01.12.2026) N48.2: no eval.json is mode Г, not an error; dev keeps voice
+00:19 +87: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode the prototype package (not evaluated) is mode Г
+00:19 +88: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode a complete evaluation of these rules gives its mode
+00:19 +89: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode N48.2: the claimed letter is capped by the statuses
+00:19 +90: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode N48.2: a real tools/eval report is read by the same rules (producer → consumer)
+00:19 +91: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode N47.3: a report marked not release evidence opens nothing
+00:19 +92: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: eval.json → release mode DEC01 QA7 evaluated label without group evidence fails closed
+00:19 +93: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: working build, model not evaluated (mode Г) QA7 / AUD-01: a prototype package announces no mistakes
+00:19 +94: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: working build, model not evaluated (mode Г) QA7 / AUD-01: visible text only, no strict behavior
+00:19 +95: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/release_gate_test.dart: development build: everything available, marked as experiment
+00:19 +96: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 background during microphone startup stays paused
+00:19 +97: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 checkpoint preserves heard word in recall
+00:19 +98: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R33 checkpoint preserves heard word in test
+00:19 +99: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 disputed mistake disappears from summary errors
+00:19 +100: /workspace/Sudur-review-dec02/app/test/ui/read/view_models/dec01_regression_test.dart: DEC01 R34 self correction cannot pass a clean learning check
+00:20 +101: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: a passage without layout is shown as text; hidden words keep their place
+00:21 +102: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: a passage without layout is shown as text; hidden words keep their place
+00:21 +103: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: a model not evaluated offers no strict behavior and no hidden text, and says mistakes are not marked
+00:22 +104: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: a model not evaluated offers no strict behavior and no hidden text, and says mistakes are not marked
+00:22 +105: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: a model not evaluated offers no strict behavior and no hidden text, and says mistakes are not marked
+00:22 +106: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: a model not evaluated offers no strict behavior and no hidden text, and says mistakes are not marked
+00:22 +107: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: a model not evaluated offers no strict behavior and no hidden text, and says mistakes are not marked
+00:22 +108: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: a model not evaluated offers no strict behavior and no hidden text, and says mistakes are not marked
+00:22 +109: /workspace/Sudur-review-dec02/app/test/ui/progress/progress_test.dart: reminders refused by the phone: a way to the settings
+00:22 +110: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: the development build marks the experiment
+00:23 +111: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: the development build marks the experiment
+00:23 +112: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: QA7 / AUD-01: the development build marks the experiment
+00:23 +113: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: review lists events; I disagree marks one disputed
+00:23 +114: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: review lists events; I disagree marks one disputed
+00:23 +115: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: review lists events; I disagree marks one disputed
+00:23 +116: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: review lists events; I disagree marks one disputed
+00:24 +117: /workspace/Sudur-review-dec02/app/test/ui/today/views/today_screen_test.dart: Start opens the step; Done there marks it and ends the day
+00:25 +118: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: AUD-13: the reader reaching a hidden word neither shows it nor reads it out to a screen reader
+00:25 +119: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: AUD-13: the reader reaching a hidden word neither shows it nor reads it out to a screen reader
+00:25 +120: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: AUD-13: the reader reaching a hidden word neither shows it nor reads it out to a screen reader
+00:25 +121: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: AUD-13: the reader reaching a hidden word neither shows it nor reads it out to a screen reader
+00:25 +122: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: AUD-13: the reader reaching a hidden word neither shows it nor reads it out to a screen reader
+00:25 +123: /workspace/Sudur-review-dec02/app/test/ui/today/views/today_screen_test.dart: renders completed state
+00:25 +124: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: N33.3: a first-letter hint gives a screen reader the shown letter only, not the whole word
+00:25 +125: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: N33.3: a first-letter hint gives a screen reader the shown letter only, not the whole word
+00:25 +126: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: N33.3: a first-letter hint gives a screen reader the shown letter only, not the whole word
+00:26 +127: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: N33.3: a first-letter hint gives a screen reader the shown letter only, not the whole word
+00:26 +128: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: N33.3: a first-letter hint gives a screen reader the shown letter only, not the whole word
+00:26 +129: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: N33.3: a first-letter hint gives a screen reader the shown letter only, not the whole word
+00:26 +130: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: modelMissing offers download and reading without voice
+00:27 +131: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: modelMissing offers download and reading without voice
+00:27 +132: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: modelMissing offers download and reading without voice
+00:27 +133: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: modelMissing offers download and reading without voice
+00:27 +134: /workspace/Sudur-review-dec02/app/test/data/models/failure_reason_test.dart: error screen: the reason is shown in beta: false
+00:27 +135: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:28 +136: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:28 +137: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:28 +138: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:28 +139: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:28 +140: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:28 +141: /workspace/Sudur-review-dec02/app/test/ui/read/views/read_screen_test.dart: pause dims the page; finish writes and returns
+00:29 +142: /workspace/Sudur-review-dec02/app/test/data/models/dec01_failure_reason_test.dart: DEC01 R40 unknown exception does not export arbitrary payload
+00:29 +143: /workspace/Sudur-review-dec02/app/test/data/services/prototype_content_parser_test.dart: canonical fixture becomes two complete Mushaf pages
+00:29 +144: /workspace/Sudur-review-dec02/app/test/data/services/prototype_normalizer_test.dart: cached model gets exact v2 normalizer without model download
+00:30 +145: /workspace/Sudur-review-dec02/app/test/data/services/prototype_normalizer_test.dart: every canonical word matches the Abdou letters reference
+00:30 +146: /workspace/Sudur-review-dec02/app/test/data/services/device_service_ios_test.dart: Q18 / F34.1: iOS plays the samples from memory
+00:30 +147: /workspace/Sudur-review-dec02/app/test/data/services/prototype_normalizer_test.dart: model-style bare letters reveal every word of surah 78
+00:30 +148: /workspace/Sudur-review-dec02/app/test/data/services/prototype_normalizer_test.dart: model-style bare letters reveal every word of surah 78
+00:30 +149: /workspace/Sudur-review-dec02/app/test/data/services/prototype_normalizer_test.dart: model-style bare letters reveal every word of surah 78
+00:31 +150: /workspace/Sudur-review-dec02/app/test/data/services/app_storage_service_test.dart: a failed opening is tried again; a good one is kept
+00:31 +151: /workspace/Sudur-review-dec02/app/test/data/services/device_service_test.dart: N34.4: release drops the player; stop only stops it
+00:31 +152: /workspace/Sudur-review-dec02/app/test/data/services/prototype_model_package_test.dart: the package written by the app is accepted by AsrModelPackage.load
+00:31 +153: /workspace/Sudur-review-dec02/app/test/data/services/prototype_model_package_test.dart: eval.json says honestly that the model is not evaluated
+00:31 +154: /workspace/Sudur-review-dec02/app/test/data/services/prototype_model_package_test.dart: thresholds include the follow window parameters of spec 12.4
+00:31 +155: /workspace/Sudur-review-dec02/app/test/data/services/prototype_model_package_test.dart: an already downloaded model gets eval.json and new thresholds
+00:32 +156: /workspace/Sudur-review-dec02/app/test/data/repositories/exercise_repository_test.dart: review F36.3: only a skipped first word of an ayah is a missed start; a repetition is read again
+00:32 +157: /workspace/Sudur-review-dec02/app/test/data/repositories/exercise_repository_test.dart: a substitution: the place inside its ayah, then the whole ayah
+00:32 +158: /workspace/Sudur-review-dec02/app/test/data/repositories/exercise_repository_test.dart: a missed ayah start: the junction of the two ayahs, three times
+00:32 +159: /workspace/Sudur-review-dec02/app/test/data/repositories/exercise_repository_test.dart: could not check: read once more
+00:32 +160: /workspace/Sudur-review-dec02/app/test/data/repositories/exercise_repository_test.dart: not clean: the place becomes a hard spot due tomorrow
+00:32 +161: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: (setUpAll)
+00:32 +161: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R29 erase all removes the internal export copy
+00:32 +162: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R29 failed onboarding leaves a resumable visible step
+00:32 +163: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R29 no due material must not create a step with no range
+00:33 +164: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a start that failed at the end is finished by «Повторить»
+00:33 +165: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: profile, draft, and daily plan survive repository reloads
+00:33 +166: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: familiar surah 78 becomes its default passages (review of #29)
+00:33 +167: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: completing twice does not add the passages again
+00:33 +168: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: nothing familiar: the chosen start surah is planned
+00:33 +169: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: the course keeps the letter answer and gets its entry skill
+00:33 +170: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: no text (offline): nothing is written, the start can be retried
+00:33 +171: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a failure in the middle leaves no profile, unit or setting
+00:33 +172: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: the FSRS card is not started again on another day
+00:33 +173: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a unit stored without a card gets one once
+00:33 +174: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a closed unit is not planned and stays closed
+00:33 +175: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: steps carry their words; started and finished steps are saved
+00:33 +176: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: surah names: none before content is installed
+00:33 +177: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: N33.4 / Q20: the step closes with its reading a finished reading closes its step in the same write; a crash before «Дальше» does not reopen it
+00:33 +178: /workspace/Sudur-review-dec02/app/test/data/repositories/reading_repository_test.dart: a passage comes from the canon unchanged, ayah by ayah
+00:33 +179: /workspace/Sudur-review-dec02/app/test/data/repositories/reading_repository_test.dart: a passage comes from the canon unchanged, ayah by ayah
+00:33 +180: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: N33.4 / Q20: the step closes with its reading a reading started before midnight closes the step of its day
+00:33 +181: /workspace/Sudur-review-dec02/app/test/data/repositories/reading_repository_test.dart: a passage in the middle of an ayah keeps only its words
+00:33 +182: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC01 QA5 clean reading retains the actual rules version
+00:33 +183: /workspace/Sudur-review-dec02/app/test/data/repositories/reading_repository_test.dart: a range that is not in the text is refused
+00:33 +184: /workspace/Sudur-review-dec02/app/test/data/repositories/reading_repository_test.dart: a range that is not in the text is refused
+00:33 +185: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: mode Г: reading on the visible text gives the plan no rating (13.2, owner decision 01.12.2026)
+00:33 +186: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: Q19 / F33.6: continuing a reading from the same word a reading stopped midway keeps the next word; reading on to the end forgets it
+00:33 +187: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: Q19 / F33.6: continuing a reading from the same word a reading the app was closed in is continued from its place
+00:33 +188: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R33 a partial hinted passage must not receive a rating
+00:33 +189: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R33 a reading crossing midnight still belongs to its unit
+00:33 +190: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R39 repeat from progress without Today step updates the unit
+00:33 +191: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R33 passage transaction rolls back after a late write failure
+00:33 +192: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: ПЛ-12: a reading of two and a half passages gives two attempts
+00:33 +193: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: review F33.4: heard text stored by an older version is removed
+00:33 +194: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: ЭЧ-07: a reading the app was closed in is written at the next start, once, without a rating for the unread part
+00:33 +195: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a damaged reading checkpoint is dropped
+00:33 +196: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC01 R34 dispute rebuild respects unrated partial: false
+00:33 +197: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC01 R34 dispute rebuild respects unrated partial: true
+00:33 +198: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC01 R34 dispute preserves the originally familiar queue
+00:33 +199: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC01 R36 disputed sole error leaves no active hard spot
+00:33 +200: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: N36.1: the mistake coming again opens the closed hard spot
+00:33 +201: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: DEC01 R38 demo lessons must not feed real skill planning
+00:33 +202: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R34 disputing a mistake must remove its FSRS rating
+00:33 +203: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R33 recognized text must not enter persistent storage
+00:33 +204: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: REVIEW R36 a confirmed error creates a hard spot before exercise
+00:34 +205: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: review F38.2: a skill review rates the skill unit once
+00:34 +206: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a clean check of a known passage moves its unit to recent
+00:34 +207: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a confirmed mistake is stored, but not what was heard (review F33.4)
+00:34 +208: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: I disagree: the event is disputed and the unit is due again
+00:34 +209: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: review F35.1: the same self-check written twice counts once
+00:34 +210: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: self-check remembered is rated good (3.4, СП-02)
+00:34 +211: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: self-check withDifficulty is rated hard (3.4, СП-02)
+00:34 +212: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: self-check forgotten is rated again (3.4, СП-02)
+00:34 +213: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: reading with support gives no rating
+00:34 +214: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: ЗН-01, ЗН-03: steps of a new passage; the second one adds the junction and both in a row; progress is kept (ЗН-04)
+00:34 +215: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: «Ещё»: listening and reading with the text are two settings that the steps of a new passage follow
+00:34 +216: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: ЗН-05: after the last short surah is learned, the next one comes
+00:34 +217: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: КП-01: memory states of passages follow the conditions of 11.1
+00:34 +218: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: reminders: at most two, in order, minutes of a day only
+00:34 +219: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: Б-02: diagnostics hold counts and states, never texts or the profile
+00:34 +220: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: a report from an error screen carries its technical reason, also when the database cannot be read
+00:34 +221: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: review F39.3: reminders the phone refused are reported, then cleared once it takes them
+00:34 +222: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: 11.8: reminders are scheduled for the next days in the interface language, and none today once today is done
+00:34 +223: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: reminder moments: only ahead, none today when done
+00:34 +224: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: planner state survives its JSON
+00:34 +225: /workspace/Sudur-review-dec02/app/test/data/repositories/app_user_repository_test.dart: (tearDownAll)
+00:34 +225: /workspace/Sudur-review-dec02/app/test/routing/read_redirect_test.dart: N48.1: mode Г sends a review reading to self-check
+00:34 +226: /workspace/Sudur-review-dec02/app/test/routing/read_redirect_test.dart: N48.1: reading with support chosen on purpose stays
+00:34 +227: /workspace/Sudur-review-dec02/app/test/routing/read_redirect_test.dart: an evaluated model keeps voice review
+00:35 +228: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: AUD-10: a check value from thresholds.json changes the result
+00:35 +229: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: AUD-10: a follow value from thresholds.json changes the result
+00:35 +230: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: AUD-10: events carry the hash of the exact parameters used
+00:35 +231: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: AUD-10: broken parameters stop the session, no silent defaults
+00:35 +232: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: N46.1: the snapshot's recognition values reach the recognizer
+00:35 +233: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: N46.1: the snapshot's sound values reach the capture
+00:35 +234: /workspace/Sudur-review-dec02/app/test/config/session_params_snapshot_test.dart: N46.1: no recognition values stop the session
+00:35 +235: /workspace/Sudur-review-dec02/app/test/config/prototype_real_session_test.dart: worker factory builds an idle real session from installed data
+00:35 +236: /workspace/Sudur-review-dec02/app/test/config/prototype_real_session_test.dart: worker factory rejects an incomplete configuration
+00:35 +237: /workspace/Sudur-review-dec02/app/test/config/prototype_real_session_test.dart: concurrent starts await one isolate spawn
+00:35 +238: /workspace/Sudur-review-dec02/app/test/config/prototype_real_session_test.dart: dispose releases an isolate that appears after startup
+00:35 +239: All tests passed!
