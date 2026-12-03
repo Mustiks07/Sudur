@@ -1,0 +1,261 @@
+[
+  {
+    "name": "format",
+    "command": [
+      "dart",
+      "format",
+      "--output=none",
+      "--set-exit-if-changed",
+      "."
+    ],
+    "cwd": "/workspace/Sudur-review-dec02",
+    "exit": 1,
+    "seconds": 1.341
+  },
+  {
+    "name": "analyze",
+    "command": [
+      "flutter",
+      "analyze"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02",
+    "exit": 0,
+    "seconds": 7.434
+  },
+  {
+    "name": "dependencies",
+    "command": [
+      "bash",
+      "tools/check_deps.sh"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02",
+    "exit": 0,
+    "seconds": 0.226
+  },
+  {
+    "name": "tests-app",
+    "command": [
+      "flutter",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/app",
+    "exit": 0,
+    "seconds": 48.807
+  },
+  {
+    "name": "tests-asr_sherpa",
+    "command": [
+      "flutter",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/asr_sherpa",
+    "exit": 0,
+    "seconds": 11.422
+  },
+  {
+    "name": "tests-audio_capture",
+    "command": [
+      "flutter",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/audio_capture",
+    "exit": 0,
+    "seconds": 12.002
+  },
+  {
+    "name": "tests-check",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/check",
+    "exit": 0,
+    "seconds": 11.409
+  },
+  {
+    "name": "tests-content",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/content",
+    "exit": 0,
+    "seconds": 3.006
+  },
+  {
+    "name": "tests-contracts",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/contracts",
+    "exit": 0,
+    "seconds": 1.362
+  },
+  {
+    "name": "tests-follow",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/follow",
+    "exit": 0,
+    "seconds": 15.898
+  },
+  {
+    "name": "tests-lessons",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/lessons",
+    "exit": 0,
+    "seconds": 3.337
+  },
+  {
+    "name": "tests-mushaf_view",
+    "command": [
+      "flutter",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/mushaf_view",
+    "exit": 0,
+    "seconds": 12.941
+  },
+  {
+    "name": "tests-planner",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/planner",
+    "exit": 0,
+    "seconds": 2.849
+  },
+  {
+    "name": "tests-quran_text",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/quran_text",
+    "exit": 0,
+    "seconds": 3.939
+  },
+  {
+    "name": "tests-session",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/session",
+    "exit": 0,
+    "seconds": 3.327
+  },
+  {
+    "name": "tests-storage",
+    "command": [
+      "flutter",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/storage",
+    "exit": 0,
+    "seconds": 14.143
+  },
+  {
+    "name": "tests-testing",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/packages/testing",
+    "exit": 0,
+    "seconds": 2.173
+  },
+  {
+    "name": "tests-annotate",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/tools/annotate",
+    "exit": 0,
+    "seconds": 6.359
+  },
+  {
+    "name": "tests-content_build",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/tools/content_build",
+    "exit": 0,
+    "seconds": 6.755
+  },
+  {
+    "name": "tests-eval",
+    "command": [
+      "dart",
+      "test",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02/tools/eval",
+    "exit": 0,
+    "seconds": 8.73
+  },
+  {
+    "name": "reference-eval",
+    "command": [
+      "dart",
+      "run",
+      "tools/eval/bin/eval.dart",
+      "--corpus",
+      "tools/eval/reference/corpus",
+      "--model",
+      "synthetic",
+      "--normalizer",
+      "packages/testing/fixtures/models/normalizer.abdou.json",
+      "--baseline",
+      "tools/eval/reference/report.json",
+      "--out",
+      "build/eval/reference",
+      "--ci"
+    ],
+    "cwd": "/workspace/Sudur-review-dec02",
+    "exit": 0,
+    "seconds": 2.81
+  }
+]

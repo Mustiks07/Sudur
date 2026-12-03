@@ -1,0 +1,142 @@
+[
+  {
+    "id": "N24.1",
+    "status": "Нет, частично",
+    "evidence": "Обе старые R24 проходят, но DEC02 R24 failed compensation — FAIL. T24.1."
+  },
+  {
+    "id": "N24.2",
+    "status": "Да",
+    "evidence": "content: built-in values match docs/tz 12.4; activityAboveFloorDb/noiseFloorWindowMs присутствуют в схеме и AudioConfig. Штатный content suite PASS."
+  },
+  {
+    "id": "N28.1",
+    "status": "Да",
+    "evidence": "DEC01 R28 archive cannot contain orphan error event ids — PASS; self-parent/cycle regression — PASS. Проверены error_event_ids, принадлежность событий сессии и согласованность profile у unit/session/parent до транзакции импорта."
+  },
+  {
+    "id": "N29.1",
+    "status": "Да",
+    "evidence": "DEC01 R40 unknown exception does not export arbitrary payload — PASS; failure_reason_test / repository diagnostics — PASS. Произвольное сообщение исключения не сериализуется; разрешённые детали формируются отдельно."
+  },
+  {
+    "id": "N33.1",
+    "status": "Да для заявленного восстановления",
+    "evidence": "DEC01 R33 checkpoint preserves heard word in test и recall — PASS; Q19 VM/repository tests — PASS. _heard отделён от оформления; реальная сессия передаёт checkpoint через диагностический порт. Не доказано телефонным kill-process; см. TASKS."
+  },
+  {
+    "id": "N33.2",
+    "status": "Да для фонового старта",
+    "evidence": "DEC01 R33 background during microphone startup stays paused — PASS. Pending pause применяется после завершения Start. Остальные причины pause требуют ADR0007; это не объявляется закрытым этим тестом."
+  },
+  {
+    "id": "N33.3",
+    "status": "Да",
+    "evidence": "DEC01 QA3 first-letter hint does not speak the whole word; N33.3 first-letter semantics; hidden mushaf semantics — PASS. В первой букве доступен только показанный grapheme; в скрытом аяте нет полного canonicalText."
+  },
+  {
+    "id": "N33.4",
+    "status": "Да",
+    "evidence": "N33.4 / Q20: the step closes with its reading — repository tests PASS: транзакция, повтор результата, день начала при переходе через полночь. finish(partial:true) не завершает Today."
+  },
+  {
+    "id": "N33.5",
+    "status": "Нет, частично",
+    "evidence": "Файловая регрессия N33.5 про импорт/журнал — PASS; DEC02 R33 upgrade clears legacy private export — FAIL. Новый импорт очищен до SQLite, старые внутренние выгрузки при обновлении не очищаются. T33.1."
+  },
+  {
+    "id": "N34.1",
+    "status": "Да для самоисправления",
+    "evidence": "DEC01 R34 self correction cannot pass a clean learning check — PASS. corrected не проходит clean/cleanWithoutHints. Отдельный недостаток режима Г — T48.2."
+  },
+  {
+    "id": "N34.2",
+    "status": "Да",
+    "evidence": "DEC01 R34 dispute rebuild respects unrated partial: true и false — PASS; originally familiar queue — PASS. Неоценённые попытки не воспроизводятся как штраф; хранимые ratings синхронизируются с пересчётом."
+  },
+  {
+    "id": "N34.3",
+    "status": "Да",
+    "evidence": "DEC01 R34 disputed mistake disappears from summary errors — PASS. Summary использует актуальный набор disputed/confirmed, включая случай другой оставшейся подтверждённой ошибки."
+  },
+  {
+    "id": "N34.4",
+    "status": "Да для Android",
+    "evidence": "device_service_test N34.4 release drops the player; stop only stops it — PASS. releasePlayback убирает ссылку и вызывает release/dispose. Нативный отказ/прерывание на устройстве отдельно; iOS относится к №51."
+  },
+  {
+    "id": "N36.1",
+    "status": "Да для снятия спорной ошибки",
+    "evidence": "DEC01 R36 disputed sole error leaves no active hard spot и N36.1 mistake coming again — PASS. Новый смежный дефект повторного открытия места после тренировки: T36.1, DEC02 R36 — FAIL."
+  },
+  {
+    "id": "N38.1",
+    "status": "Да",
+    "evidence": "DEC01 R38 demo lessons must not feed real skill planning — PASS. SkillsLearned из пакета с тестовой contentVersion не создаёт настоящих skill units."
+  },
+  {
+    "id": "N39.1",
+    "status": "Да, честное ограничение",
+    "evidence": "N39.1: reminders say how far ahead they are scheduled — PASS. ARB remindersValidFor показывает reminderDaysAhead; срок 14 дней остаётся ограничением, Q15 не выполнен этим PR."
+  },
+  {
+    "id": "N43.1",
+    "status": "Нет, частично",
+    "evidence": "DEC01 QA1 repeated word in a new acoustic window is new — PASS; DEC02 R43 late-recognized repetition in overlapping audio — FAIL. T43.1."
+  },
+  {
+    "id": "N43.2",
+    "status": "Нет, отложено в ADR0008",
+    "evidence": "Протокол отзыва не добавлен; _revise добавляет новые слова без отзыва прежних доказательств. Допустимость отсрочки только при честном режиме Г, после T48.2. Это не закрыто зелёным LCS-тестом."
+  },
+  {
+    "id": "N43.3",
+    "status": "Нет, отложено в ADR0008",
+    "evidence": "HeardWord.atMs по-прежнему обязательный, follower подставляет конец результата. Передача доступных CTC-времён проверена исходным AUD-04; неизвестность времени не исправлена."
+  },
+  {
+    "id": "N46.1",
+    "status": "Нет, частично",
+    "evidence": "Factory mapping tests PASS; реальный repository всё ещё использует default parameters. T46.1. Один снимок thresholds есть, подключение подписанного config отсутствует."
+  },
+  {
+    "id": "N46.2",
+    "status": "Да для передачи имеющихся версий",
+    "evidence": "DEC01 QA5 clean reading retains the actual rules version — PASS; SessionStarted → VM → ReadingResult/checkpoint → attempt прослежен. Полнота самого идентификатора не обеспечена: T46.2, DEC02 R46 — FAIL."
+  },
+  {
+    "id": "N47.1",
+    "status": "Да в границах v1",
+    "evidence": "DEC01 QA6 partial coverage is not zero refusals — PASS; Counts добавляет ненаблюдённые произнесённые слова отдельно по записи. Полноценные отказы настоящей сессии/вхождения — всё ещё N47.3."
+  },
+  {
+    "id": "N47.2",
+    "status": "Да в границах v1",
+    "evidence": "DEC01 QA6 one detection must not consume two gold errors — PASS; максимальное двудольное сопоставление заменяет жадное поглощение нескольких gold за один TP. Корпус v1 остаётся по ключам, не по вхождениям."
+  },
+  {
+    "id": "N47.3",
+    "status": "Нет; машинный запрет подтверждён, человеческая маркировка неполна",
+    "evidence": "JSON notReleaseEvidence=true; реальный сгенерированный JSON → releaseModeOf даёт Г (producer-consumer.log). Штатный тест помеченного отчёта PASS. Markdown/CLI без предупреждения: T47.1, DEC02 R47 — FAIL. Replay через ReadingSession и корпус v2 отсутствуют, как и заявлено."
+  },
+  {
+    "id": "N48.1",
+    "status": "Да для маршрутов; осторожный результат частичен",
+    "evidence": "Router/release_gate tests PASS: Today и прямой /read без mode=supported отправляются в /self до показа текста. Чтение по видимому тексту rated=false. Автоматическое clean/checkpoint расходятся с этим: T48.2."
+  },
+  {
+    "id": "N48.2",
+    "status": "Нет, частично",
+    "evidence": "Исходная DEC01 QA7 empty groups PASS (перенесена без ослабления); missing eval закрывает gate; точный thresholds hash проверяется. Подмножество групп даёт А, полный runtime config не привязан: T48.1, T46.2."
+  },
+  {
+    "id": "N49.1",
+    "status": "Нет, частично",
+    "evidence": "Реальная очередь ограничена до SendPort, N49.1 tests PASS. DEC02 R49 real factory stops capture and exposes queue overload — FAIL. ADR0006 ещё не реализован; T49.1."
+  },
+  {
+    "id": "N49.2",
+    "status": "Да",
+    "evidence": "recognition_load использует meta; новый хостовый стенд запускается обычным dart run без foundation→meta shim. Native ASR test PASS, все полные pipeline-серии компилируются."
+  }
+]
