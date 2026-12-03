@@ -1,4 +1,5 @@
 import 'package:contracts/contracts.dart';
+import 'package:sudur/data/models/reading_models.dart';
 import 'package:sudur/data/models/user_models.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
@@ -22,7 +23,8 @@ final class FakeAppUserRepository implements AppUserRepository {
   );
   MoreSettingsData more = MoreSettingsData(
     profile: _profile,
-    memorizationRepeats: 3,
+    listenRepeats: 3,
+    supportedRepeats: 2,
   );
   List<AppDownloadData> downloads = const [];
   int draftSaves = 0;
@@ -99,6 +101,163 @@ final class FakeAppUserRepository implements AppUserRepository {
     return Result.ok(today);
   }
 
+  /// Readings written through [recordReading], in order.
+  final List<ReadingResult> readings = <ReadingResult>[];
+
+  /// The last checkpoint saved, `null` after clearing.
+  ReadingResult? checkpoint;
+
+  @override
+  Future<Result<void>> saveReadingCheckpoint(ReadingResult partial) async {
+    checkpoint = partial;
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> clearReadingCheckpoint() async {
+    checkpoint = null;
+    return const Result.ok(null);
+  }
+
+  /// Times the interrupted reading was asked to be recovered.
+  int recoveries = 0;
+
+  /// Where a reading stopped midway, as `resumePoint` returns it.
+  WordKey? resumeAt;
+
+  @override
+  Future<Result<WordKey?>> resumePoint({
+    required WordKey from,
+    required WordKey to,
+  }) async => Result.ok(resumeAt);
+
+  @override
+  Future<Result<bool>> recoverInterruptedReading() async {
+    recoveries++;
+    return const Result.ok(false);
+  }
+
+  @override
+  Future<Result<RecordedReading>> recordReading(ReadingResult result) async {
+    readings.add(result);
+    return Result.ok(
+      RecordedReading(
+        sessionId: 'stored-session',
+        eventIds: {
+          for (final check in result.checks)
+            check.eventId: 'stored-${check.eventId}',
+        },
+        unitId: 'unit-1',
+      ),
+    );
+  }
+
+  /// Reports sent through [reportProblem], with or without diagnostics.
+  final List<bool> reports = [];
+
+  @override
+  Future<Result<void>> reportProblem({
+    required bool withDiagnostics,
+    String? failure,
+  }) async {
+    reports.add(withDiagnostics);
+    reportedFailures.add(failure);
+    return const Result.ok(null);
+  }
+
+  /// Technical reasons sent with the reports, in order.
+  final List<String?> reportedFailures = [];
+
+  /// Reminder times.
+  List<int> reminders = const [];
+
+  /// What [remindersFailing] answers.
+  bool failing = false;
+
+  @override
+  Future<Result<bool>> remindersFailing() async => Result.ok(failing);
+
+  @override
+  Future<Result<List<int>>> loadReminders() async => Result.ok(reminders);
+
+  @override
+  Future<Result<List<int>>> saveReminders(List<int> minutesOfDay) async {
+    reminders = (minutesOfDay.toSet().toList()..sort()).take(2).toList();
+    return Result.ok(reminders);
+  }
+
+  /// Progress returned by [loadProgress].
+  List<SurahProgress> progress = const [];
+
+  @override
+  Future<Result<List<SurahProgress>>> loadProgress() async =>
+      Result.ok(progress);
+
+  /// Plan returned by [learnPlan].
+  LearnPlan? learn;
+
+  /// Progress saved through [saveLearnProgress].
+  final Map<String, int> learnProgress = {};
+
+  @override
+  Future<Result<LearnPlan>> learnPlan(String stepId) async => switch (learn) {
+    final LearnPlan plan => Result.ok(plan),
+    null => Result.error(Exception('no plan')),
+  };
+
+  @override
+  Future<Result<void>> saveLearnProgress(
+    String unitId,
+    int stepIndex, {
+    LearnStepKind? kind,
+  }) async {
+    if (learnSaveFails) {
+      return const Result.error(FormatException('storage failed'));
+    }
+    learnProgress[unitId] = stepIndex;
+    return const Result.ok(null);
+  }
+
+  /// Makes [saveLearnProgress] fail, like a storage error.
+  bool learnSaveFails = false;
+
+  /// Skill reviews written, as (unit, answer).
+  final List<(String, SelfCheckAnswer)> skillReviews = [];
+
+  @override
+  Future<Result<void>> recordSkillReview(
+    String unitId,
+    SelfCheckAnswer answer, {
+    required DateTime startedAt,
+  }) async {
+    skillReviews.add((unitId, answer));
+    return const Result.ok(null);
+  }
+
+  /// Self-checks written through [recordSelfCheck], in order.
+  final List<SelfCheckResult> selfChecks = <SelfCheckResult>[];
+
+  @override
+  Future<Result<void>> recordSelfCheck(SelfCheckResult result) async {
+    if (selfCheckFails) {
+      return const Result.error(FormatException('storage failed'));
+    }
+    selfChecks.add(result);
+    return const Result.ok(null);
+  }
+
+  /// Makes [recordSelfCheck] fail, like a storage error.
+  bool selfCheckFails = false;
+
+  /// Events disputed through [disputeCheck], with their unit.
+  final List<(String, String?)> disputed = [];
+
+  @override
+  Future<Result<void>> disputeCheck(String eventId, {String? unitId}) async {
+    disputed.add((eventId, unitId));
+    return const Result.ok(null);
+  }
+
   /// Steps finished through [finishTodayStep], in order.
   final List<String> finished = <String>[];
 
@@ -141,7 +300,8 @@ final class FakeAppUserRepository implements AppUserRepository {
     required int dailyMinutes,
     required bool strictBehavior,
     required bool showFirstWord,
-    required int memorizationRepeats,
+    required int listenRepeats,
+    required int supportedRepeats,
   }) async {
     more = MoreSettingsData(
       profile: AppUserProfile(
@@ -153,7 +313,8 @@ final class FakeAppUserRepository implements AppUserRepository {
         strictBehavior: strictBehavior,
         showFirstWord: showFirstWord,
       ),
-      memorizationRepeats: memorizationRepeats,
+      listenRepeats: listenRepeats,
+      supportedRepeats: supportedRepeats,
     );
     return Result.ok(more);
   }
@@ -171,7 +332,8 @@ final class FakeAppUserRepository implements AppUserRepository {
     );
     more = MoreSettingsData(
       profile: changed,
-      memorizationRepeats: more.memorizationRepeats,
+      listenRepeats: more.listenRepeats,
+      supportedRepeats: more.supportedRepeats,
     );
     return Result.ok(changed);
   }
