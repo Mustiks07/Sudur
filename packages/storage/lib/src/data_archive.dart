@@ -121,6 +121,16 @@ final class UserDataArchiveService {
             upgrade: (row) => _upgradeRow(table, row, from: version),
           );
         }
+        // What an older version heard is dropped in memory, before anything
+        // is written: it never reaches the database or its journal (review
+        // N33.5, AGENTS rule 3).
+        for (final table in _tables) {
+          if (table.name != 'check_event') continue;
+          decoded[table] = [
+            for (final row in decoded[table] ?? const <Map<String, Object?>>[])
+              {...row, 'heard_text': ''},
+          ];
+        }
 
         // Links between rows are checked before anything is replaced: a
         // row that points at nothing would vanish from its owner.

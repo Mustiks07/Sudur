@@ -73,6 +73,10 @@ final class StartViewModel extends ChangeNotifier {
     final profile = await _repository.loadProfile();
     if (profile case Ok(value: final value) when value != null) {
       completed = true;
+      // A reading the app was closed in the middle of is kept as the
+      // partial reading it was (ЭЧ-07); a failure here does not stop the
+      // app from opening.
+      await _repository.recoverInterruptedReading();
     } else if (profile case Error(:final error)) {
       this.error = (failure = error).toString();
     } else {
