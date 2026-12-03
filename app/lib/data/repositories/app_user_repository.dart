@@ -136,6 +136,11 @@ final class StorageAppUserRepository implements AppUserRepository {
 
   static const _draftKey = 'onboardingDraft';
   static const _heardTextClearedKey = 'heardTextCleared';
+  static const _privacyMigrationKey = 'privacyMigrationVersion';
+
+  /// Version of the privacy migration (review T33.1): 2 also removes the
+  /// app's own old exports and import copies.
+  static const _privacyMigrationVersion = 2;
   static const _readingCheckpointKey = 'readingCheckpoint';
   static const _readingResumeKey = 'readingResume';
   static const _languageKey = 'appLanguage';
@@ -459,7 +464,7 @@ final class StorageAppUserRepository implements AppUserRepository {
   Future<Result<TodayDashboardData>> loadToday() => _guard(() async {
     final storage = await _storageService.storage;
     final profile = await _requiredProfile(storage);
-    await _clearHeardTextOnce(storage);
+    await _migratePrivacy(storage);
     final date = _localDate(_clock.now());
     final saved = _unwrap(await storage.dailyPlans.get(date));
     final plan = saved == null
@@ -721,6 +726,22 @@ final class StorageAppUserRepository implements AppUserRepository {
     await _putSetting(storage, _readingCheckpointKey, null);
     return true;
   });
+
+  /// The privacy migration (review T33.1), versioned and repeatable: what
+  /// older versions heard is cleared from the rows, and the app's own copies
+  /// of user data (an old private export, an import copy, diagnostics) are
+  /// deleted. The version is stored only after every step succeeded, so a
+  /// crash in between repeats it at the next start; an older «cleared» flag
+  /// does not skip it. Exports the person saved outside the app stay.
+  Future<void> _migratePrivacy(StorageService storage) async {
+    final done = _unwrap(await storage.settings.get(_privacyMigrationKey))
+        ?.value
+        .value;
+    if (done is int && done >= _privacyMigrationVersion) return;
+    await _clearHeardTextOnce(storage, force: true);
+    await _files.deleteInternalCopies();
+    await _putSetting(storage, _privacyMigrationKey, _privacyMigrationVersion);
+  }
 
   /// Older versions stored what was heard: it is removed once, and after
   /// every import (review F33.4). The canonical expected text stays.
