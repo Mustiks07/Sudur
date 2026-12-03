@@ -10,11 +10,13 @@ import 'package:sudur/config/e01_config.dart';
 import 'package:sudur/config/prototype_real_session.dart';
 import 'package:sudur/data/repositories/app_user_repository.dart';
 import 'package:sudur/data/repositories/prototype_repository.dart';
+import 'package:sudur/data/repositories/reading_repository.dart';
 import 'package:sudur/data/repositories/user_data_changes.dart';
 import 'package:sudur/data/services/app_canon_service.dart';
 import 'package:sudur/data/services/app_file_service.dart';
 import 'package:sudur/data/services/app_planner_service.dart';
 import 'package:sudur/data/services/app_storage_service.dart';
+import 'package:sudur/data/services/device_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_platform_service.dart';
 import 'package:sudur/data/services/prototype_session.dart';
@@ -67,6 +69,10 @@ class AppDependencies extends StatelessWidget {
           dispose: (_, router) => router.dispose(),
         ),
         Provider<PrototypeRepository>.value(value: repository),
+        Provider<DeviceService>.value(value: const PluginDeviceService()),
+        Provider<ReadingRepository>.value(
+          value: LocalReadingRepository(installer),
+        ),
         Provider<AppStorageService>(
           create: (_) => storage,
           dispose: (_, value) => unawaited(value.dispose()),

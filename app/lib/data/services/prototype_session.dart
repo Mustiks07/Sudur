@@ -20,18 +20,26 @@ enum PrototypeDiagnosticKind {
 
   /// ASR emitted a final hypothesis for one segment.
   recognitionFinal,
+
+  /// The session kept its state; [PrototypeSessionDiagnostic.heardWords]
+  /// are the words heard so far (review N33.1).
+  checkpoint,
 }
 
 /// Safe diagnostic metadata; recognized text and audio are never included.
 final class PrototypeSessionDiagnostic {
   /// Creates one diagnostic counter input.
-  const new(this.kind, {this.decodeMs});
+  const new(this.kind, {this.decodeMs, this.heardWords = const []});
 
   /// Pipeline stage that advanced.
   final PrototypeDiagnosticKind kind;
 
   /// ASR decode duration, only for recognition results.
   final int? decodeMs;
+
+  /// Words heard so far, only for [PrototypeDiagnosticKind.checkpoint]:
+  /// keys only, never text or audio.
+  final List<WordKey> heardWords;
 }
 
 /// Uses the microphone once the real S05 session is connected.
@@ -90,6 +98,7 @@ final class PrototypeSessionConfiguration {
     required this.vadModelPath,
     required this.textVersion,
     required this.rulesVersion,
+    this.wholeQuranText = false,
   });
 
   /// Canonical reading range shown by the prototype.
@@ -97,6 +106,10 @@ final class PrototypeSessionConfiguration {
 
   /// Canonical content JSON; parsed inside the session worker.
   final String contentJson;
+
+  /// Whether [contentJson] is the whole-Quran text (format 2, ADR 0004)
+  /// rather than the prototype pages.
+  final bool wholeQuranText;
 
   /// Normalizer supplied with the selected ASR package.
   final String normalizerJson;

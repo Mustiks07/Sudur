@@ -1,0 +1,271 @@
+import 'package:contracts/contracts.dart';
+import 'package:mushaf_view/mushaf_view.dart';
+import 'package:sudur/data/services/prototype_session.dart';
+
+// The class names keep the immutable models easy to scan.
+// ignore_for_file: unnecessary_type_name_in_constructor
+
+/// One word of the canonical text, as the content has it.
+final class ReadingWord {
+  /// Creates the word.
+  const ReadingWord({required this.key, required this.text});
+
+  /// Place in the Quran.
+  final WordKey key;
+
+  /// Canonical text, unchanged (never written in code).
+  final String text;
+}
+
+/// One ayah of a passage for the plain text view.
+final class ReadingAyah {
+  /// Creates the ayah.
+  ReadingAyah({
+    required this.surah,
+    required this.ayah,
+    required List<ReadingWord> words,
+  }) : words = List.unmodifiable(words);
+
+  /// Surah number.
+  final int surah;
+
+  /// Ayah number.
+  final int ayah;
+
+  /// Words in reading order.
+  final List<ReadingWord> words;
+}
+
+/// Limits of the reading screen that come with the model package
+/// (docs/tz 12.4, «Проверка»).
+final class ReadingLimits {
+  /// Creates the limits.
+  const ReadingLimits({
+    required this.stuckWordTries,
+    required this.strictMaxFails,
+    required this.strictMaxWaitMs,
+  });
+
+  /// Tries over a hidden word before «Открыть без штрафа» (ЭЧ-12).
+  final int stuckWordTries;
+
+  /// Failed tries in strict mode before «Подсказать?» (ЭЧ-05).
+  final int strictMaxFails;
+
+  /// Wait in strict mode before «Подсказать?» (ЭЧ-05).
+  final int strictMaxWaitMs;
+}
+
+/// Everything the reading screen needs for one passage.
+final class ReadingPassage {
+  /// Creates the passage.
+  ReadingPassage({
+    required this.from,
+    required this.to,
+    required List<ReadingAyah> ayahs,
+    required this.session,
+    required this.limits,
+    this.pages,
+    this.fontFamilies = const {},
+  }) : ayahs = List.unmodifiable(ayahs);
+
+  /// First word.
+  final WordKey from;
+
+  /// Last word, inclusive.
+  final WordKey to;
+
+  /// The passage as text, always available (temporary text view for pages
+  /// without layout).
+  final List<ReadingAyah> ayahs;
+
+  /// Mushaf pages when the passage is on pages with layout (582–583 in the
+  /// prototype, ADR 0002); `null` otherwise.
+  final List<MushafPageData>? pages;
+
+  /// Runtime font family per page of [pages].
+  final Map<int, String> fontFamilies;
+
+  /// Inputs of a voice session; `null` when the model is not downloaded.
+  final PrototypeSessionConfiguration? session;
+
+  /// Limits from the model package; `null` without a model.
+  final ReadingLimits? limits;
+
+  /// Words of the passage in reading order.
+  List<WordKey> get words => [
+    for (final ayah in ayahs)
+      for (final word in ayah.words) word.key,
+  ];
+}
+
+/// How a passage was read, as the screen saw it; written by
+/// `AppUserRepository.recordReading` (docs/tz НФ-21, ПЛ-12).
+final class ReadingResult {
+  /// Creates the result.
+  ReadingResult({
+    required this.from,
+    required this.to,
+    required this.mode,
+    required this.behavior,
+    required this.startedAt,
+    required this.duration,
+    required List<SessionWordResult> words,
+    required Map<HintKind, int> hints,
+    required List<CheckEvent> checks,
+    required Set<WordKey> unlocked,
+    this.stepId,
+    this.completesStep = false,
+  }) : words = List.unmodifiable(words),
+       hints = Map.unmodifiable(hints),
+       checks = List.unmodifiable(checks),
+       unlocked = Set.unmodifiable(unlocked);
+
+  /// Step of “Today” that was read, if any.
+  final String? stepId;
+
+  /// Whether this reading finishes its «Сегодня» step: written together
+  /// with the reading, so a crash before «Дальше» does not reopen the step
+  /// (review N33.4, Q20). A partial reading («Назад», a checkpoint) does
+  /// not.
+  final bool completesStep;
+
+  /// First word of the passage.
+  final WordKey from;
+
+  /// Last word of the passage.
+  final WordKey to;
+
+  /// Reading mode.
+  final SessionMode mode;
+
+  /// Mistake handling.
+  final SessionBehavior behavior;
+
+  /// When reading started.
+  final DateTime startedAt;
+
+  /// How long it took.
+  final Duration duration;
+
+  /// Outcome of every word (from `SessionFinished`).
+  final List<SessionWordResult> words;
+
+  /// Hints taken, by kind.
+  final Map<HintKind, int> hints;
+
+  /// Check events in their final state, with text as recognized (ПО-13).
+  final List<CheckEvent> checks;
+
+  /// Words opened with «Открыть без штрафа» (ЭЧ-12): not a hint, not an
+  /// error; they count as “could not check”.
+  final Set<WordKey> unlocked;
+
+  /// A checkpoint of an unfinished reading (docs/tz 10.6, НФ-21): only
+  /// structure, never what was heard and never audio.
+  Map<String, Object?> toCheckpointJson() => {
+    'stepId': stepId,
+    'from': _key(from),
+    'to': _key(to),
+    'mode': mode.name,
+    'behavior': behavior.name,
+    'startedAt': startedAt.toUtc().millisecondsSinceEpoch,
+    'durationMs': duration.inMilliseconds,
+    'words': [
+      for (final w in words) [_key(w.wordKey), w.outcome.name],
+    ],
+    'hints': {for (final e in hints.entries) e.key.name: e.value},
+    'checks': [
+      for (final c in checks)
+        {
+          'eventId': c.eventId,
+          'atMs': c.atMs,
+          'kind': c.kind.name,
+          'state': c.state.name,
+          'words': [for (final w in c.words) _key(w)],
+          'jumpTo': c.jumpTo == null ? null : _key(c.jumpTo!),
+          'audioStartMs': c.audioStartMs,
+          'audioEndMs': c.audioEndMs,
+          'versions': [
+            c.versions.modelId,
+            c.versions.modelVersion,
+            c.versions.rulesVersion,
+            c.versions.textVersion,
+          ],
+        },
+    ],
+    'unlocked': [for (final w in unlocked) _key(w)],
+  };
+
+  /// Reads [toCheckpointJson]; throws [FormatException] on anything else.
+  /// The `!` and casts below may fail on a damaged checkpoint: every such
+  /// failure becomes that [FormatException].
+  static ReadingResult fromCheckpointJson(Map<String, Object?> json) {
+    try {
+      final checks = json['checks']! as List<Object?>;
+      return ReadingResult(
+        stepId: json['stepId'] as String?,
+        from: _parseKey(json['from']),
+        to: _parseKey(json['to']),
+        mode: SessionMode.values.byName(json['mode']! as String),
+        behavior: SessionBehavior.values.byName(json['behavior']! as String),
+        startedAt: DateTime.fromMillisecondsSinceEpoch(
+          json['startedAt']! as int,
+          isUtc: true,
+        ),
+        duration: Duration(milliseconds: json['durationMs']! as int),
+        words: [
+          for (final pair
+              in (json['words']! as List<Object?>).cast<List<Object?>>())
+            SessionWordResult(
+              wordKey: _parseKey(pair[0]),
+              outcome: SessionWordOutcome.values.byName(pair[1]! as String),
+            ),
+        ],
+        hints: {
+          for (final e in (json['hints']! as Map<String, Object?>).entries)
+            HintKind.values.byName(e.key): e.value! as int,
+        },
+        checks: [
+          for (final raw in checks) _check(raw! as Map<String, Object?>),
+        ],
+        unlocked: {
+          for (final w in json['unlocked']! as List<Object?>) _parseKey(w),
+        },
+      );
+    } on Object catch (e) {
+      throw FormatException('Reading checkpoint: $e');
+    }
+  }
+
+  static CheckEvent _check(Map<String, Object?> c) {
+    final versions = c['versions']! as List<Object?>;
+    return CheckEvent(
+      sessionId: 'checkpoint',
+      atMs: c['atMs']! as int,
+      eventId: c['eventId']! as String,
+      kind: CheckKind.values.byName(c['kind']! as String),
+      state: CheckState.values.byName(c['state']! as String),
+      words: [for (final w in c['words']! as List<Object?>) _parseKey(w)],
+      expectedText: '',
+      // Never kept on disk (review F33.4).
+      heardText: '',
+      jumpTo: c['jumpTo'] == null ? null : _parseKey(c['jumpTo']),
+      audioStartMs: c['audioStartMs']! as int,
+      audioEndMs: c['audioEndMs']! as int,
+      versions: ReadingVersions(
+        modelId: versions[0]! as String,
+        modelVersion: versions[1]! as String,
+        rulesVersion: versions[2]! as String,
+        textVersion: versions[3]! as String,
+      ),
+    );
+  }
+
+  static String _key(WordKey key) => '${key.surah}:${key.ayah}:${key.word}';
+
+  static WordKey _parseKey(Object? raw) {
+    final parts = (raw! as String).split(':').map(int.parse).toList();
+    return WordKey(parts[0], parts[1], parts[2]);
+  }
+}

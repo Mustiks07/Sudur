@@ -168,8 +168,62 @@
       }
     }
   },
+  "readPreparing": "[Нужен перевод]",
+  "readReady": "[Нужен перевод]",
+  "readModeSupported": "[Нужен перевод]",
+  "readModeRecall": "[Нужен перевод]",
+  "readModeTest": "[Нужен перевод]",
+  "readStart": "[Нужен перевод]",
+  "readHint": "[Нужен перевод]",
+  "readPause": "[Нужен перевод]",
+  "readResume": "[Нужен перевод]",
+  "readFinish": "[Нужен перевод]",
+  "readPaused": "[Нужен перевод]",
+  "readMicDenied": "[Нужен перевод]",
+  "readWithoutMic": "[Нужен перевод]",
+  "readModelMissing": "[Нужен перевод]",
+  "readDownload": "[Нужен перевод]",
+  "readWithoutVoice": "[Нужен перевод]",
+  "readDeviceTooSlow": "[Нужен перевод]",
+  "readFailed": "[Нужен перевод]",
+  "readUnlock": "[Нужен перевод]",
+  "readStrictAgain": "[Нужен перевод]",
+  "readOfferHint": "[Нужен перевод]",
+  "readChecksNotice": "[Нужен перевод]",
+  "readTitle": "[Нужен перевод] {surah} {from} {to}",
+  "readShowFirstWord": "[Нужен перевод]",
+  "readStrict": "[Нужен перевод]",
+  "readTextView": "[Нужен перевод]",
+  "readSaving": "[Нужен перевод]",
+  "@readTitle": {
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "readOpenSettings": "[Нужен перевод]",
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
+  "readPausedBackground": "[Нужен перевод]",
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
   "prototypeStrict": "[Нужен перевод]",
   "checkOmission": "[Нужен перевод]",
   "checkSubstitution": "[Нужен перевод]",
@@ -192,5 +246,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "readContinueFromStop": "[Нужен перевод]"
 }

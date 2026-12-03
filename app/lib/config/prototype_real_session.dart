@@ -167,6 +167,18 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   }
 
   void _onDiagnosticMessage(Object? message) {
+    if (message case ['checkpoint', final List<Object?> heard]) {
+      _diagnostics.add(
+        PrototypeSessionDiagnostic(
+          PrototypeDiagnosticKind.checkpoint,
+          heardWords: [
+            for (final key in heard)
+              if (key is String) WordKey.parse(key),
+          ],
+        ),
+      );
+      return;
+    }
     if (message case ['recognition', final bool isFinal, final int decodeMs]) {
       _diagnostics.add(
         PrototypeSessionDiagnostic(
@@ -338,7 +350,12 @@ SessionIsolateWorker createPrototypeSessionWorker(
       'The diagnostic port is invalid.',
     );
   }
-  final words = switch (ContentJsonSource(contentJson).loadWords()) {
+  // Either the prototype content (pages 582–583) or the whole-Quran text
+  // (format 2, ADR 0004) for any passage.
+  final loaded = rawConfiguration['wholeQuranText'] == true
+      ? QuranTextJsonSource(contentJson).loadWords()
+      : ContentJsonSource(contentJson).loadWords();
+  final words = switch (loaded) {
     Ok(:final value) => value,
     Error(:final error) => throw error,
   };
@@ -367,7 +384,25 @@ SessionIsolateWorker createPrototypeSessionWorker(
     ),
     modelDirectory: _requiredString(rawConfiguration, 'modelDirectory'),
     createSessionId: () => sessionId,
+    checkpointStore: _PortCheckpointStore(diagnosticPort),
   );
+}
+
+/// Sends the session's checkpoints to the screen, which keeps them durably
+/// with the reading (review N33.1): the word keys heard so far only.
+final class _PortCheckpointStore implements SessionCheckpointStore {
+  new(this._port);
+
+  final SendPort _port;
+
+  @override
+  Future<Result<void>> save(SessionCheckpoint checkpoint) async {
+    _port.send(<Object?>[
+      'checkpoint',
+      [for (final word in checkpoint.heardWords) '$word'],
+    ]);
+    return const Result.ok(null);
+  }
 }
 
 Map<String, Object?> _workerConfiguration(
@@ -376,6 +411,7 @@ Map<String, Object?> _workerConfiguration(
   SendPort diagnosticPort,
 ) => <String, Object?>{
   'contentJson': configuration.contentJson,
+  'wholeQuranText': configuration.wholeQuranText,
   'normalizerJson': configuration.normalizerJson,
   'modelDirectory': configuration.modelDirectory,
   'textVersion': configuration.textVersion,

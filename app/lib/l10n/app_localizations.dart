@@ -828,6 +828,174 @@ abstract class AppLocalizations {
   /// **'[Нужен перевод] {count}'**
   String todaySummary(int count);
 
+  /// No description provided for @readPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readPreparing;
+
+  /// No description provided for @readReady.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readReady;
+
+  /// No description provided for @readModeSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readModeSupported;
+
+  /// No description provided for @readModeRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readModeRecall;
+
+  /// No description provided for @readModeTest.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readModeTest;
+
+  /// No description provided for @readStart.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readStart;
+
+  /// No description provided for @readHint.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readHint;
+
+  /// No description provided for @readPause.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readPause;
+
+  /// No description provided for @readResume.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readResume;
+
+  /// No description provided for @readFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readFinish;
+
+  /// No description provided for @readPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readPaused;
+
+  /// No description provided for @readMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readMicDenied;
+
+  /// No description provided for @readWithoutMic.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readWithoutMic;
+
+  /// No description provided for @readModelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readModelMissing;
+
+  /// No description provided for @readDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readDownload;
+
+  /// No description provided for @readWithoutVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readWithoutVoice;
+
+  /// No description provided for @readDeviceTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readDeviceTooSlow;
+
+  /// No description provided for @readFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readFailed;
+
+  /// No description provided for @readUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readUnlock;
+
+  /// No description provided for @readStrictAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readStrictAgain;
+
+  /// No description provided for @readOfferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readOfferHint;
+
+  /// No description provided for @readChecksNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readChecksNotice;
+
+  /// No description provided for @readTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод] {surah} {from} {to}'**
+  String readTitle(int surah, int from, int to);
+
+  /// No description provided for @readShowFirstWord.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readShowFirstWord;
+
+  /// No description provided for @readStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readStrict;
+
+  /// No description provided for @readTextView.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readTextView;
+
+  /// No description provided for @readSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readSaving;
+
+  /// No description provided for @readOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readOpenSettings;
+
   /// No description provided for @todayNothingDue.
   ///
   /// In en, this message translates to:
@@ -839,6 +1007,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод]'**
   String get restoreData;
+
+  /// No description provided for @readPausedBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readPausedBackground;
+
+  /// Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод] {surah} {ayah}'**
+  String mushafAyahHiddenSemantics(int surah, int ayah);
 
   /// No description provided for @prototypeStrict.
   ///
@@ -917,6 +1097,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Нужен перевод] {expected} {heard}'**
   String prototypeCheckTexts(String expected, String heard);
+
+  /// No description provided for @readContinueFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'[Нужен перевод]'**
+  String get readContinueFromStop;
 }
 
 class _AppLocalizationsDelegate

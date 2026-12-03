@@ -396,10 +396,104 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get readPreparing => '[Нужен перевод]';
+
+  @override
+  String get readReady => '[Нужен перевод]';
+
+  @override
+  String get readModeSupported => '[Нужен перевод]';
+
+  @override
+  String get readModeRecall => '[Нужен перевод]';
+
+  @override
+  String get readModeTest => '[Нужен перевод]';
+
+  @override
+  String get readStart => '[Нужен перевод]';
+
+  @override
+  String get readHint => '[Нужен перевод]';
+
+  @override
+  String get readPause => '[Нужен перевод]';
+
+  @override
+  String get readResume => '[Нужен перевод]';
+
+  @override
+  String get readFinish => '[Нужен перевод]';
+
+  @override
+  String get readPaused => '[Нужен перевод]';
+
+  @override
+  String get readMicDenied => '[Нужен перевод]';
+
+  @override
+  String get readWithoutMic => '[Нужен перевод]';
+
+  @override
+  String get readModelMissing => '[Нужен перевод]';
+
+  @override
+  String get readDownload => '[Нужен перевод]';
+
+  @override
+  String get readWithoutVoice => '[Нужен перевод]';
+
+  @override
+  String get readDeviceTooSlow => '[Нужен перевод]';
+
+  @override
+  String get readFailed => '[Нужен перевод]';
+
+  @override
+  String get readUnlock => '[Нужен перевод]';
+
+  @override
+  String get readStrictAgain => '[Нужен перевод]';
+
+  @override
+  String get readOfferHint => '[Нужен перевод]';
+
+  @override
+  String get readChecksNotice => '[Нужен перевод]';
+
+  @override
+  String readTitle(int surah, int from, int to) {
+    return '[Нужен перевод] $surah $from $to';
+  }
+
+  @override
+  String get readShowFirstWord => '[Нужен перевод]';
+
+  @override
+  String get readStrict => '[Нужен перевод]';
+
+  @override
+  String get readTextView => '[Нужен перевод]';
+
+  @override
+  String get readSaving => '[Нужен перевод]';
+
+  @override
+  String get readOpenSettings => '[Нужен перевод]';
+
+  @override
   String get todayNothingDue => '[Нужен перевод]';
 
   @override
   String get restoreData => '[Нужен перевод]';
+
+  @override
+  String get readPausedBackground => '[Нужен перевод]';
+
+  @override
+  String mushafAyahHiddenSemantics(int surah, int ayah) {
+    return '[Нужен перевод] $surah $ayah';
+  }
 
   @override
   String get prototypeStrict => '[Нужен перевод]';
@@ -441,4 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String prototypeCheckTexts(String expected, String heard) {
     return '[Нужен перевод] $expected $heard';
   }
+
+  @override
+  String get readContinueFromStop => '[Нужен перевод]';
 }
