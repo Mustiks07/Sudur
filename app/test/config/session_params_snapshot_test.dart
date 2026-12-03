@@ -133,7 +133,12 @@ void main() {
     final hash = crypto.sha256.convert(thresholds.codeUnits);
 
     final started = run.events.whereType<SessionStarted>().single;
-    expect(started.versions.rulesVersion, 'test-rules+thresholds-sha256:$hash');
+    // The thresholds hash stays first; the normalizer, recognition and
+    // capture values that also ran are hashed after it (review T46.2).
+    expect(
+      started.versions.rulesVersion,
+      startsWith('test-rules+thresholds-sha256:$hash+runtime-sha256:'),
+    );
     for (final check in run.events.whereType<CheckEvent>()) {
       expect(check.versions.rulesVersion, started.versions.rulesVersion);
     }
@@ -198,6 +203,30 @@ void main() {
     final defaults = audioCaptureConfigOf(config_package.AudioConfig.defaults);
     expect(defaults.toMessage(), const AudioCaptureConfig().toMessage());
   });
+
+  test(
+    'DEC02 R46 runtime recognition changes invalidate rules identity',
+    () async {
+      final baseline = await read('{}');
+      const slowerPartials = config_package.RecognitionConfig(
+        asrThreads: 2,
+        partialIntervalMs: 1000,
+        maxPartialWindowMs: 8000,
+        deviceTestSmallMax: 0.3,
+        deviceTestTinyMax: 0.6,
+      );
+      final candidate = await read('{}', recognition: slowerPartials);
+      final before = baseline.events.whereType<SessionStarted>().single;
+      final after = candidate.events.whereType<SessionStarted>().single;
+      expect(
+        after.versions.rulesVersion,
+        isNot(before.versions.rulesVersion),
+        reason:
+            'An evaluation of 500 ms partials '
+            'does not evaluate 1000 ms partials.',
+      );
+    },
+  );
 
   test('N46.1: no recognition values stop the session', () {
     expect(

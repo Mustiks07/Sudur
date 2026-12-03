@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mushaf_view/mushaf_view.dart';
 import 'package:sudur/data/models/reading_models.dart';
+import 'package:sudur/data/services/app_parameters_service.dart';
 import 'package:sudur/data/services/prototype_asset_installer.dart';
 import 'package:sudur/data/services/prototype_content_parser.dart';
 import 'package:sudur/data/services/prototype_session.dart';
@@ -41,10 +42,14 @@ final class LocalReadingRepository implements ReadingRepository {
   const LocalReadingRepository(
     this._installer, [
     this._parser = const PrototypeContentParser(),
+    this._parameters = const BuiltInParametersService(),
   ]);
 
   final PrototypeAssetInstaller _installer;
   final PrototypeContentParser _parser;
+
+  /// The 12.4 parameters, read once per prepared passage (review T46.1).
+  final AppParametersService _parameters;
 
   @override
   Future<Result<ReadingPassage>> prepare({
@@ -73,6 +78,7 @@ final class LocalReadingRepository implements ReadingRepository {
           fontFamilies: pages?.fontFamilies ?? const {},
           session: voice && thresholds != null
               ? PrototypeSessionConfiguration(
+                  parameters: await _parameters.current(),
                   words: text.words,
                   contentJson: textJson,
                   wholeQuranText: true,

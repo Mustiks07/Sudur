@@ -395,6 +395,11 @@ SessionIsolateWorker buildPrototypeSessionWorker(
   final params = SessionParamsSnapshot.parse(
     _requiredString(rawConfiguration, 'thresholdsJson'),
     rulesVersion: _requiredString(rawConfiguration, 'rulesVersion'),
+    runtime: {
+      'normalizer': _requiredString(rawConfiguration, 'normalizerJson'),
+      'recognition': rawConfiguration['recognition'],
+      'audio': rawConfiguration['audio'],
+    },
   );
   // Either the prototype content (pages 582–583) or the whole-Quran text
   // (format 2, ADR 0004) for any passage.
@@ -437,6 +442,26 @@ SessionIsolateWorker buildPrototypeSessionWorker(
     checkParams: params.check,
     checkpointStore: _PortCheckpointStore(diagnosticPort),
   );
+}
+
+/// The identity of everything a session decides with (review T46.2): the
+/// rules version, the SHA-256 of the exact thresholds, and the SHA-256 of
+/// the runtime (normalizer, recognition schedule, sound parameters, as
+/// canonical JSON). The release gate and evaluation compare this string;
+/// any change of a parameter that changes results makes it different.
+String sessionRulesIdentity({
+  required String rulesVersion,
+  required String thresholdsJson,
+  Map<String, Object?> runtime = const {},
+}) {
+  final thresholds = crypto.sha256.convert(utf8.encode(thresholdsJson));
+  final identity = '$rulesVersion+thresholds-sha256:$thresholds';
+  if (runtime.values.every((v) => v == null)) return identity;
+  final sorted = {
+    for (final key in runtime.keys.toList()..sort()) key: runtime[key],
+  };
+  final runtimeHash = crypto.sha256.convert(utf8.encode(jsonEncode(sorted)));
+  return '$identity+runtime-sha256:$runtimeHash';
 }
 
 /// Sound capture with the parameters of the session's snapshot (review
@@ -500,7 +525,15 @@ final class SessionParamsSnapshot {
   /// Validates [thresholdsJson] and takes its parameters. Throws
   /// [PrototypeRealSessionException] for a broken file: a session never
   /// silently falls back to the built-in values.
-  factory parse(String thresholdsJson, {required String rulesVersion}) {
+  /// [runtime] is everything else that changes what the session decides —
+  /// the normalizer, the recognition schedule, the sound parameters: its
+  /// hash joins the rules identity, so an evaluation of one runtime never
+  /// passes for another (review T46.2).
+  factory parse(
+    String thresholdsJson, {
+    required String rulesVersion,
+    Map<String, Object?> runtime = const {},
+  }) {
     try {
       final json = jsonDecode(thresholdsJson);
       if (json is! Map<String, Object?>) {
@@ -515,7 +548,11 @@ final class SessionParamsSnapshot {
         search: SearchParams(ngramSize: follow.ngramSize),
         sha256: '$hash',
         // The parameters a session used are stored with every attempt.
-        rulesVersion: '$rulesVersion+thresholds-sha256:$hash',
+        rulesVersion: sessionRulesIdentity(
+          rulesVersion: rulesVersion,
+          thresholdsJson: thresholdsJson,
+          runtime: runtime,
+        ),
       );
     } on FormatException {
       throw const PrototypeRealSessionException(
@@ -568,6 +605,7 @@ Map<String, Object?> _workerConfiguration(
   'normalizerJson': configuration.normalizerJson,
   'thresholdsJson': configuration.thresholdsJson,
   'recognition': recognitionMessageOf(configuration.parameters.recognition),
+  'audio': audioCaptureConfigOf(configuration.parameters.audio).toMessage(),
   'modelDirectory': configuration.modelDirectory,
   'textVersion': configuration.textVersion,
   'rulesVersion': configuration.rulesVersion,

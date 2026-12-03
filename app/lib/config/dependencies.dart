@@ -47,6 +47,10 @@ class AppDependencies extends StatelessWidget {
     final storage = AppStorageService(platform);
     const files = AppFileService(platform);
     final installer = PrototypeAssetInstaller(platform);
+    // The 12.4 parameters of every new session (review T46.1): both
+    // repositories take them from an AppParametersService, by default the
+    // built-in values. A signed `config` needs the owner's public keys to
+    // check it; SignedParametersService is ready for them.
     final repository = LocalPrototypeRepository(installer, platform);
     final dataChanges = UserDataChanges();
     final userRepository = StorageAppUserRepository(
