@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import UniformTypeIdentifiers
 
 @main
@@ -10,6 +11,8 @@ import UniformTypeIdentifiers
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Reminders (docs/tz 11.8) are shown while the app is open too.
+    UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

@@ -108,6 +108,9 @@ final class ManualPrototypeSession implements PrototypeReadingSession {
   final List<SessionCommand> commands = <SessionCommand>[];
   Completer<Result<void>>? startResult;
 
+  /// What `Stop` answers; ok unless a test makes it fail.
+  Result<void> stopResult = const Result<void>.ok(null);
+
   @override
   Stream<SessionEvent> get events => _events.stream;
 
@@ -123,6 +126,21 @@ final class ManualPrototypeSession implements PrototypeReadingSession {
       _diagnostics.add(event);
 
   void emitFailure(Exception error) => _failures.add(error);
+
+  /// Snippets the session keeps, by event id.
+  final Map<String, ReviewAudio> snippets = {};
+
+  /// Times the review was closed.
+  int reviewsClosed = 0;
+
+  @override
+  ReviewAudio? reviewSnippet(String eventId) => snippets[eventId];
+
+  @override
+  void closeReview() {
+    snippets.clear();
+    reviewsClosed++;
+  }
 
   @override
   Future<void> configureInput(PrototypeSessionInput input) async {
@@ -142,6 +160,7 @@ final class ManualPrototypeSession implements PrototypeReadingSession {
         resumes += 1;
       case Stop():
         stops += 1;
+        return stopResult;
       case RequestHint():
         hints += 1;
       case DisputeEvent():

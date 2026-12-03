@@ -145,7 +145,6 @@
   "dailyTime": "[Нужен перевод]",
   "strictMode": "[Нужен перевод]",
   "showFirstWord": "[Нужен перевод]",
-  "memorizationRepeats": "[Нужен перевод]",
   "save": "[Нужен перевод]",
   "noModels": "[Нужен перевод]",
   "speechModel": "[Нужен перевод]",
@@ -168,8 +167,297 @@
       }
     }
   },
+  "readPreparing": "[Нужен перевод]",
+  "readReady": "[Нужен перевод]",
+  "readModeSupported": "[Нужен перевод]",
+  "readModeRecall": "[Нужен перевод]",
+  "readModeTest": "[Нужен перевод]",
+  "readStart": "[Нужен перевод]",
+  "readHint": "[Нужен перевод]",
+  "readPause": "[Нужен перевод]",
+  "readResume": "[Нужен перевод]",
+  "readFinish": "[Нужен перевод]",
+  "readPaused": "[Нужен перевод]",
+  "readMicDenied": "[Нужен перевод]",
+  "readWithoutMic": "[Нужен перевод]",
+  "readModelMissing": "[Нужен перевод]",
+  "readDownload": "[Нужен перевод]",
+  "readWithoutVoice": "[Нужен перевод]",
+  "readDeviceTooSlow": "[Нужен перевод]",
+  "readFailed": "[Нужен перевод]",
+  "readUnlock": "[Нужен перевод]",
+  "readStrictAgain": "[Нужен перевод]",
+  "readOfferHint": "[Нужен перевод]",
+  "readChecksNotice": "[Нужен перевод]",
+  "readTitle": "[Нужен перевод] {surah} {from} {to}",
+  "readShowFirstWord": "[Нужен перевод]",
+  "readStrict": "[Нужен перевод]",
+  "readTextView": "[Нужен перевод]",
+  "readSaving": "[Нужен перевод]",
+  "@readTitle": {
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTitle": "[Нужен перевод]",
+  "reviewClean": "[Нужен перевод]",
+  "reviewIndependent": "[Нужен перевод] {count}",
+  "reviewWithHints": "[Нужен перевод] {count}",
+  "reviewErrors": "[Нужен перевод] {count}",
+  "reviewUnverified": "[Нужен перевод] {count}",
+  "reviewFilterAll": "[Нужен перевод]",
+  "reviewFilterErrors": "[Нужен перевод]",
+  "reviewFilterCorrections": "[Нужен перевод]",
+  "reviewFilterUnverified": "[Нужен перевод]",
+  "reviewKindOmission": "[Нужен перевод]",
+  "reviewKindSubstitution": "[Нужен перевод]",
+  "reviewKindInsertion": "[Нужен перевод]",
+  "reviewKindJump": "[Нужен перевод]",
+  "reviewKindRepetition": "[Нужен перевод]",
+  "reviewKindHesitation": "[Нужен перевод]",
+  "reviewStatePreliminary": "[Нужен перевод]",
+  "reviewStateConfirmed": "[Нужен перевод]",
+  "reviewStateCorrected": "[Нужен перевод]",
+  "reviewStateUnverified": "[Нужен перевод]",
+  "reviewStateDisputed": "[Нужен перевод]",
+  "reviewListenSelf": "[Нужен перевод]",
+  "reviewListenReciter": "[Нужен перевод]",
+  "reviewDispute": "[Нужен перевод]",
+  "reviewPractice": "[Нужен перевод]",
+  "reviewNext": "[Нужен перевод]",
+  "reviewAudioSoon": "[Нужен перевод]",
+  "reviewNoEvents": "[Нужен перевод]",
+  "@reviewIndependent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewWithHints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewUnverified": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selfTitle": "[Нужен перевод]",
+  "selfPrompt": "[Нужен перевод] {surah} {from} {to}",
+  "selfDone": "[Нужен перевод]",
+  "selfHowWasIt": "[Нужен перевод]",
+  "selfRemembered": "[Нужен перевод]",
+  "selfDifficulty": "[Нужен перевод]",
+  "selfForgot": "[Нужен перевод]",
+  "@selfPrompt": {
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseTitle": "[Нужен перевод]",
+  "exerciseProgress": "[Нужен перевод] {step} {total}",
+  "exerciseClosed": "[Нужен перевод]",
+  "exerciseAgain": "[Нужен перевод]",
+  "exerciseUnverifiedPairs": "[Нужен перевод]",
+  "exerciseHardPassage": "[Нужен перевод]",
+  "exerciseTransition": "[Нужен перевод]",
+  "exerciseStartInMiddle": "[Нужен перевод]",
+  "exerciseFadingHelp": "[Нужен перевод]",
+  "exerciseSimilar": "[Нужен перевод]",
+  "exerciseReread": "[Нужен перевод]",
+  "@exerciseProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnTitle": "[Нужен перевод]",
+  "learnListen": "[Нужен перевод]",
+  "learnListenUnavailable": "[Нужен перевод]",
+  "learnSkipListening": "[Нужен перевод]",
+  "learnSupported": "[Нужен перевод]",
+  "learnRecall": "[Нужен перевод]",
+  "learnTest": "[Нужен перевод]",
+  "learnJunction": "[Нужен перевод]",
+  "learnCombined": "[Нужен перевод]",
+  "learnLearned": "[Нужен перевод]",
+  "courseAvailable": "[Нужен перевод] {count}",
+  "courseStage": "[Нужен перевод] {stage}",
+  "courseSoon": "[Нужен перевод]",
+  "coursePaid": "[Нужен перевод]",
+  "courseTajweed": "[Нужен перевод]",
+  "tajweedSoon": "[Нужен перевод]",
+  "lessonRight": "[Нужен перевод]",
+  "lessonWrong": "[Нужен перевод]",
+  "lessonGotIt": "[Нужен перевод]",
+  "lessonNotQuite": "[Нужен перевод]",
+  "lessonRepeatCompare": "[Нужен перевод]",
+  "lessonAudioSoon": "[Нужен перевод]",
+  "lessonPassed": "[Нужен перевод]",
+  "lessonFailed": "[Нужен перевод]",
+  "lessonRepeat": "[Нужен перевод]",
+  "lessonQuizScore": "[Нужен перевод] {percent}",
+  "lessonOption": "[Нужен перевод] {number}",
+  "lessonBuild": "[Нужен перевод]",
+  "lessonFindRule": "[Нужен перевод]",
+  "@courseAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@courseStage": {
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
+  "@lessonQuizScore": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@lessonOption": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryNotStarted": "[Нужен перевод]",
+  "memoryIntroduced": "[Нужен перевод]",
+  "memoryWithHelp": "[Нужен перевод]",
+  "memoryIndependent": "[Нужен перевод]",
+  "memoryConfirmed": "[Нужен перевод]",
+  "memoryStale": "[Нужен перевод]",
+  "memoryHardSpot": "[Нужен перевод]",
+  "progressLastCheck": "[Нужен перевод] {date} {method}",
+  "methodVoice": "[Нужен перевод]",
+  "methodSelf": "[Нужен перевод]",
+  "methodListener": "[Нужен перевод]",
+  "progressHints": "[Нужен перевод] {count}",
+  "progressHardSpots": "[Нужен перевод] {count}",
+  "progressRepeatNow": "[Нужен перевод]",
+  "reminderText": "[Нужен перевод]",
+  "reminderAdd": "[Нужен перевод]",
+  "remindersOff": "[Нужен перевод]",
+  "@progressLastCheck": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "@progressHints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@progressHardSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportExplain": "[Нужен перевод]",
+  "reportAttach": "[Нужен перевод]",
+  "reportAttachNote": "[Нужен перевод]",
+  "reportSend": "[Нужен перевод]",
+  "@reminderText": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersBlocked": "[Нужен перевод]",
+  "listenRepeats": "[Нужен перевод]",
+  "supportedRepeats": "[Нужен перевод]",
+  "readOpenSettings": "[Нужен перевод]",
+  "reviewShare": "[Нужен перевод]",
+  "reviewShareText": "[Нужен перевод] {surah} {from} {to} {independent} {hints} {errors} {unverified}",
+  "@reviewShareText": {
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "independent": {
+        "type": "int"
+      },
+      "hints": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "measurementMode": "[Нужен перевод]",
   "todayNothingDue": "[Нужен перевод]",
   "restoreData": "[Нужен перевод]",
+  "readPausedBackground": "[Нужен перевод]",
+  "reviewListenNotHere": "[Нужен перевод]",
+  "selfSaveFailed": "[Нужен перевод]",
+  "exerciseSaveFailed": "[Нужен перевод]",
+  "learnSaveFailed": "[Нужен перевод]",
+  "skillReviewTitle": "[Нужен перевод]",
+  "skillReviewPrompt": "[Нужен перевод]",
+  "courseDemoOnly": "[Нужен перевод]",
+  "remindersFailing": "[Нужен перевод]",
+  "reportNoAddress": "[Нужен перевод]",
+  "reportText": "[Нужен перевод]",
   "prototypeStrict": "[Нужен перевод]",
   "checkOmission": "[Нужен перевод]",
   "checkSubstitution": "[Нужен перевод]",
@@ -190,6 +478,28 @@
       },
       "heard": {
         "type": "String"
+      }
+    }
+  },
+  "mushafAyahHiddenSemantics": "[Нужен перевод] {surah} {ayah}",
+  "@mushafAyahHiddenSemantics": {
+    "description": "Screen reader label of an ayah whose words are hidden (ЭЧ-01): the text is not read out.",
+    "placeholders": {
+      "surah": {
+        "type": "int"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "readContinueFromStop": "[Нужен перевод]",
+  "remindersValidFor": "[Нужен перевод] {days}",
+  "@remindersValidFor": {
+    "description": "Reminders are scheduled only this many days ahead and renewed when the app is opened (review N39.1).",
+    "placeholders": {
+      "days": {
+        "type": "int"
       }
     }
   }

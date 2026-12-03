@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/config/app_config.dart';
@@ -64,7 +65,17 @@ class AppErrorState extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.medium),
             FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
-            TextButton(onPressed: () {}, child: Text(l10n.reportProblem)),
+            TextButton(
+              key: const ValueKey('error-report'),
+              onPressed: () => GoRouter.of(context).push(
+                '/report',
+                extra: switch (failure) {
+                  final failure? => technicalReason(failure),
+                  null => null,
+                },
+              ),
+              child: Text(l10n.reportProblem),
+            ),
           ],
         ),
       ),

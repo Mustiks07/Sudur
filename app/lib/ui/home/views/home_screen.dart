@@ -4,9 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudur/l10n/app_localizations.dart';
 import 'package:sudur/ui/core/widgets/section_placeholder.dart';
+import 'package:sudur/ui/course/view_models/course_view_models.dart';
+import 'package:sudur/ui/course/views/course_screens.dart';
 import 'package:sudur/ui/home/view_models/home_view_model.dart';
 import 'package:sudur/ui/more/view_models/more_view_model.dart';
 import 'package:sudur/ui/more/views/more_screen.dart';
+import 'package:sudur/ui/progress/view_models/progress_view_model.dart';
+import 'package:sudur/ui/progress/views/progress_screens.dart';
 import 'package:sudur/ui/today/view_models/today_view_model.dart';
 import 'package:sudur/ui/today/views/today_screen.dart';
 
@@ -20,6 +24,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// Index of «Прогресс» among the destinations.
+  static const _progressTab = 3;
+
   @override
   void initState() {
     super.initState();
@@ -27,6 +34,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       unawaited(context.read<TodayViewModel>().initialize());
       unawaited(context.read<MoreViewModel>().initialize());
+      unawaited(context.read<CourseViewModel>().load());
+      unawaited(context.read<ProgressViewModel>().load());
     });
   }
 
@@ -46,17 +55,25 @@ class _HomeScreenState extends State<HomeScreen> {
             index: viewModel.selectedIndex,
             children: [
               const TodayScreen(),
-              for (final destination in destinations.skip(1).take(3))
-                SectionPlaceholder(
-                  icon: destination.icon,
-                  title: destination.label,
-                ),
+              SectionPlaceholder(
+                icon: destinations[1].icon,
+                title: destinations[1].label,
+              ),
+              const CourseScreen(),
+              const ProgressScreen(),
               const MoreScreen(),
             ],
           ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: viewModel.selectedIndex,
-            onDestinationSelected: viewModel.selectDestination,
+            onDestinationSelected: (index) {
+              viewModel.selectDestination(index);
+              // «Прогресс» is read again each time it opens: readings
+              // elsewhere change it (review F39.1).
+              if (index == _progressTab) {
+                unawaited(context.read<ProgressViewModel>().load());
+              }
+            },
             destinations: [
               for (final destination in destinations)
                 NavigationDestination(
