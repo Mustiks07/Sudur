@@ -1,0 +1,26 @@
+diff --git a/app/lib/data/models/reading_models.dart b/app/lib/data/models/reading_models.dart
+index 1b3df3a..0ab71e1 100644
+--- a/app/lib/data/models/reading_models.dart
++++ b/app/lib/data/models/reading_models.dart
+@@ -213,6 +213,7 @@ final class ReadingResult {
+   /// session ran with, from `SessionStarted`: kept with every attempt, also
+   /// a clean one with no check event (review N46.2).
+   final ReadingVersions? versions;
++
+   /// Whether the reading gives the plan a rating: false for reading on the
+   /// visible text without an evaluated check (mode Г, 13.2).
+   final bool rated;
+diff --git a/app/lib/data/repositories/app_user_repository.dart b/app/lib/data/repositories/app_user_repository.dart
+index 80f4913..de4a911 100644
+--- a/app/lib/data/repositories/app_user_repository.dart
++++ b/app/lib/data/repositories/app_user_repository.dart
+@@ -562,7 +562,8 @@ final class StorageAppUserRepository implements AppUserRepository {
+         SessionMode.test => StoredReadingMode.test,
+       };
+       final startedAtMs = result.startedAt.toUtc().millisecondsSinceEpoch;
+-      final versions = result.versions ??
++      final versions =
++          result.versions ??
+           (result.checks.isEmpty ? null : result.checks.first.versions);
+       final written = await storage.transaction<RecordedReading>(() async {
+         // The step is finished in the same transaction as its reading, in

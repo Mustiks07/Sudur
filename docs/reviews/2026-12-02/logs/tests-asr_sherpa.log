@@ -1,0 +1,26 @@
+00:00 +0: loading /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/model_package_test.dart
+00:00 +0: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/model_package_test.dart: validates a complete model package and its hashes
+00:00 +1: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/model_package_test.dart: rejects a package without model thresholds
+00:00 +2: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/model_package_test.dart: rejects a package without evaluation metadata
+00:00 +3: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/model_package_test.dart: rejects an unordered normalizer replacement object
+00:00 +4: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/recognition_load_test.dart: QA8 / AUD-09: load on the real partial + final schedule a model passing the one-chunk test (RTF 0.1) fell behind with every due partial decoded
+00:00 +5: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/recognition_load_test.dart: QA8 / AUD-09: load on the real partial + final schedule skipping stale partials keeps up and loses no final
+00:00 +6: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/recognition_load_test.dart: QA8 / AUD-09: load on the real partial + final schedule a phone slower than speech is reported as not keeping up
+00:00 +7: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/recognition_load_test.dart: QA8 / AUD-09: load on the real partial + final schedule a fast phone decodes every partial
+00:00 +8: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/recognition_load_test.dart: QA8 / AUD-09: load on the real partial + final schedule statistics survive the worker message
+00:00 +9: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/benchmark_audio_test.dart: builds ten seconds of deterministic non-silent noise
+00:00 +10: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/segment_audio_test.dart: keeps the full segment and bounded tail in memory
+00:01 +11: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: missing model package is returned as Result.error
+00:01 +12: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: isolate failure completes pending and future requests
+00:01 +13: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: N49.1: audio waiting for a stalled worker is bounded; then the recognizer says the phone does not keep up
+00:01 +14: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: N49.1: a worker that keeps up never overloads
+00:01 +15: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: N49.1: a worker that keeps up never overloads
+00:02 +16: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: N49.1: a worker that keeps up never overloads
+00:02 +17: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: loads an active directory through the content package interface
+00:02 +18: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: model loading leaves the root isolate responsive
+00:02 +19: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/sherpa_ctc_recognizer_test.dart: loads and decodes in the worker isolate with a real model
+  Skip: Set SUDUR_ASR_MODEL_DIR to run.
+00:02 +19 ~1: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/device_benchmark_test.dart: selects small, tiny, slow partials, and self-check at thresholds
+00:02 +20 ~1: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/device_benchmark_test.dart: runs the full table and reruns on every request
+00:02 +21 ~1: /workspace/Sudur-review-dec02/packages/asr_sherpa/test/src/device_benchmark_test.dart: selects tiny or self-check from slow phone measurements
+00:02 +22 ~1: All tests passed!

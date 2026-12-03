@@ -1,0 +1,60 @@
+00:00 +0: loading test/audio_audit_regression_test.dart
+00:00 +0: test/audio_audit_regression_test.dart: AUD-05: no observed words and no decisions are not zero refusals
+00:00 +1: test/audio_audit_regression_test.dart: AUD-05: no observed words and no decisions are not zero refusals
+00:00 +2: test/audio_audit_regression_test.dart: AUD-05: no observed words and no decisions are not zero refusals
+00:00 +3: test/audio_audit_regression_test.dart: AUD-05: no observed words and no decisions are not zero refusals
+00:00 +4: test/metrics_test.dart: following metrics no correct words: КЧ-01 has no data
+00:00 +5: test/audio_audit_regression_test.dart: AUD-06: one annotated omission cannot generate two true positives
+00:00 +6: test/audio_audit_regression_test.dart: AUD-06: one annotated omission cannot generate two true positives
+00:00 +7: test/metrics_test.dart: check metrics КЧ-03 precision and КЧ-05 false alarms
+00:00 +8: test/metrics_test.dart: check metrics the last state of an event counts
+00:00 +9: test/metrics_test.dart: check metrics КЧ-04: recall of omissions and substitutions, separately
+00:00 +10: test/metrics_test.dart: check metrics КЧ-04: the kind must match; the other kind finds nothing
+00:00 +11: test/metrics_test.dart: check metrics events on unclear words are left out of the error metrics
+00:00 +12: test/metrics_test.dart: check metrics no mistakes at all: precision and recall have no data
+00:00 +13: test/metrics_test.dart: check metrics КЧ-06 counts only recordings of normal quality
+00:00 +14: test/metrics_test.dart: check metrics self-correction after the window: the confirmed mistake stands
+00:00 +15: test/metrics_test.dart: check metrics КЧ-07: self-corrections found as corrected
+00:00 +16: test/metrics_test.dart: check metrics insertions and jumps are matched by time with tolerance
+00:00 +17: test/metrics_test.dart: check metrics counts add up across recordings
+00:00 +18: test/metrics_test.dart: QA6 / AUD-05, AUD-06 a repeated alarm is counted apart, not as a false alarm
+00:00 +19: test/metrics_test.dart: QA6 / AUD-05, AUD-06 one annotated insertion is found by one event only
+00:00 +20: test/metrics_test.dart: QA6 / AUD-05, AUD-06 openings are a sequence: a word opened again is visible
+00:00 +21: test/metrics_test.dart: QA6 / AUD-05, AUD-06 N47.1: a spoken word nothing was observed about is a refusal
+00:00 +22: test/metrics_test.dart: QA6 / AUD-05, AUD-06 N47.2: maximum matching, not first come
+00:00 +23: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +24: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +25: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +26: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +27: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +28: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +29: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +30: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +31: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +32: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +33: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:00 +34: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:01 +35: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:01 +36: test/reference_test.dart: the committed reference corpus is what the generator gives
+00:01 +37: test/whole_quran_test.dart: (setUpAll)
+00:02 +37: test/reference_test.dart: the model normalizer of the spec turns every word into model output
+00:02 +38: test/reference_test.dart: the model normalizer of the spec turns every word into model output
+00:02 +39: test/whole_quran_test.dart: jumps across the Quran: nothing revealed there, jumps confirmed
+00:03 +40: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:03 +41: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:03 +42: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:03 +43: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +44: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +45: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +46: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +47: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +48: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +49: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +50: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +51: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +52: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +53: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:04 +54: test/reference_test.dart: the old normalizer (empty removeRanges) fails the gate
+00:05 +55: test/reference_test.dart: the reference corpus is model output only
+00:06 +56: test/reference_test.dart: the baseline report covers every metric the gate checks
+00:06 +57: All tests passed!

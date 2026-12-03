@@ -1,0 +1,1 @@
+The original isolated-ayah harness sent >8 s in one acceptAudio and hit the new queue bound. It was changed only to bounded chunks with drain. Final reruns succeeded; 906/906 final evidence records match Dec01. Initial failed runs are not included as final application failures. The environment restarted once; completed case ids were verified before resuming.
