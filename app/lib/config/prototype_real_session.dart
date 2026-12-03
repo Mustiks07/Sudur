@@ -71,7 +71,13 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   StreamSubscription<SessionIsolateFailure>? _failureSubscription;
   ReceivePort? _diagnosticPort;
   StreamSubscription<Object?>? _diagnosticSubscription;
+  audio.AudioCaptureService? _capture;
+  final List<Timer> _snippetTimers = [];
   var _disposed = false;
+
+  /// ЗВ-02: padding around an event's audio, from the capture parameters.
+  static final int _snippetPadMs =
+      const audio.AudioCaptureConfig().reviewSnippetPadMs;
 
   @override
   Stream<SessionEvent> get events => _events.stream;
@@ -129,8 +135,10 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
     _diagnosticPort = diagnosticPort;
     _diagnosticSubscription = diagnosticPort.listen(_onDiagnosticMessage);
     late final PrototypeSessionAudioSource source;
+    final capture = audio.AudioCaptureService(sessionId: sessionId);
+    _capture = capture;
     source = PrototypeSessionAudioSource(
-      capture: audio.AudioCaptureService(sessionId: sessionId),
+      capture: capture,
       input: _input,
       vadModelPath: _configuration.vadModelPath,
       expectedSessionId: sessionId,
@@ -160,13 +168,68 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
         );
       }
       _isolate = value;
-      _eventSubscription = value.events.listen(_events.add);
+      _eventSubscription = value.events.listen((event) {
+        if (event is CheckEvent) _keepSnippet(event);
+        _events.add(event);
+      });
       _failureSubscription = value.failures.listen(_failures.add);
     }
     return spawned;
   }
 
+  /// Keeps the audio around [event] in memory (ЗВ-02): at once with what
+  /// has been recorded, and again once the padding after it was recorded.
+  /// The capture adds the padding itself, once (review F34.3); a later try
+  /// that fails (the reading ended) keeps the earlier snippet.
+  void _keepSnippet(CheckEvent event) {
+    void keep() {
+      final capture = _capture;
+      if (capture == null || _disposed) return;
+      unawaited(
+        capture.retainReviewSnippet(
+          eventId: event.eventId,
+          startMs: event.audioStartMs,
+          endMs: event.audioEndMs,
+        ),
+      );
+    }
+
+    keep();
+    _snippetTimers.add(Timer(Duration(milliseconds: _snippetPadMs), keep));
+  }
+
+  @override
+  ReviewAudio? reviewSnippet(String eventId) =>
+      switch (_capture?.reviewSnippet(eventId)) {
+        final audio.AudioSnippet s => ReviewAudio(
+          samples: s.samples,
+          sampleRate: s.sampleRate,
+        ),
+        null => null,
+      };
+
+  @override
+  void closeReview() {
+    for (final timer in _snippetTimers) {
+      timer.cancel();
+    }
+    _snippetTimers.clear();
+    _capture?.closeReview();
+  }
+
   void _onDiagnosticMessage(Object? message) {
+    if (message case ['checkpoint', final List<Object?> heard]) {
+      _diagnostics.add(
+        PrototypeSessionDiagnostic(
+          PrototypeDiagnosticKind.checkpoint,
+          heardWords: [
+            for (final key in heard)
+              if (key is String) WordKey.parse(key),
+          ],
+        ),
+      );
+      return;
+    }
     if (message case ['recognition', final bool isFinal, final int decodeMs]) {
       _diagnostics.add(
         PrototypeSessionDiagnostic(
@@ -182,6 +245,7 @@ final class _RealPrototypeReadingSession implements PrototypeReadingSession {
   @override
   Future<void> dispose() async {
     if (_disposed) return;
+    closeReview();
     _disposed = true;
     await _spawnResult;
     await _eventSubscription?.cancel();
@@ -338,7 +402,12 @@ SessionIsolateWorker createPrototypeSessionWorker(
       'The diagnostic port is invalid.',
     );
   }
-  final words = switch (ContentJsonSource(contentJson).loadWords()) {
+  // Either the prototype content (pages 582–583) or the whole-Quran text
+  // (format 2, ADR 0004) for any passage.
+  final loaded = rawConfiguration['wholeQuranText'] == true
+      ? QuranTextJsonSource(contentJson).loadWords()
+      : ContentJsonSource(contentJson).loadWords();
+  final words = switch (loaded) {
     Ok(:final value) => value,
     Error(:final error) => throw error,
   };
@@ -367,7 +436,25 @@ SessionIsolateWorker createPrototypeSessionWorker(
     ),
     modelDirectory: _requiredString(rawConfiguration, 'modelDirectory'),
     createSessionId: () => sessionId,
+    checkpointStore: _PortCheckpointStore(diagnosticPort),
   );
+}
+
+/// Sends the session's checkpoints to the screen, which keeps them durably
+/// with the reading (review N33.1): the word keys heard so far only.
+final class _PortCheckpointStore implements SessionCheckpointStore {
+  new(this._port);
+
+  final SendPort _port;
+
+  @override
+  Future<Result<void>> save(SessionCheckpoint checkpoint) async {
+    _port.send(<Object?>[
+      'checkpoint',
+      [for (final word in checkpoint.heardWords) '$word'],
+    ]);
+    return const Result.ok(null);
+  }
 }
 
 Map<String, Object?> _workerConfiguration(
@@ -376,6 +463,7 @@ Map<String, Object?> _workerConfiguration(
   SendPort diagnosticPort,
 ) => <String, Object?>{
   'contentJson': configuration.contentJson,
+  'wholeQuranText': configuration.wholeQuranText,
   'normalizerJson': configuration.normalizerJson,
   'modelDirectory': configuration.modelDirectory,
   'textVersion': configuration.textVersion,

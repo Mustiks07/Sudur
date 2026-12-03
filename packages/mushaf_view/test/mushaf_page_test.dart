@@ -105,6 +105,41 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets(
+        'Q21 / QA3: an ayah with a hidden word gives a screen reader '
+        'no text', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final data = _fakePage();
+      final inputs = <MushafAyahSemantics>[];
+      Widget page(Map<WordKey, MushafWordState> states) => _testHost(
+            MushafPage(
+              data: data,
+              fontFamily: 'sans-serif',
+              wordStates: states,
+              semanticsLabelBuilder: (ayah) {
+                inputs.add(ayah);
+                return ayah.textHidden ? 'HIDDEN' : ayah.canonicalText;
+              },
+            ),
+          );
+
+      // Ayah 1 has one hidden word: its text is not exposed.
+      await tester.pumpWidget(
+        page({const WordKey(2, 1, 2): MushafWordState.hidden}),
+      );
+      expect(inputs.last.textHidden, isTrue);
+      expect(inputs.last.canonicalText, isEmpty);
+      expect(find.bySemanticsLabel('HIDDEN'), findsOneWidget);
+
+      // Every word open again: the canonical text is read out.
+      await tester.pumpWidget(
+        page({const WordKey(2, 1, 2): MushafWordState.correct}),
+      );
+      expect(inputs.last.textHidden, isFalse);
+      expect(inputs.last, same(data.ayahSemantics.single));
+      semantics.dispose();
+    });
+
     testWidgets('puts the page and each line in repaint boundaries', (
       tester,
     ) async {
